@@ -9,7 +9,10 @@ using BravoWeb.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AuthorizeFolder("/Admin");
+});
 builder.Services.AddSingleton<TemplateRenderer>();
 builder.Services.AddScoped<UserAuthenticationService>();
 
@@ -65,6 +68,14 @@ using (var scope = app.Services.CreateScope())
             db.Database.Migrate();
         }
 
+        if (!db.Users.Any())
+        {
+            var auth = scope.ServiceProvider.GetRequiredService<UserAuthenticationService>();
+            auth.CreateUserAsync("admin", "admin@bravoweb.com", "Admin@12345", "Admin")
+                .GetAwaiter()
+                .GetResult();
+        }
+
         // upsert template from wwwroot/templates/ files
         CustomTemplate SeedOrUpdateTemplate(
             string name, string icon, string description,
@@ -100,70 +111,88 @@ using (var scope = app.Services.CreateScope())
             return template;
         }
 
-        // seed templates
-        var bannerTemplate = SeedOrUpdateTemplate(
-            "Banner", "🖼️", "Banner toàn chiều rộng với tiêu đề, mô tả và nút CTA.",
-            "banner.html", "banner.css", null);
-
-        var productNewsTemplate = SeedOrUpdateTemplate(
-            "Tin tức sản phẩm", "📰", "Khối tin tức dạng card 3 cột với tiêu đề, tag, và mô tả.",
-            "product-news.html", "product-news.css", null);
-
-        var testimonialsTemplate = SeedOrUpdateTemplate(
-            "Phản hồi khách hàng", "💬", "Carousel phản hồi với 4 thẻ khách hàng.",
-            "testimonials.html", "testimonials.css", "testimonials.js");
-
-        var partnersTemplate = SeedOrUpdateTemplate(
-            "Đối tác", "🤝", "Lưới logo đối tác 6x2 với inner borders.",
-            "partners.html", "partners.css", null);
-
-        // seed fragments
-        if (!db.ContentFragments.Any(f => f.Name == "banner"))
+        var catalog = new (string Name, string Icon, string Description, string Html)[]
         {
-            db.ContentFragments.Add(new ContentFragment
-            {
-                Name = "banner",
-                HtmlContent = "<!-- rendered from template -->",
-                DisplayOrder = 0,
-                TemplateId = bannerTemplate.Id,
-                DataJson = """{"TITLE":"Giải pháp phần mềm quản trị doanh nghiệp BRAVO ERP","SUBTITLE":"Giải pháp phần mềm quản lý doanh nghiệp BRAVO là sự kết hợp hoàn hảo giữa sản phẩm \"phần mềm\" với những \"kinh nghiệm tư vấn và triển khai phần mềm\" sẽ trở thành \"Bí quyết quản trị doanh nghiệp\" của các doanh nghiệp.","BG_IMAGE":"https://thumbs2.imgbox.com/c5/cf/nBfprcbk_t.jpg","CTA_TEXT":"VỀ CHÚNG TÔI","CTA_HREF":"#"}"""
-            });
+            ("Mở đầu", "🏠", "Banner đầu trang với ảnh nền, tiêu đề và nút liên hệ.", "hero.html"),
+            ("Giới thiệu", "👋", "Ảnh và đoạn giới thiệu kèm 3 ý chính.", "about.html"),
+            ("Con số", "📊", "Bốn chỉ số nổi bật của doanh nghiệp.", "stats.html"),
+            ("Dịch vụ", "🧩", "Ba thẻ dịch vụ, mỗi thẻ có ảnh, tiêu đề và mô tả.", "services.html"),
+            ("Lý do chọn", "✦", "Bốn lý do khách hàng chọn bạn.", "reasons.html"),
+            ("Quy trình", "🔁", "Bốn bước hợp tác từ trao đổi đến bàn giao.", "process.html"),
+            ("Đội ngũ", "👥", "Bốn thành viên với ảnh, tên và vai trò.", "team.html"),
+            ("Khách hàng nói", "💬", "Ba nhận xét kèm ảnh và chức danh.", "quotes.html"),
+            ("Logo đối tác", "🤝", "Sáu logo đối tác hoặc khách hàng.", "logos.html"),
+            ("Bảng giá", "💳", "Ba gói dịch vụ, gói giữa được nhấn mạnh.", "pricing.html"),
+            ("Dự án", "📁", "Ba dự án hoặc case study.", "projects.html"),
+            ("Câu hỏi", "❓", "Bốn câu hỏi thường gặp.", "faq.html"),
+            ("Kêu gọi", "📣", "Dải kêu gọi hành động cuối trang.", "cta.html"),
+            ("Liên hệ", "📍", "Địa chỉ, điện thoại, email và ảnh văn phòng.", "contact.html"),
+            ("Thư viện ảnh", "🖼️", "Lưới sáu hình ảnh hoạt động.", "gallery.html"),
+            ("Tin tức", "📰", "Ba bài viết với ảnh, chuyên mục và liên kết.", "news.html"),
+            ("Giá trị", "◎", "Ba giá trị cốt lõi của công ty.", "values.html"),
+            ("Tính năng", "✨", "Ảnh bên cạnh danh sách lợi ích và nút.", "feature.html")
+        };
+
+        var catalogNames = catalog.Select(item => item.Name).ToHashSet();
+        var obsolete = db.CustomTemplates.Where(t => !catalogNames.Contains(t.Name)).ToList();
+        if (obsolete.Count > 0)
+        {
+            var obsoleteIds = obsolete.Select(t => t.Id).ToList();
+            var staleFragments = db.ContentFragments
+                .Where(f => f.TemplateId != null && obsoleteIds.Contains(f.TemplateId.Value))
+                .ToList();
+            db.ContentFragments.RemoveRange(staleFragments);
+            db.CustomTemplates.RemoveRange(obsolete);
+            db.SaveChanges();
         }
 
-        if (!db.ContentFragments.Any(f => f.Name == "product_news"))
-        {
-            db.ContentFragments.Add(new ContentFragment
-            {
-                Name = "product_news",
-                HtmlContent = "<!-- rendered from template -->",
-                DisplayOrder = 1,
-                TemplateId = productNewsTemplate.Id,
-                DataJson = """{"SECTION_LABEL":"PRODUCT NEWS","SECTION_TITLE":"Tin tức về sản phẩm","SEE_ALL_URL":"/","CARD_1_URL":"/","CARD_1_IMAGE":"","CARD_1_TAG":"Tag 1","CARD_1_TITLE":"Tiêu đề 1","CARD_1_DESC":"Mô tả 1","CARD_2_URL":"/","CARD_2_IMAGE":"","CARD_2_TAG":"Tag 2","CARD_2_TITLE":"Tiêu đề 2","CARD_2_DESC":"Mô tả 2","CARD_3_URL":"/","CARD_3_IMAGE":"","CARD_3_TAG":"Tag 3","CARD_3_TITLE":"Tiêu đề 3","CARD_3_DESC":"Mô tả 3"}"""
-            });
-        }
+        foreach (var item in catalog)
+            SeedOrUpdateTemplate(item.Name, item.Icon, item.Description, item.Html, null, null);
 
-        if (!db.ContentFragments.Any(f => f.Name == "testimonials"))
+        if (!db.ContentFragments.Any(f => f.PageId == null))
         {
-            db.ContentFragments.Add(new ContentFragment
-            {
-                Name = "testimonials",
-                HtmlContent = "<!-- rendered from template -->",
-                DisplayOrder = 2,
-                TemplateId = testimonialsTemplate.Id,
-                DataJson = """{"SECTION_LABEL":"TESTIMONIALS","SECTION_TITLE":"Phản hồi từ khách hàng","CARD_1_NAME":"Nguyễn Văn A","CARD_1_TITLE":"Giám đốc","CARD_1_QUOTE":"Bravo đã giúp chúng tôi tối ưu quy trình và tăng trưởng hiệu quả.","CARD_2_NAME":"Trần Thị B","CARD_2_TITLE":"Trưởng phòng","CARD_2_QUOTE":"Dịch vụ chuyên nghiệp và đội ngũ tận tâm.","CARD_3_NAME":"Lê Văn C","CARD_3_TITLE":"Chủ doanh nghiệp","CARD_3_QUOTE":"Hệ thống ổn định, báo cáo chính xác, rất hài lòng.","CARD_4_NAME":"Phạm Thị D","CARD_4_TITLE":"Kế toán trưởng","CARD_4_QUOTE":"Phần mềm dễ sử dụng, tiết kiệm thời gian cho bộ phận kế toán."}"""
-            });
-        }
-
-        if (!db.ContentFragments.Any(f => f.Name == "partners"))
-        {
-            db.ContentFragments.Add(new ContentFragment
-            {
-                Name = "partners",
-                HtmlContent = "<!-- rendered from template -->",
-                DisplayOrder = 3,
-                TemplateId = partnersTemplate.Id,
-                DataJson = """{"PARTNER_1_IMAGE":"","PARTNER_1_URL":"#","PARTNER_2_IMAGE":"","PARTNER_2_URL":"#","PARTNER_3_IMAGE":"","PARTNER_3_URL":"#","PARTNER_4_IMAGE":"","PARTNER_4_URL":"#","PARTNER_5_IMAGE":"","PARTNER_5_URL":"#","PARTNER_6_IMAGE":"","PARTNER_6_URL":"#","PARTNER_7_IMAGE":"","PARTNER_7_URL":"#","PARTNER_8_IMAGE":"","PARTNER_8_URL":"#","PARTNER_9_IMAGE":"","PARTNER_9_URL":"#","PARTNER_10_IMAGE":"","PARTNER_10_URL":"#","PARTNER_11_IMAGE":"","PARTNER_11_URL":"#","PARTNER_12_IMAGE":"","PARTNER_12_URL":"#"}"""
-            });
+            int IdOf(string name) => db.CustomTemplates.Single(t => t.Name == name).Id;
+            db.ContentFragments.AddRange(
+                new ContentFragment
+                {
+                    Name = "mo-dau",
+                    HtmlContent = "<!-- rendered from template -->",
+                    DisplayOrder = 0,
+                    TemplateId = IdOf("Mở đầu"),
+                    DataJson = """{"KICKER":"DOANH NGHIỆP","TITLE":"Đồng hành cùng sự phát triển của bạn","SUBTITLE":"Chúng tôi giúp doanh nghiệp vận hành rõ ràng hơn, từ khách hàng đến đội ngũ.","CTA_TEXT":"Liên hệ ngay","CTA_HREF":"#lien-he","BG_IMAGE":""}"""
+                },
+                new ContentFragment
+                {
+                    Name = "gioi-thieu",
+                    HtmlContent = "<!-- rendered from template -->",
+                    DisplayOrder = 1,
+                    TemplateId = IdOf("Giới thiệu"),
+                    DataJson = """{"KICKER":"VỀ CHÚNG TÔI","TITLE":"Làm việc trực tiếp, nói bằng kết quả","DESC":"Đội ngũ tư vấn và triển khai gắn với từng doanh nghiệp, không dùng một kịch bản cho mọi khách hàng.","ITEM_1":"Trao đổi nhu cầu trước khi đề xuất","ITEM_2":"Triển khai theo từng giai đoạn","ITEM_3":"Đồng hành sau khi bàn giao","IMAGE":""}"""
+                },
+                new ContentFragment
+                {
+                    Name = "dich-vu",
+                    HtmlContent = "<!-- rendered from template -->",
+                    DisplayOrder = 2,
+                    TemplateId = IdOf("Dịch vụ"),
+                    DataJson = """{"KICKER":"DỊCH VỤ","TITLE":"Việc chúng tôi làm mỗi ngày","SUBTITLE":"Ba nhóm việc doanh nghiệp thường cần khi bắt đầu.","CARD_1_IMAGE":"","CARD_1_TITLE":"Tư vấn vận hành","CARD_1_DESC":"Nhìn lại quy trình hiện tại và chỉ ra chỗ đang chậm.","CARD_2_IMAGE":"","CARD_2_TITLE":"Triển khai","CARD_2_DESC":"Đưa quy trình mới vào việc hằng ngày của đội ngũ.","CARD_3_IMAGE":"","CARD_3_TITLE":"Đào tạo","CARD_3_DESC":"Để người dùng tự chạy được sau khi bàn giao."}"""
+                },
+                new ContentFragment
+                {
+                    Name = "con-so",
+                    HtmlContent = "<!-- rendered from template -->",
+                    DisplayOrder = 3,
+                    TemplateId = IdOf("Con số"),
+                    DataJson = """{"KICKER":"KẾT QUẢ","TITLE":"Những con số khách hàng hay hỏi","STAT_1_VALUE":"120+","STAT_1_LABEL":"Doanh nghiệp","STAT_2_VALUE":"15","STAT_2_LABEL":"Năm kinh nghiệm","STAT_3_VALUE":"40","STAT_3_LABEL":"Chuyên viên","STAT_4_VALUE":"98%","STAT_4_LABEL":"Hài lòng"}"""
+                },
+                new ContentFragment
+                {
+                    Name = "keu-goi",
+                    HtmlContent = "<!-- rendered from template -->",
+                    DisplayOrder = 4,
+                    TemplateId = IdOf("Kêu gọi"),
+                    DataJson = """{"KICKER":"BẮT ĐẦU","TITLE":"Trao đổi 30 phút, không ràng buộc","SUBTITLE":"Nói về việc doanh nghiệp đang vướng. Chúng tôi sẽ nói thẳng là có làm được hay không.","CTA_TEXT":"Đặt lịch","CTA_HREF":"#lien-he"}"""
+                });
         }
 
         db.SaveChanges();
@@ -184,6 +213,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();  // ← Added authentication middleware
 app.UseAuthorization();

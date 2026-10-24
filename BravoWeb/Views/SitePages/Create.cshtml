@@ -1,6 +1,6 @@
 ﻿@model BravoWeb.Models.SitePage
 @{
-    ViewData["Title"] = "Create Page";
+    ViewData["Title"] = "Tạo trang";
 }
 
 <div class="cms-page">
@@ -21,12 +21,12 @@
         <div class="form-group">
             <div class="form-check">
                 <input asp-for="IsPublished" type="checkbox" checked="checked" />
-                <label asp-for="IsPublished">Published</label>
+                <label asp-for="IsPublished">Xuất bản</label>
             </div>
         </div>
         <div class="form-actions">
-            <button type="submit" class="btn-cms btn-cms-primary">Tạo</button>
-            <a asp-action="Index" class="btn-cms btn-cms-secondary">Huỷ</a>
+            <button type="submit" class="btn-cms btn-cms-primary">Tạo trang</button>
+            <a asp-action="Index" class="btn-cms btn-cms-secondary">Hủy</a>
         </div>
     </form>
 </div>

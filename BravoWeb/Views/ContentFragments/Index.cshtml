@@ -1,26 +1,35 @@
 ﻿@model IEnumerable<BravoWeb.Models.ContentFragment>
 @{
-    ViewData["Title"] = "Content Fragments";
+    ViewData["Title"] = "Block nội dung";
     var items = Model.ToList();
     int? pageId = ViewBag.PageId as int?;
-    string pageName = ViewBag.PageName ?? "Home Page";
+    string pageName = ViewBag.PageName ?? "Trang chủ";
 }
 
 <div class="cms-page">
-    <h1>Content Fragments — @pageName</h1>
+    <h1>Block — @pageName</h1>
+    <p class="text-muted">Kéo thả để đổi thứ tự. Bấm Sửa để điền chữ và ảnh ngay trên bản xem trước.</p>
 
     <div class="cms-actions">
-        <a asp-action="Create" asp-route-pageId="@pageId" class="btn-cms btn-cms-primary">+ Create New</a>
-        <a asp-controller="SitePages" asp-action="Index" class="btn-cms btn-cms-secondary">← Back to Pages</a>
+        <a asp-action="Create" asp-route-pageId="@pageId" class="btn-cms btn-cms-primary">Thêm block</a>
+        <a asp-controller="SitePages" asp-action="Index" class="btn-cms btn-cms-secondary">Về danh sách trang</a>
     </div>
 
-    <table class="cms-table" id="fragmentsTable">
+    @if (items.Count == 0)
+    {
+        <div class="cms-confirm-card">
+            <p>Chưa có block nào trên trang này.</p>
+        </div>
+    }
+
+    <table class="cms-table" id="fragmentsTable" style="@(items.Count == 0 ? "display:none" : null)">
         <thead>
             <tr>
                 <th class="col-drag"></th>
-                <th class="col-order">Order</th>
-                <th>Name</th>
-                <th class="col-actions">Actions</th>
+                <th class="col-order">Thứ tự</th>
+                <th>Tên</th>
+                <th>Template</th>
+                <th>Thao tác</th>
             </tr>
         </thead>
         <tbody id="fragmentsBody">
@@ -31,12 +40,11 @@
                     <td class="col-drag" style="font-size:18px;color:#bbb;">☰</td>
                     <td class="row-order">@(i + 1)</td>
                     <td><strong>@item.Name</strong></td>
+                    <td>@(item.Template?.Name ?? "HTML riêng")</td>
                     <td>
-                        <a asp-action="Edit" asp-route-id="@item.Id" class="cms-link">Edit</a>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="cms-link">Sửa</a>
                         <span class="action-sep">·</span>
-                        <a asp-action="Details" asp-route-id="@item.Id" class="cms-link">Details</a>
-                        <span class="action-sep">·</span>
-                        <a asp-action="Delete" asp-route-id="@item.Id" class="cms-link cms-link-danger">Delete</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="cms-link cms-link-danger">Xóa</a>
                     </td>
                 </tr>
             }

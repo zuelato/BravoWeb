@@ -1,31 +1,49 @@
+using BravoWeb.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace BravoWeb.Controllers;
 
-/// <summary>
-/// Admin Dashboard Controller - requires authentication
-/// </summary>
 [Authorize]
 [Route("[controller]")]
 public class AdminDashboardController : Controller
 {
-    private readonly ILogger<AdminDashboardController> _logger;
+    private readonly AppDbContext _db;
 
-    public AdminDashboardController(ILogger<AdminDashboardController> logger)
+    public AdminDashboardController(AppDbContext db)
     {
-        _logger = logger;
+        _db = db;
     }
 
     [HttpGet("")]
     [HttpGet("index")]
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        var username = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value;
-        var role = User.FindFirst("Role")?.Value;
+        var recentPages = await _db.SitePages
+            .AsNoTracking()
+            .OrderByDescending(p => p.UpdatedAt ?? p.CreatedAt)
+            .Take(5)
+            .ToListAsync();
 
-        _logger.LogInformation($"Admin dashboard accessed by: {username} ({role})");
+        var model = new AdminDashboardViewModel
+        {
+            PageCount = await _db.SitePages.CountAsync(),
+            PublishedPageCount = await _db.SitePages.CountAsync(p => p.IsPublished),
+            FragmentCount = await _db.ContentFragments.CountAsync(),
+            TemplateCount = await _db.CustomTemplates.CountAsync(),
+            RecentPages = recentPages
+        };
 
-        return View();
+        return View(model);
     }
+}
+
+public class AdminDashboardViewModel
+{
+    public int PageCount { get; set; }
+    public int PublishedPageCount { get; set; }
+    public int FragmentCount { get; set; }
+    public int TemplateCount { get; set; }
+    public List<BravoWeb.Models.SitePage> RecentPages { get; set; } = new();
 }

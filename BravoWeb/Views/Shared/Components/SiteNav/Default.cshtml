@@ -1,0 +1,8 @@
+@model IReadOnlyList<BravoWeb.ViewComponents.SiteNavItem>
+@{
+    var current = (Context.Request.Path.Value ?? "/").Trim('/');
+}
+@foreach (var item in Model)
+{
+    <li><a class="@(string.Equals(current, item.Slug, StringComparison.OrdinalIgnoreCase) ? "is-active" : null)" href="/@item.Slug">@item.Title</a></li>
+}

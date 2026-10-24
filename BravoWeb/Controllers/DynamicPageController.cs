@@ -31,6 +31,7 @@ namespace BravoWeb.Controllers
             if (page == null) return NotFound();
 
             ViewBag.Renderer = _renderer;
+            ViewBag.ManageUrl = $"/ContentFragments?pageId={page.Id}";
             return View("DynamicPage", page);
         }
     }

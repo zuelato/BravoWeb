@@ -36,9 +36,9 @@ public class ContentFragment
     public string? DataJson { get; set; }
 
     /// <summary>
-    /// Foreign key to User who created this fragment
+    /// Foreign key to User who created this fragment. Null for content created before accounts existed.
     /// </summary>
-    public int CreatedById { get; set; }
+    public int? CreatedById { get; set; }
 
     [ForeignKey("CreatedById")]
     public User? CreatedBy { get; set; }

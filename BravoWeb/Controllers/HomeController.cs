@@ -34,6 +34,7 @@ namespace BravoWeb.Controllers
                 .ToList();
 
             ViewBag.Renderer = _renderer;
+            ViewBag.ManageUrl = "/ContentFragments";
             return View(fragments);
         }
 

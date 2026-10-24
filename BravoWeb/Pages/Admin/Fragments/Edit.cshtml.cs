@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using BravoWeb.Data;
 using BravoWeb.Models;
+using BravoWeb.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -24,8 +25,9 @@ namespace BravoWeb.Pages.Admin.Fragments
                 return Page();
             }
 
-            Fragment = await _db.ContentFragments.FindAsync(id.Value);
-            if (Fragment == null) return NotFound();
+            var existing = await _db.ContentFragments.FindAsync(id.Value);
+            if (existing == null) return NotFound();
+            Fragment = existing;
 
             return Page();
         }
@@ -36,6 +38,8 @@ namespace BravoWeb.Pages.Admin.Fragments
 
             if (Fragment.Id == 0)
             {
+                Fragment.CreatedAt = DateTime.UtcNow;
+                Fragment.CreatedById = User.GetUserId();
                 _db.ContentFragments.Add(Fragment);
             }
             else
@@ -46,7 +50,8 @@ namespace BravoWeb.Pages.Admin.Fragments
                 existing.Name = Fragment.Name;
                 existing.HtmlContent = Fragment.HtmlContent;
                 existing.DisplayOrder = Fragment.DisplayOrder;
-                _db.Entry(existing).State = EntityState.Modified;
+                existing.UpdatedAt = DateTime.UtcNow;
+                existing.UpdatedById = User.GetUserId();
             }
 
             await _db.SaveChangesAsync();

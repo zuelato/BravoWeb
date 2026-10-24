@@ -1,61 +1,9 @@
 ﻿[
-    {
+  {
     "id": "blank",
     "name": "Trống",
     "icon": "📄",
-    "description": "Bắt đầu từ đầu với editor trống.",
+    "description": "Soạn HTML riêng khi không dùng mẫu có sẵn.",
     "files": {}
-    },
-    {
-        "id": "banner",
-        "name": "Banner",
-        "icon": "🖼️",
-        "description": "Banner toàn chiều rộng với tiêu đề, mô tả và nút CTA.",
-        "files": {
-            "html": "banner.html",
-            "css": "banner.css"
-        }
-    },
-    {
-        "id": "product-news",
-        "name": "Tin tức sản phẩm",
-        "icon": "📰",
-        "description": "Khối tin tức dạng card 3 cột với tiêu đề, tag, và mô tả.",
-        "files": {
-            "html": "product-news.html",
-            "css": "product-news.css"
-        }
-    },
-    {
-        "id": "testimonials",
-        "name": "Phản hồi khách hàng",
-        "icon": "💬",
-        "description": "Carousel phản hồi với 4 thẻ khách hàng.",
-        "files": {
-            "html": "testimonials.html",
-            "css": "testimonials.css",
-            "js": "testimonials.js"
-        }
-    },
-    {
-        "id": "partners",
-        "name": "Đối tác",
-        "icon": "🤝",
-        "description": "Lưới logo đối tác 6x2 với inner borders.",
-        "files": {
-            "html": "partners.html",
-            "css": "partners.css"
-        }
-    },
-    {
-        "id": "general-news",
-        "name": "Tin tức",
-        "icon": "📰",
-        "description": "Khối tin tức dạng card với tiêu đề và mô tả.",
-        "files": {
-            "html": "general-news.html",
-            "css": "general-news.css"
-        }
-    }
-
+  }
 ]

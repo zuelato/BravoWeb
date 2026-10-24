@@ -1,21 +1,50 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using BravoWeb.Data;
 using BravoWeb.Models;
+using BravoWeb.Services;
 
 namespace BravoWeb.Controllers
 {
+    [Authorize]
     public class ContentFragmentsController : Controller
     {
         private readonly AppDbContext _context;
+        private readonly IWebHostEnvironment _env;
 
-        public ContentFragmentsController(AppDbContext context)
+        public ContentFragmentsController(AppDbContext context, IWebHostEnvironment env)
         {
             _context = context;
+            _env = env;
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [RequestSizeLimit(5 * 1024 * 1024)]
+        public async Task<IActionResult> UploadImage(IFormFile? file)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest(new { error = "Chưa chọn ảnh." });
+
+            var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+            var allowed = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
+            if (!allowed.Contains(ext))
+                return BadRequest(new { error = "Chỉ nhận JPG, PNG, WEBP, GIF." });
+
+            var folder = Path.Combine(_env.WebRootPath, "uploads");
+            Directory.CreateDirectory(folder);
+            var name = Guid.NewGuid().ToString("N") + ext;
+            await using (var stream = System.IO.File.Create(Path.Combine(folder, name)))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            return Ok(new { url = "/uploads/" + name });
         }
 
         // normalize display order -> 0, 1, 2, ... for a page scope
@@ -39,7 +68,7 @@ namespace BravoWeb.Controllers
             await NormalizeOrderAsync(pageId);
 
             ViewBag.PageId = pageId;
-            ViewBag.PageName = "Home Page";
+            ViewBag.PageName = "Trang chủ";
 
             if (pageId.HasValue)
             {
@@ -48,6 +77,7 @@ namespace BravoWeb.Controllers
             }
 
             var fragments = await _context.ContentFragments
+                .Include(f => f.Template)
                 .Where(f => f.PageId == pageId)
                 .OrderBy(f => f.DisplayOrder)
                 .ToListAsync();
@@ -108,6 +138,8 @@ namespace BravoWeb.Controllers
                     f.DisplayOrder += 1;
 
                 contentFragment.DisplayOrder = 0;
+                contentFragment.CreatedAt = DateTime.UtcNow;
+                contentFragment.CreatedById = User.GetUserId();
 
                 _context.Add(contentFragment);
                 await _context.SaveChangesAsync();
@@ -145,6 +177,8 @@ namespace BravoWeb.Controllers
                     existing.JsContent = contentFragment.JsContent;
                     existing.TemplateId = contentFragment.TemplateId;
                     existing.DataJson = contentFragment.DataJson;
+                    existing.UpdatedAt = DateTime.UtcNow;
+                    existing.UpdatedById = User.GetUserId();
                     // keep existing display order + page id
                     await _context.SaveChangesAsync();
                 }

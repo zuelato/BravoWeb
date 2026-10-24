@@ -18,9 +18,9 @@ public class SitePage
     public bool IsPublished { get; set; } = true;
 
     /// <summary>
-    /// Foreign key to User who created this page
+    /// Foreign key to User who created this page. Null for content created before accounts existed.
     /// </summary>
-    public int CreatedById { get; set; }
+    public int? CreatedById { get; set; }
 
     [ForeignKey("CreatedById")]
     public User? CreatedBy { get; set; }

@@ -34,7 +34,7 @@
 
             <!-- Custom template metadata (only visible in custom template mode) -->
             <div id="customTemplateMeta" style="display:none; background:#f8f5ff; border:1px solid #e0d4f5; border-radius:8px; padding:16px; margin-bottom:16px;">
-                <h5 style="margin:0 0 12px 0; color:#7c3aed;">Thông tin Template</h5>
+                <h5 style="margin:0 0 12px 0; color:#c2410c;">Thông tin template</h5>
                 <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end;">
                     <div class="form-group" style="flex:1; min-width:200px; margin-bottom:0;">
                         <label>Tên template *</label>
@@ -52,9 +52,9 @@
             </div>
 
             <!-- Template info banner (visible when using a template with placeholders) -->
-            <div id="templateInfoBanner" style="display:none; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:16px; margin-bottom:16px;">
-                <h5 style="margin:0 0 4px 0; color:#16a34a;">📐 Template: <span id="templateInfoName"></span></h5>
-                <p style="color:#666; font-size:13px; margin:0;">Điền dữ liệu bên dưới. Cấu trúc HTML/CSS/JS được quản lý bởi template.</p>
+            <div id="templateInfoBanner" class="notice" style="display:none;">
+                <h5>Template: <span id="templateInfoName"></span></h5>
+                <p>Sửa trực tiếp trên bản xem trước. Nét đứt là chữ, nút Tải ảnh nằm trên hình.</p>
             </div>
 
             <div class="form-group">
@@ -65,7 +65,8 @@
 
             <!-- Data form for template mode (hidden by default) -->
             <div id="dataFormSection" style="display:none; margin-top:12px;">
-                <div id="dataForm"></div>
+                <iframe id="previewFrame" class="preview-frame" title="Xem trước template"></iframe>
+                <div id="dataForm" style="display:none;"></div>
                 <details style="margin-top:16px;">
                     <summary style="cursor:pointer; color:#666; font-size:13px;">Xem HTML template (chỉ đọc)</summary>
                     <pre id="templatePreview" style="background:#f5f5f5; padding:12px; border-radius:6px; font-size:12px; max-height:300px; overflow:auto; margin-top:8px;"></pre>
@@ -106,12 +107,12 @@
             </div>
 
             <div class="form-actions">
-                <button id="saveBtn" type="submit" class="btn-cms btn-cms-primary">Create</button>
+                <button id="saveBtn" type="submit" class="btn-cms btn-cms-primary">Thêm block</button>
                 <button id="saveAsTemplateBtn" type="button" class="btn-cms btn-cms-secondary" style="display:none;"
                         onclick="saveAsTemplate()">
                     💾 Lưu Template
                 </button>
-                <a asp-action="Index" asp-route-pageId="@pageId" class="btn-cms btn-cms-secondary">Cancel</a>
+                <a asp-action="Index" asp-route-pageId="@pageId" class="btn-cms btn-cms-secondary">Hủy</a>
             </div>
         </form>
     </div>
@@ -129,7 +130,7 @@
         background: #fff;
     }
     .template-card:hover {
-        border-color: #00a88e !important;
+        border-color: #c2410c !important;
         box-shadow: 0 4px 12px rgba(0,168,142,0.15);
     }
     .template-card .template-icon {
@@ -148,10 +149,10 @@
     }
     .create-own-card {
         border-style: dashed;
-        border-color: #00a88e;
+        border-color: #c2410c;
     }
-    .create-own-card .template-icon { color: #00a88e; }
-    .create-own-card h5 { color: #00a88e; }
+    .create-own-card .template-icon { color: #c2410c; }
+    .create-own-card h5 { color: #c2410c; }
     .custom-template-card {
         border-color: #c5a3ff;
     }
@@ -211,6 +212,7 @@
 </style>
 
 @section Scripts {
+    <script src="~/js/block-editor.js" asp-append-version="true"></script>
     <script src="~/lib/monaco/vs/loader.js"></script>
     <script>
         require.config({ paths: { 'vs': '/lib/monaco/vs' }});
@@ -327,7 +329,7 @@
         }
 
         // ── Show template data mode ──
-        function showTemplateDataMode(templateName, templateHtml, templateId) {
+        function showTemplateDataMode(templateName, templateHtml, templateId, templateCss) {
             isTemplateDataMode = true;
             activeTemplateHtml = templateHtml;
 
@@ -339,9 +341,7 @@
             document.getElementById('templateInfoName').textContent = templateName;
             document.getElementById('templatePreview').textContent = templateHtml;
             document.getElementById('templateIdField').value = templateId;
-
-            var keys = extractPlaceholders(templateHtml);
-            buildDataForm(keys);
+            BlockEditor.mount(document.getElementById('previewFrame'), templateHtml, templateCss || '', {});
         }
 
         // ── Show raw editor mode ──
@@ -368,7 +368,7 @@
                 .then(function (r) { return r.json(); })
                 .then(function (templates) {
                     templateManifest = templates;
-                    templates.forEach(function (t) {
+                    templates.filter(function (t) { return t.id === 'blank'; }).forEach(function (t) {
                         var card = document.createElement('div');
                         card.className = 'template-card';
                         card.onclick = function () { selectTemplate(t.id); };
@@ -385,15 +385,9 @@
                 .then(function (customs) {
                     customs.forEach(function (ct) {
                         var card = document.createElement('div');
-                        card.className = 'template-card custom-template-card';
-                        card.style.position = 'relative';
-                        card.onclick = function (e) {
-                            if (e.target.classList.contains('delete-tmpl')) return;
-                            selectCustomTemplate(ct.id, ct.name);
-                        };
-                        var numericId = ct.id.replace('custom-', '');
+                        card.className = 'template-card';
+                        card.onclick = function () { selectCustomTemplate(ct.id, ct.name); };
                         card.innerHTML =
-                            '<div class="delete-tmpl" title="Xoá template" onclick="deleteCustomTemplate(' + numericId + ', this.parentElement)">×</div>' +
                             '<div class="template-icon">' + ct.icon + '</div>' +
                             '<h5>' + ct.name + '</h5>' +
                             '<p>' + ct.description + '</p>';
@@ -440,8 +434,7 @@
                 .then(function (data) {
                     var placeholders = extractPlaceholders(data.html || '');
                     if (placeholders.length > 0) {
-                        // Template has placeholders — use data form mode
-                        showTemplateDataMode(templateName || data.name, data.html, data.id);
+                        showTemplateDataMode(templateName || data.name, data.html, data.id, data.css);
                     } else {
                         // No placeholders — use raw editor mode, pre-filled
                         showRawEditorMode(data.html, data.css, data.js);
@@ -539,12 +532,7 @@
 
         function syncEditors() {
             if (isTemplateDataMode) {
-                // Template mode: collect data inputs into DataJson
-                var data = {};
-                document.querySelectorAll('.data-input').forEach(function (el) {
-                    data[el.dataset.key] = el.value;
-                });
-                document.getElementById('dataJsonField').value = JSON.stringify(data);
+                document.getElementById('dataJsonField').value = JSON.stringify(BlockEditor.collect());
                 // Set a placeholder for the required HtmlContent field
                 document.getElementById('htmlContent').value = '<!-- rendered from template -->';
                 return true;

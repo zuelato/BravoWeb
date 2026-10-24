@@ -1,21 +1,21 @@
 @model BravoWeb.Models.SitePage
 @{
-    ViewData["Title"] = "Delete Page";
+    ViewData["Title"] = "Xóa trang";
 }
 
 <div class="cms-page">
-    <h1>Delete Page</h1>
+    <h1>Xóa trang</h1>
 
     <div class="cms-confirm-card">
-        <p>Are you sure you want to delete the page <strong>@Model.Title</strong> (<code>/@Model.Slug</code>)?</p>
-        <p>This will also delete all content fragments associated with this page.</p>
+        <p>Xóa trang <strong>@Model.Title</strong> (<code>/@Model.Slug</code>)?</p>
+        <p>Mọi block thuộc trang này cũng sẽ bị xóa.</p>
 
         <form asp-action="Delete" method="post" class="cms-form">
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="Id" />
             <div class="form-actions">
-                <button type="submit" class="btn-cms btn-cms-danger">Delete</button>
-                <a asp-action="Index" class="btn-cms btn-cms-secondary">Cancel</a>
+                <button type="submit" class="btn-cms btn-cms-danger">Xóa</button>
+                <a asp-action="Index" class="btn-cms btn-cms-secondary">Hủy</a>
             </div>
         </form>
     </div>

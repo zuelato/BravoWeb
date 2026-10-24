@@ -4,56 +4,59 @@
 }
 
 <div class="cms-page">
-    <h1>Site Pages</h1>
+    <h1>Trang và slug</h1>
+    <p class="text-muted">Mỗi trang là một đường dẫn trên website. Chỉ trang đang xuất bản mới hiện với khách.</p>
 
     <div class="cms-actions">
-        <a asp-action="Create" class="btn-cms btn-cms-primary">+ Create New Page</a>
-        <a asp-controller="DbSync" asp-action="Index" class="btn-cms btn-cms-secondary">Database Sync</a>
+        <a asp-action="Create" class="btn-cms btn-cms-primary">Tạo trang</a>
+        <a asp-controller="ContentFragments" asp-action="Index" class="btn-cms btn-cms-secondary">Block trang chủ</a>
     </div>
 
-    <table class="cms-table">
-        <thead>
-            <tr>
-                <th>Title</th>
-                <th>Slug (URL)</th>
-                <th class="col-status">Published</th>
-                <th class="col-actions">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var sp in Model)
-            {
+    @if (!Model.Any())
+    {
+        <div class="cms-confirm-card">
+            <p>Chưa có slug nào. Tạo trang đầu tiên để website có thêm đường dẫn.</p>
+        </div>
+    }
+    else
+    {
+        <table class="cms-table">
+            <thead>
                 <tr>
-                    <td><strong>@sp.Title</strong></td>
-                    <td><code>/@sp.Slug</code></td>
-                    <td>
-                        @if (sp.IsPublished)
-                        {
-                            <span class="badge-published badge-yes">Yes</span>
-                        }
-                        else
-                        {
-                            <span class="badge-published badge-no">No</span>
-                        }
-                    </td>
-                    <td>
-                        <a asp-controller="ContentFragments" asp-action="Index" asp-route-pageId="@sp.Id" class="cms-link">Fragments</a>
-                        <span class="action-sep">·</span>
-                        <a asp-action="Edit" asp-route-id="@sp.Id" class="cms-link">Edit</a>
-                        <span class="action-sep">·</span>
-                        <a asp-action="Delete" asp-route-id="@sp.Id" class="cms-link cms-link-danger">Delete</a>
-                        <span class="action-sep">·</span>
-                        <a href="/@sp.Slug" target="_blank" class="cms-link">View ↗</a>
-                    </td>
+                    <th>Tiêu đề</th>
+                    <th>Đường dẫn</th>
+                    <th>Xuất bản</th>
+                    <th>Thao tác</th>
                 </tr>
-            }
-        </tbody>
-    </table>
-
-    <hr class="cms-divider" />
-
-    <h3>Home Page</h3>
-    <div class="cms-actions">
-        <a asp-controller="ContentFragments" asp-action="Index" class="btn-cms btn-cms-secondary">Manage Home Page Fragments</a>
-    </div>
+            </thead>
+            <tbody>
+                @foreach (var sp in Model)
+                {
+                    <tr>
+                        <td><strong>@sp.Title</strong></td>
+                        <td><code>/@sp.Slug</code></td>
+                        <td>
+                            @if (sp.IsPublished)
+                            {
+                                <span class="badge-published badge-yes">Có</span>
+                            }
+                            else
+                            {
+                                <span class="badge-published badge-no">Không</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-controller="ContentFragments" asp-action="Index" asp-route-pageId="@sp.Id" class="cms-link">Block</a>
+                            <span class="action-sep">·</span>
+                            <a asp-action="Edit" asp-route-id="@sp.Id" class="cms-link">Sửa</a>
+                            <span class="action-sep">·</span>
+                            <a asp-action="Delete" asp-route-id="@sp.Id" class="cms-link cms-link-danger">Xóa</a>
+                            <span class="action-sep">·</span>
+                            <a href="/@sp.Slug" target="_blank" class="cms-link">Xem</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
 </div>

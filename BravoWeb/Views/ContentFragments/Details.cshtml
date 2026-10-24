@@ -1,21 +1,13 @@
 @model BravoWeb.Models.ContentFragment
 @{
-    ViewData["Title"] = "Content Fragment Details";
+    ViewData["Title"] = "Chi tiết block";
     int? pageId = ViewBag.PageId as int?;
 }
 
 <div class="cms-page">
-    <h1>Content Fragment Details</h1>
-
-    <div class="cms-confirm-card">
-        <h3>@Model.Name</h3>
-        <div style="margin-top:12px; padding:16px; background:#f7f8fa; border-radius:6px; border:1px solid #eee; overflow-x:auto;">
-            @Html.Raw(Model.HtmlContent)
-        </div>
-    </div>
-
-    <div class="cms-actions" style="margin-top:16px;">
-        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-cms btn-cms-primary">Edit</a>
-        <a asp-action="Index" asp-route-pageId="@pageId" class="btn-cms btn-cms-secondary">? Back to List</a>
+    <h1>@Model.Name</h1>
+    <div class="cms-actions">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-cms btn-cms-primary">Sửa</a>
+        <a asp-action="Index" asp-route-pageId="@pageId" class="btn-cms btn-cms-secondary">Về danh sách</a>
     </div>
 </div>

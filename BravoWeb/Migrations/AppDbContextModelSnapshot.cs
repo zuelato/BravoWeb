@@ -49,7 +49,7 @@ namespace BravoWeb.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
-                    b.ToTable("Banners");
+                    b.ToTable("Banners", (string)null);
                 });
 
             modelBuilder.Entity("BravoWeb.Models.ContentFragment", b =>
@@ -59,6 +59,12 @@ namespace BravoWeb.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreatedById")
+                        .HasColumnType("integer");
 
                     b.Property<string>("CssContent")
                         .HasColumnType("text");
@@ -87,13 +93,23 @@ namespace BravoWeb.Migrations
                     b.Property<int?>("TemplateId")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UpdatedById")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
 
                     b.HasIndex("PageId");
 
                     b.HasIndex("TemplateId");
 
-                    b.ToTable("ContentFragments");
+                    b.HasIndex("UpdatedById");
+
+                    b.ToTable("ContentFragments", (string)null);
                 });
 
             modelBuilder.Entity("BravoWeb.Models.CustomTemplate", b =>
@@ -133,7 +149,7 @@ namespace BravoWeb.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("CustomTemplates");
+                    b.ToTable("CustomTemplates", (string)null);
                 });
 
             modelBuilder.Entity("BravoWeb.Models.SitePage", b =>
@@ -143,6 +159,12 @@ namespace BravoWeb.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreatedById")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("IsPublished")
                         .HasColumnType("boolean");
@@ -157,16 +179,78 @@ namespace BravoWeb.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UpdatedById")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
 
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("SitePages");
+                    b.HasIndex("UpdatedById");
+
+                    b.ToTable("SitePages", (string)null);
+                });
+
+            modelBuilder.Entity("BravoWeb.Models.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastLoginAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("Username")
+                        .IsUnique();
+
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("BravoWeb.Models.ContentFragment", b =>
                 {
+                    b.HasOne("BravoWeb.Models.User", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("BravoWeb.Models.SitePage", "Page")
                         .WithMany("Fragments")
                         .HasForeignKey("PageId")
@@ -177,17 +261,43 @@ namespace BravoWeb.Migrations
                         .HasForeignKey("TemplateId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("BravoWeb.Models.User", "UpdatedBy")
+                        .WithMany()
+                        .HasForeignKey("UpdatedById")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("Page");
 
                     b.Navigation("Template");
+
+                    b.Navigation("UpdatedBy");
                 });
 
             modelBuilder.Entity("BravoWeb.Models.SitePage", b =>
                 {
-                    b.Navigation("Fragments");
+                    b.HasOne("BravoWeb.Models.User", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BravoWeb.Models.User", "UpdatedBy")
+                        .WithMany()
+                        .HasForeignKey("UpdatedById")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("UpdatedBy");
                 });
 
             modelBuilder.Entity("BravoWeb.Models.CustomTemplate", b =>
+                {
+                    b.Navigation("Fragments");
+                });
+
+            modelBuilder.Entity("BravoWeb.Models.SitePage", b =>
                 {
                     b.Navigation("Fragments");
                 });

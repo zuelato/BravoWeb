@@ -1,16 +1,23 @@
+@{
+    var currentPath = (Context.Request.Path.Value ?? "/").TrimEnd('/');
+    if (string.IsNullOrEmpty(currentPath))
+    {
+        currentPath = "/";
+    }
+}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - BravoWeb</title>
-
-    <!-- BravoWeb MEC Design System -->
+    <title>@ViewData["Title"] - Atria</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/bravo-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/blocks.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/BravoWeb.styles.css" asp-append-version="true" />
-
-    @* Render component-specific styles registered by controller *@
     @{
         var compStyles = ViewData["componentStyles"] as List<string>;
         if (compStyles != null)
@@ -22,84 +29,60 @@
         }
     }
 </head>
-<body>
-    <!-- Navigation Bar -->
-    <nav class="navbar">
-        <div class="container navbar-container">
-            <div class="navbar-brand">
-                <a href="/">BravoWeb</a>
-            </div>
-
-            <ul class="navbar-menu">
-                <li><a href="/">Home</a></li>
-                <li><a href="/#about">About</a></li>
-                <li><a href="/#services">Services</a></li>
-                <li><a href="/#products">Products</a></li>
+<body class="public-body">
+    <header class="site-header" id="siteHeader">
+        <div class="site-header-inner">
+            <a class="site-logo" href="/"><span class="logo-mark">A</span>Atria</a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Mở menu">Menu</button>
+            <ul class="site-nav-list" id="siteNavList">
+                <li><a class="@(currentPath == "/" ? "is-active" : null)" href="/">Trang chủ</a></li>
+                @await Component.InvokeAsync("SiteNav")
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <li><a href="/AdminDashboard">Dashboard</a></li>
+                    <li><a href="/AdminDashboard">Quản trị</a></li>
                     <li>
-                        <form action="/Auth/Logout" method="post" style="display:inline;">
+                        <form action="/Auth/Logout" method="post">
                             @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-sm" style="background:transparent; padding:0; color:inherit;">Logout</button>
+                            <button type="submit">Đăng xuất</button>
                         </form>
                     </li>
                 }
                 else
                 {
-                    <li><a href="/Auth/Login">Admin</a></li>
+                    <li><a href="/Auth/Login">Đăng nhập</a></li>
                 }
             </ul>
         </div>
-    </nav>
+    </header>
 
-    <!-- Main Content -->
-    <main role="main">
+    <main>
         @RenderBody()
     </main>
 
-    <!-- Footer -->
-    <footer class="footer mt-5">
-        <div class="container footer-content py-4">
-            <div class="grid grid-3 gap-3">
-                <!-- Company Info -->
-                <div>
-                    <h5>BravoWeb CMS</h5>
-                    <p class="text-muted" style="font-size:14px;">
-                        Modern enterprise content management system for building and managing dynamic websites.
-                    </p>
-                </div>
-
-                <!-- Quick Links -->
-                <div>
-                    <h5>Quick Links</h5>
-                    <ul style="list-style:none; padding:0;">
-                        <li><a href="/">Home</a></li>
-                        <li><a href="/AdminDashboard">Admin</a></li>
-                        <li><a href="/Auth/Login">Login</a></li>
-                    </ul>
-                </div>
-
-                <!-- Contact -->
-                <div>
-                    <h5>Contact</h5>
-                    <ul style="list-style:none; padding:0; font-size:14px;">
-                        <li>Email: info@bravoweb.com</li>
-                        <li>Phone: (123) 456-7890</li>
-                        <li>Address: Your City, Country</li>
-                    </ul>
-                </div>
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <div>
+                <strong>Atria</strong>
+                <p>CMS để dựng website giới thiệu doanh nghiệp, không cần viết code.</p>
             </div>
-
-            <!-- Copyright -->
-            <div class="footer-bottom" style="border-top:1px solid var(--color-gray-200); margin-top:32px; padding-top:24px; text-align:center; color:var(--color-gray-500);">
-                <p>&copy; 2025 BravoWeb. All rights reserved.</p>
+            <div>
+                <strong>Trang</strong>
+                <ul>
+                    <li><a href="/">Trang chủ</a></li>
+                    @await Component.InvokeAsync("SiteNav")
+                </ul>
             </div>
         </div>
+        <p class="site-footer-copy">&copy; 2026 Atria</p>
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        document.getElementById('navToggle')?.addEventListener('click', function () {
+            document.getElementById('siteHeader')?.classList.toggle('nav-open');
+        });
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

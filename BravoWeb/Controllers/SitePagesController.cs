@@ -1,12 +1,15 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using BravoWeb.Data;
 using BravoWeb.Models;
+using BravoWeb.Services;
 
 namespace BravoWeb.Controllers
 {
+    [Authorize]
     public class SitePagesController : Controller
     {
         private readonly AppDbContext _context;
@@ -42,6 +45,8 @@ namespace BravoWeb.Controllers
 
             if (ModelState.IsValid)
             {
+                page.CreatedAt = DateTime.UtcNow;
+                page.CreatedById = User.GetUserId();
                 _context.SitePages.Add(page);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
@@ -76,16 +81,15 @@ namespace BravoWeb.Controllers
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(page);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!await _context.SitePages.AnyAsync(p => p.Id == page.Id)) return NotFound();
-                    throw;
-                }
+                var existing = await _context.SitePages.FirstOrDefaultAsync(p => p.Id == page.Id);
+                if (existing == null) return NotFound();
+
+                existing.Title = page.Title;
+                existing.Slug = page.Slug;
+                existing.IsPublished = page.IsPublished;
+                existing.UpdatedAt = DateTime.UtcNow;
+                existing.UpdatedById = User.GetUserId();
+                await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
             return View(page);

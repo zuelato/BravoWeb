@@ -1,5 +1,6 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using BravoWeb.Data;
@@ -7,6 +8,7 @@ using BravoWeb.Models;
 
 namespace BravoWeb.Controllers;
 
+[Authorize]
 [Route("api/custom-templates")]
 [ApiController]
 public class CustomTemplatesApiController : ControllerBase

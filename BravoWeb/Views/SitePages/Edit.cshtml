@@ -1,10 +1,10 @@
 @model BravoWeb.Models.SitePage
 @{
-    ViewData["Title"] = "Edit Page";
+    ViewData["Title"] = "Sửa trang";
 }
 
 <div class="cms-page">
-    <h1>Edit Page</h1>
+    <h1>Sửa trang</h1>
 
     <form asp-action="Edit" method="post" class="cms-form">
         @Html.AntiForgeryToken()
@@ -22,12 +22,12 @@
         <div class="form-group">
             <div class="form-check">
                 <input asp-for="IsPublished" type="checkbox" />
-                <label asp-for="IsPublished">Published</label>
+                <label asp-for="IsPublished">Xuất bản</label>
             </div>
         </div>
         <div class="form-actions">
-            <button type="submit" class="btn-cms btn-cms-primary">Save</button>
-            <a asp-action="Index" class="btn-cms btn-cms-secondary">Cancel</a>
+            <button type="submit" class="btn-cms btn-cms-primary">Lưu</button>
+            <a asp-action="Index" class="btn-cms btn-cms-secondary">Hủy</a>
         </div>
     </form>
 </div>

@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace BravoWeb.Services;
 
@@ -12,7 +13,7 @@ public class TemplateRenderer
             return templateHtml ?? string.Empty;
 
         if (string.IsNullOrWhiteSpace(dataJson))
-            return templateHtml;
+            return StripUnknown(templateHtml);
 
         Dictionary<string, string>? data;
         try
@@ -21,19 +22,22 @@ public class TemplateRenderer
         }
         catch (JsonException)
         {
-            // bad json -> return as-is
-            return templateHtml;
+            return StripUnknown(templateHtml);
         }
-
-        if (data is null || data.Count == 0)
-            return templateHtml;
 
         var result = templateHtml;
-        foreach (var kvp in data)
+        if (data is not null)
         {
-            result = result.Replace("{{" + kvp.Key + "}}", kvp.Value, StringComparison.Ordinal);
+            foreach (var kvp in data)
+            {
+                result = result.Replace("{{" + kvp.Key + "}}", kvp.Value ?? "", StringComparison.Ordinal);
+            }
         }
 
-        return result;
+        return StripUnknown(result);
     }
+
+    // leftover {{KEYS}} stay out of the public page when a field was left blank
+    private static string StripUnknown(string html) =>
+        Regex.Replace(html, @"\{\{[A-Z0-9_]+\}\}", "");
 }

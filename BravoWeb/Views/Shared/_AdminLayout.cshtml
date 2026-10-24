@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Atria</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/bravo-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/BravoWeb.styles.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+    @{
+        var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+        var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+        var managingPageBlocks = string.Equals(controller, "ContentFragments", StringComparison.OrdinalIgnoreCase)
+            && Context.Request.Query.ContainsKey("pageId");
+        string Active(string name) =>
+            string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    }
+    <div class="admin-shell" id="adminShell">
+        <aside class="admin-sidebar" id="adminSidebar">
+            <a class="admin-brand" href="/AdminDashboard"><span class="logo-mark">A</span>Atria</a>
+            <p class="admin-sidebar-label">Quản trị</p>
+            <nav class="admin-nav">
+                <a class="@Active("AdminDashboard")" href="/AdminDashboard">Tổng quan</a>
+                <a class="@(Active("SitePages") + (managingPageBlocks ? " active" : ""))" href="/SitePages">Trang &amp; slug</a>
+                <a class="@(string.Equals(controller, "ContentFragments", StringComparison.OrdinalIgnoreCase) && !managingPageBlocks ? "active" : "")" href="/ContentFragments">Block trang chủ</a>
+                <a class="@Active("DbSync")" href="/DbSync">Đồng bộ dữ liệu</a>
+                @if (page.StartsWith("/Admin/Fragments", StringComparison.OrdinalIgnoreCase))
+                {
+                    <a class="active" href="/Admin/Fragments">Soạn HTML thô</a>
+                }
+            </nav>
+            <div class="admin-sidebar-foot">
+                <a href="/" target="_blank" rel="noopener">Xem website</a>
+                <form action="/Auth/Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit">Đăng xuất</button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <button type="button" class="admin-menu-btn" id="adminMenuBtn" aria-label="Mở menu">Menu</button>
+                <div>
+                    <strong>@User.Identity?.Name</strong>
+                    <span class="text-muted">@User.FindFirst("Role")?.Value</span>
+                </div>
+            </header>
+            <div class="admin-content">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script>
+        document.getElementById('adminMenuBtn')?.addEventListener('click', function () {
+            document.getElementById('adminShell')?.classList.toggle('sidebar-open');
+        });
+
+        document.querySelectorAll('#editorTabs button[data-bs-toggle="tab"]').forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                var target = document.querySelector(tab.getAttribute('data-bs-target'));
+                document.querySelectorAll('#editorTabs button').forEach(function (button) {
+                    button.classList.remove('active');
+                    button.setAttribute('aria-selected', 'false');
+                });
+                document.querySelectorAll('#editorTabContent .tab-pane').forEach(function (pane) {
+                    pane.classList.remove('show', 'active');
+                });
+                tab.classList.add('active');
+                tab.setAttribute('aria-selected', 'true');
+                if (target) {
+                    target.classList.add('show', 'active');
+                    tab.dispatchEvent(new Event('shown.bs.tab'));
+                }
+            });
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
