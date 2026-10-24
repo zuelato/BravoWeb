@@ -365,3 +365,7 @@ FodyWeavers.xsd
 BravoWeb.db
 BravoWeb.db-shm
 BravoWeb.db-wal
+
+# Secrets and uploaded images. Copy appsettings.Example.json to appsettings.json on each machine.
+BravoWeb/appsettings.json
+BravoWeb/wwwroot/uploads/
