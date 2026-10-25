@@ -27,6 +27,9 @@
     <!-- Editor Form (hidden until a template is chosen) -->
     <div id="editorSection" style="display:none;">
         <form asp-action="Create" method="post" onsubmit="return syncEditors()" class="cms-form">
+            <div class="form-actions" style="margin-top:0;">
+                <button type="button" class="btn-cms btn-cms-secondary" onclick="backToTemplates()">Quay lại chọn mẫu</button>
+            </div>
             @Html.AntiForgeryToken()
             <input type="hidden" name="PageId" value="@(pageId?.ToString() ?? "")" />
             <input type="hidden" id="templateIdField" name="TemplateId" value="" />
@@ -329,6 +332,18 @@
         }
 
         // ── Show template data mode ──
+        function backToTemplates() {
+            isTemplateDataMode = false;
+            isCustomTemplateMode = false;
+            activeTemplateHtml = '';
+            document.getElementById('editorSection').style.display = 'none';
+            document.getElementById('templatePicker').style.display = 'block';
+            document.getElementById('templateIdField').value = '';
+            document.getElementById('dataJsonField').value = '';
+            document.getElementById('customTemplateMeta').style.display = 'none';
+            document.getElementById('saveAsTemplateBtn').style.display = 'none';
+        }
+
         function showTemplateDataMode(templateName, templateHtml, templateId, templateCss) {
             isTemplateDataMode = true;
             activeTemplateHtml = templateHtml;

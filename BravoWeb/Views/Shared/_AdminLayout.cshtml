@@ -28,7 +28,6 @@
                 <a class="@Active("AdminDashboard")" href="/AdminDashboard">Tổng quan</a>
                 <a class="@(Active("SitePages") + (managingPageBlocks ? " active" : ""))" href="/SitePages">Trang &amp; slug</a>
                 <a class="@(string.Equals(controller, "ContentFragments", StringComparison.OrdinalIgnoreCase) && !managingPageBlocks ? "active" : "")" href="/ContentFragments">Block trang chủ</a>
-                <a class="@Active("DbSync")" href="/DbSync">Đồng bộ dữ liệu</a>
                 @if (page.StartsWith("/Admin/Fragments", StringComparison.OrdinalIgnoreCase))
                 {
                     <a class="active" href="/Admin/Fragments">Soạn HTML thô</a>

@@ -37,20 +37,6 @@
             <ul class="site-nav-list" id="siteNavList">
                 <li><a class="@(currentPath == "/" ? "is-active" : null)" href="/">Trang chủ</a></li>
                 @await Component.InvokeAsync("SiteNav")
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    <li><a href="/AdminDashboard">Quản trị</a></li>
-                    <li>
-                        <form action="/Auth/Logout" method="post">
-                            @Html.AntiForgeryToken()
-                            <button type="submit">Đăng xuất</button>
-                        </form>
-                    </li>
-                }
-                else
-                {
-                    <li><a href="/Auth/Login">Đăng nhập</a></li>
-                }
             </ul>
         </div>
     </header>

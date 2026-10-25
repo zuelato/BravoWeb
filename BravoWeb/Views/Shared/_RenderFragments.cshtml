@@ -11,10 +11,6 @@
     <section class="public-empty">
         <h1>@ViewData["Title"]</h1>
         <p>Trang này chưa có nội dung.</p>
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <a class="btn-cms btn-cms-primary" href="@(ViewBag.ManageUrl ?? "/ContentFragments")">Thêm block</a>
-        }
     </section>
 }
 else

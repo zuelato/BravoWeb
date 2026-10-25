@@ -226,6 +226,11 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+app.MapControllerRoute(
+    name: "admin-entry",
+    pattern: "admin",
+    defaults: new { controller = "AdminEntry", action = "Index" });
+
 // dynamic page catch-all -> lower priority
 app.MapControllerRoute(
     name: "dynamic-page",

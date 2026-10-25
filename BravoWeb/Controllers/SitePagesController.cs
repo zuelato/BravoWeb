@@ -38,6 +38,10 @@ namespace BravoWeb.Controllers
             {
                 ModelState.AddModelError("Slug", "Slug is required.");
             }
+            else if (page.Slug is "admin" or "auth")
+            {
+                ModelState.AddModelError("Slug", "Slug này dành cho cổng quản trị.");
+            }
             else if (await _context.SitePages.AnyAsync(p => p.Slug == page.Slug))
             {
                 ModelState.AddModelError("Slug", "A page with this slug already exists.");
@@ -73,6 +77,10 @@ namespace BravoWeb.Controllers
             if (string.IsNullOrWhiteSpace(page.Slug))
             {
                 ModelState.AddModelError("Slug", "Slug is required.");
+            }
+            else if (page.Slug is "admin" or "auth")
+            {
+                ModelState.AddModelError("Slug", "Slug này dành cho cổng quản trị.");
             }
             else if (await _context.SitePages.AnyAsync(p => p.Slug == page.Slug && p.Id != page.Id))
             {

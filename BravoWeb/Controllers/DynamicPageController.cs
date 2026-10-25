@@ -21,7 +21,8 @@ namespace BravoWeb.Controllers
         // catch-all route → mapped in Program.cs
         public async Task<IActionResult> Show(string slug)
         {
-            if (string.IsNullOrWhiteSpace(slug)) return NotFound();
+            if (string.IsNullOrWhiteSpace(slug) || slug.Equals("admin", StringComparison.OrdinalIgnoreCase))
+                return NotFound();
 
             var page = await _context.SitePages
                 .Include(p => p.Fragments.OrderBy(f => f.DisplayOrder))
