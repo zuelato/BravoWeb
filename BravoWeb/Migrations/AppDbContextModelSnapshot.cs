@@ -49,7 +49,7 @@ namespace BravoWeb.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
-                    b.ToTable("Banners", (string)null);
+                    b.ToTable("Banners");
                 });
 
             modelBuilder.Entity("BravoWeb.Models.ContentFragment", b =>
@@ -109,7 +109,7 @@ namespace BravoWeb.Migrations
 
                     b.HasIndex("UpdatedById");
 
-                    b.ToTable("ContentFragments", (string)null);
+                    b.ToTable("ContentFragments");
                 });
 
             modelBuilder.Entity("BravoWeb.Models.CustomTemplate", b =>
@@ -149,7 +149,7 @@ namespace BravoWeb.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("CustomTemplates", (string)null);
+                    b.ToTable("CustomTemplates");
                 });
 
             modelBuilder.Entity("BravoWeb.Models.SitePage", b =>
@@ -168,6 +168,14 @@ namespace BravoWeb.Migrations
 
                     b.Property<bool>("IsPublished")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("MetaDescription")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("MetaTitle")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.Property<string>("Slug")
                         .IsRequired()
@@ -194,7 +202,7 @@ namespace BravoWeb.Migrations
 
                     b.HasIndex("UpdatedById");
 
-                    b.ToTable("SitePages", (string)null);
+                    b.ToTable("SitePages");
                 });
 
             modelBuilder.Entity("BravoWeb.Models.User", b =>
@@ -241,7 +249,7 @@ namespace BravoWeb.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("BravoWeb.Models.ContentFragment", b =>

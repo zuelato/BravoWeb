@@ -29,7 +29,7 @@ namespace BravoWeb.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Title,Slug,IsPublished")] SitePage page)
+        public async Task<IActionResult> Create([Bind("Title,Slug,MetaTitle,MetaDescription,IsPublished")] SitePage page)
         {
             // Normalize slug
             page.Slug = page.Slug?.Trim().ToLowerInvariant().Replace(" ", "-") ?? "";
@@ -68,7 +68,7 @@ namespace BravoWeb.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Slug,IsPublished")] SitePage page)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Slug,MetaTitle,MetaDescription,IsPublished")] SitePage page)
         {
             if (id != page.Id) return NotFound();
 
@@ -94,6 +94,8 @@ namespace BravoWeb.Controllers
 
                 existing.Title = page.Title;
                 existing.Slug = page.Slug;
+                existing.MetaTitle = page.MetaTitle;
+                existing.MetaDescription = page.MetaDescription;
                 existing.IsPublished = page.IsPublished;
                 existing.UpdatedAt = DateTime.UtcNow;
                 existing.UpdatedById = User.GetUserId();

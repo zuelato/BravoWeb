@@ -15,10 +15,10 @@
     @{
         var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
         var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
-        var managingPageBlocks = string.Equals(controller, "ContentFragments", StringComparison.OrdinalIgnoreCase)
-            && Context.Request.Query.ContainsKey("pageId");
+        var managingBlocks = string.Equals(controller, "ContentFragments", StringComparison.OrdinalIgnoreCase);
         string Active(string name) =>
             string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+        var pagesNavActive = Active("SitePages") + (managingBlocks ? " active" : "");
     }
     <div class="admin-shell" id="adminShell">
         <aside class="admin-sidebar" id="adminSidebar">
@@ -26,14 +26,14 @@
             <p class="admin-sidebar-label">Quản trị</p>
             <nav class="admin-nav">
                 <a class="@Active("AdminDashboard")" href="/AdminDashboard">Tổng quan</a>
-                <a class="@(Active("SitePages") + (managingPageBlocks ? " active" : ""))" href="/SitePages">Trang &amp; slug</a>
-                <a class="@(string.Equals(controller, "ContentFragments", StringComparison.OrdinalIgnoreCase) && !managingPageBlocks ? "active" : "")" href="/ContentFragments">Block trang chủ</a>
+                <a class="@pagesNavActive.Trim()" href="/SitePages">Trang &amp; slug</a>
                 @if (page.StartsWith("/Admin/Fragments", StringComparison.OrdinalIgnoreCase))
                 {
                     <a class="active" href="/Admin/Fragments">Soạn HTML thô</a>
                 }
             </nav>
             <div class="admin-sidebar-foot">
+                <a class="@(Active("Account"))" href="/Account/ChangePassword">Tài khoản</a>
                 <a href="/" target="_blank" rel="noopener">Xem website</a>
                 <form action="/Auth/Logout" method="post">
                     @Html.AntiForgeryToken()

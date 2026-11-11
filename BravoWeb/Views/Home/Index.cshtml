@@ -1,6 +1,8 @@
 ﻿@model List<BravoWeb.Models.ContentFragment>
 @{
     ViewData["Title"] = "Trang chủ";
+    ViewData["MetaTitle"] = "Atria — Website giới thiệu doanh nghiệp";
+    ViewData["MetaDescription"] = "CMS dựng website giới thiệu doanh nghiệp bằng các khối nội dung sẵn, không cần viết code.";
 }
 
 @await Html.PartialAsync("_RenderFragments", Model)

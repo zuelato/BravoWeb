@@ -1,6 +1,8 @@
 ﻿@model BravoWeb.Models.SitePage
 @{
     ViewData["Title"] = Model.Title;
+    ViewData["MetaTitle"] = string.IsNullOrWhiteSpace(Model.MetaTitle) ? null : Model.MetaTitle;
+    ViewData["MetaDescription"] = Model.MetaDescription;
 }
 
 @await Html.PartialAsync("_RenderFragments", Model.Fragments)

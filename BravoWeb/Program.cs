@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using BravoWeb.Data;
@@ -7,6 +8,13 @@ using BravoWeb.Models;
 using BravoWeb.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages(options =>
@@ -195,6 +203,103 @@ using (var scope = app.Services.CreateScope())
                 });
         }
 
+        int TemplateId(string name) => db.CustomTemplates.Single(t => t.Name == name).Id;
+
+        if (!db.SitePages.Any(p => p.Slug == "gioi-thieu"))
+        {
+            var aboutPage = new SitePage
+            {
+                Title = "Giới thiệu",
+                Slug = "gioi-thieu",
+                MetaTitle = "Giới thiệu — Atria",
+                MetaDescription = "Đội ngũ, giá trị và cách chúng tôi làm việc cùng doanh nghiệp.",
+                IsPublished = true,
+                CreatedAt = DateTime.UtcNow
+            };
+            db.SitePages.Add(aboutPage);
+            db.SaveChanges();
+            db.ContentFragments.AddRange(
+                new ContentFragment
+                {
+                    Name = "gt-mo-dau",
+                    PageId = aboutPage.Id,
+                    HtmlContent = "<!-- rendered from template -->",
+                    DisplayOrder = 0,
+                    TemplateId = TemplateId("Mở đầu"),
+                    DataJson = """{"KICKER":"VỀ CHÚNG TÔI","TITLE":"Công ty làm website giới thiệu doanh nghiệp","SUBTITLE":"Atria giúp bạn dựng trang thông tin rõ ràng bằng các khối sẵn, không cần lập trình.","CTA_TEXT":"Xem dịch vụ","CTA_HREF":"/#","BG_IMAGE":""}"""
+                },
+                new ContentFragment
+                {
+                    Name = "gt-noi-dung",
+                    PageId = aboutPage.Id,
+                    HtmlContent = "<!-- rendered from template -->",
+                    DisplayOrder = 1,
+                    TemplateId = TemplateId("Giới thiệu"),
+                    DataJson = """{"KICKER":"CÁCH LÀM","TITLE":"Một quy trình ngắn, dễ theo dõi","DESC":"Từ trao đổi nhu cầu đến bàn giao website, mỗi bước đều có đầu ra cụ thể.","ITEM_1":"Khảo sát nội dung và mục tiêu","ITEM_2":"Chọn template và điền thông tin","ITEM_3":"Xuất bản và chỉnh sửa khi cần","IMAGE":""}"""
+                },
+                new ContentFragment
+                {
+                    Name = "gt-gia-tri",
+                    PageId = aboutPage.Id,
+                    HtmlContent = "<!-- rendered from template -->",
+                    DisplayOrder = 2,
+                    TemplateId = TemplateId("Giá trị"),
+                    DataJson = """{"KICKER":"GIÁ TRỊ","TITLE":"Ba điều chúng tôi giữ khi làm việc","SUBTITLE":"Đủ để hội đồng và khách hiểu hướng đi của sản phẩm.","VALUE_1_TITLE":"Rõ việc","VALUE_1_DESC":"Mỗi block chỉ làm một việc trên trang.","VALUE_2_TITLE":"Dễ chỉnh","VALUE_2_DESC":"Sửa chữ và ảnh ngay trên bản xem trước.","VALUE_3_TITLE":"Ổn định","VALUE_3_DESC":"Dữ liệu lưu PostgreSQL, chạy được ngoài Visual Studio."}"""
+                },
+                new ContentFragment
+                {
+                    Name = "gt-keu-goi",
+                    PageId = aboutPage.Id,
+                    HtmlContent = "<!-- rendered from template -->",
+                    DisplayOrder = 3,
+                    TemplateId = TemplateId("Kêu gọi"),
+                    DataJson = """{"KICKER":"TIẾP THEO","TITLE":"Muốn xem trang liên hệ?","SUBTITLE":"Địa chỉ, điện thoại và câu hỏi thường gặp nằm ở slug riêng.","CTA_TEXT":"Sang trang liên hệ","CTA_HREF":"/lien-he"}"""
+                });
+        }
+
+        if (!db.SitePages.Any(p => p.Slug == "lien-he"))
+        {
+            var contactPage = new SitePage
+            {
+                Title = "Liên hệ",
+                Slug = "lien-he",
+                MetaTitle = "Liên hệ — Atria",
+                MetaDescription = "Địa chỉ, điện thoại, email và câu hỏi thường gặp khi bắt đầu dựng website.",
+                IsPublished = true,
+                CreatedAt = DateTime.UtcNow
+            };
+            db.SitePages.Add(contactPage);
+            db.SaveChanges();
+            db.ContentFragments.AddRange(
+                new ContentFragment
+                {
+                    Name = "lh-lien-he",
+                    PageId = contactPage.Id,
+                    HtmlContent = "<!-- rendered from template -->",
+                    DisplayOrder = 0,
+                    TemplateId = TemplateId("Liên hệ"),
+                    DataJson = """{"KICKER":"LIÊN HỆ","TITLE":"Nói chuyện trực tiếp với chúng tôi","SUBTITLE":"Dùng trang này trong demo để hội đồng thấy slug và block hoạt động ngoài trang chủ.","ADDRESS":"Quận 1, TP. Hồ Chí Minh","PHONE":"0900 000 000","EMAIL":"hello@atria.local","HOURS":"Thứ 2 – Thứ 6, 8:00–17:30","IMAGE":""}"""
+                },
+                new ContentFragment
+                {
+                    Name = "lh-cau-hoi",
+                    PageId = contactPage.Id,
+                    HtmlContent = "<!-- rendered from template -->",
+                    DisplayOrder = 1,
+                    TemplateId = TemplateId("Câu hỏi"),
+                    DataJson = """{"KICKER":"FAQ","TITLE":"Câu hỏi khi bắt đầu","FAQ_1_Q":"Cần biết lập trình không?","FAQ_1_A":"Không. Chọn template, điền chữ và ảnh, rồi xuất bản.","FAQ_2_Q":"Sửa nội dung sau khi lên web được không?","FAQ_2_A":"Được. Vào /admin, mở block và chỉnh trên bản xem trước.","FAQ_3_Q":"Ảnh tải lên giới hạn thế nào?","FAQ_3_A":"JPG, PNG, WEBP, GIF, tối đa 5MB mỗi ảnh.","FAQ_4_Q":"Có tách trang công khai và quản trị không?","FAQ_4_A":"Có. Khách xem site bình thường; quản trị chỉ qua slug /admin."}"""
+                },
+                new ContentFragment
+                {
+                    Name = "lh-keu-goi",
+                    PageId = contactPage.Id,
+                    HtmlContent = "<!-- rendered from template -->",
+                    DisplayOrder = 2,
+                    TemplateId = TemplateId("Kêu gọi"),
+                    DataJson = """{"KICKER":"BẮT ĐẦU","TITLE":"Sẵn sàng dựng trang của bạn","SUBTITLE":"Đăng nhập quản trị, thêm block, xuất bản slug mới.","CTA_TEXT":"Về trang chủ","CTA_HREF":"/"}"""
+                });
+        }
+
         db.SaveChanges();
     }
     catch (Exception ex)
@@ -212,10 +317,14 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+app.UseForwardedHeaders();
+if (app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 app.UseStaticFiles();
 app.UseRouting();
-app.UseAuthentication();  // ← Added authentication middleware
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapStaticAssets();
 app.MapRazorPages();

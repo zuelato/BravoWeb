@@ -1,62 +1,65 @@
 ﻿@model IEnumerable<BravoWeb.Models.SitePage>
 @{
-    ViewData["Title"] = "Site Pages";
+    ViewData["Title"] = "Trang và slug";
 }
 
 <div class="cms-page">
     <h1>Trang và slug</h1>
-    <p class="text-muted">Mỗi trang là một đường dẫn trên website. Chỉ trang đang xuất bản mới hiện với khách.</p>
+    <p class="text-muted">Mỗi dòng là một đường dẫn trên website. Trang chủ là mục mặc định, không xóa được. Chỉ trang đang xuất bản mới hiện với khách.</p>
 
     <div class="cms-actions">
         <a asp-action="Create" class="btn-cms btn-cms-primary">Tạo trang</a>
-        <a asp-controller="ContentFragments" asp-action="Index" class="btn-cms btn-cms-secondary">Block trang chủ</a>
     </div>
 
-    @if (!Model.Any())
-    {
-        <div class="cms-confirm-card">
-            <p>Chưa có slug nào. Tạo trang đầu tiên để website có thêm đường dẫn.</p>
-        </div>
-    }
-    else
-    {
-        <table class="cms-table">
-            <thead>
+    <table class="cms-table">
+        <thead>
+            <tr>
+                <th>Tiêu đề</th>
+                <th>Đường dẫn</th>
+                <th>Xuất bản</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <strong>Trang chủ</strong>
+                    <span class="badge-published badge-yes" style="margin-left:8px;">Mặc định</span>
+                </td>
+                <td><code>/</code></td>
+                <td><span class="badge-published badge-yes">Có</span></td>
+                <td>
+                    <a asp-controller="ContentFragments" asp-action="Index" class="cms-link">Block</a>
+                    <span class="action-sep">·</span>
+                    <a href="/" target="_blank" class="cms-link">Xem</a>
+                </td>
+            </tr>
+            @foreach (var sp in Model)
+            {
                 <tr>
-                    <th>Tiêu đề</th>
-                    <th>Đường dẫn</th>
-                    <th>Xuất bản</th>
-                    <th>Thao tác</th>
+                    <td><strong>@sp.Title</strong></td>
+                    <td><code>/@sp.Slug</code></td>
+                    <td>
+                        @if (sp.IsPublished)
+                        {
+                            <span class="badge-published badge-yes">Có</span>
+                        }
+                        else
+                        {
+                            <span class="badge-published badge-no">Không</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-controller="ContentFragments" asp-action="Index" asp-route-pageId="@sp.Id" class="cms-link">Block</a>
+                        <span class="action-sep">·</span>
+                        <a asp-action="Edit" asp-route-id="@sp.Id" class="cms-link">Sửa</a>
+                        <span class="action-sep">·</span>
+                        <a asp-action="Delete" asp-route-id="@sp.Id" class="cms-link cms-link-danger">Xóa</a>
+                        <span class="action-sep">·</span>
+                        <a href="/@sp.Slug" target="_blank" class="cms-link">Xem</a>
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                @foreach (var sp in Model)
-                {
-                    <tr>
-                        <td><strong>@sp.Title</strong></td>
-                        <td><code>/@sp.Slug</code></td>
-                        <td>
-                            @if (sp.IsPublished)
-                            {
-                                <span class="badge-published badge-yes">Có</span>
-                            }
-                            else
-                            {
-                                <span class="badge-published badge-no">Không</span>
-                            }
-                        </td>
-                        <td>
-                            <a asp-controller="ContentFragments" asp-action="Index" asp-route-pageId="@sp.Id" class="cms-link">Block</a>
-                            <span class="action-sep">·</span>
-                            <a asp-action="Edit" asp-route-id="@sp.Id" class="cms-link">Sửa</a>
-                            <span class="action-sep">·</span>
-                            <a asp-action="Delete" asp-route-id="@sp.Id" class="cms-link cms-link-danger">Xóa</a>
-                            <span class="action-sep">·</span>
-                            <a href="/@sp.Slug" target="_blank" class="cms-link">Xem</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
+            }
+        </tbody>
+    </table>
 </div>

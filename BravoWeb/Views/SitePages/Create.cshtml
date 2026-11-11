@@ -19,6 +19,16 @@
             <span asp-validation-for="Slug" class="validation-error"></span>
         </div>
         <div class="form-group">
+            <label asp-for="MetaTitle"></label>
+            <input asp-for="MetaTitle" placeholder="Để trống thì dùng tiêu đề trang" />
+            <span asp-validation-for="MetaTitle" class="validation-error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="MetaDescription"></label>
+            <textarea asp-for="MetaDescription" rows="3" placeholder="Một câu ngắn cho Google và mạng xã hội"></textarea>
+            <span asp-validation-for="MetaDescription" class="validation-error"></span>
+        </div>
+        <div class="form-group">
             <div class="form-check">
                 <input asp-for="IsPublished" type="checkbox" checked="checked" />
                 <label asp-for="IsPublished">Xuất bản</label>

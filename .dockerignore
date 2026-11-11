@@ -1,0 +1,17 @@
+**/.git
+**/.vs
+**/bin
+**/obj
+**/node_modules
+**/publish
+**/Docs
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/wwwroot/uploads
+**/appsettings.json
+**/appsettings.*.json
+!**/appsettings.Example.json
+!**/appsettings.Development.json
+*.md
+!PLAN.md

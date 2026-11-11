@@ -141,23 +141,42 @@ window.BlockEditor = (function () {
         doc.querySelectorAll("a[href]").forEach(function (anchor) {
             var href = anchor.getAttribute("href") || "";
             var match = href.match(/^\{\{([A-Z0-9_]+)\}\}$/);
-            if (!match) return;
-            var key = match[1];
-            anchor.setAttribute("href", data[key] || "#");
-            anchor.addEventListener("click", function (event) { event.preventDefault(); });
+            var key = match ? match[1] : null;
+            var url = key ? (data[key] || "#") : href;
+
+            // Keep the real URL off the live href so clicks never leave the preview.
+            anchor.setAttribute("data-edit-href", url);
+            anchor.setAttribute("href", "#");
+            anchor.addEventListener("click", function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            });
+
+            if (!key) return;
+
             var label = doc.createElement("label");
             label.className = "bw-link-edit";
             label.appendChild(doc.createTextNode("Liên kết"));
             var input = doc.createElement("input");
             input.type = "text";
-            input.value = data[key] || "#";
+            input.value = url;
+            input.addEventListener("click", function (event) { event.stopPropagation(); });
+            input.addEventListener("mousedown", function (event) { event.stopPropagation(); });
             input.addEventListener("input", function () {
                 data[key] = input.value;
-                anchor.setAttribute("href", input.value || "#");
+                anchor.setAttribute("data-edit-href", input.value || "#");
             });
             label.appendChild(input);
             anchor.insertAdjacentElement("afterend", label);
         });
+
+        // Capture-phase guard: no link inside the preview may navigate the iframe.
+        doc.addEventListener("click", function (event) {
+            var link = event.target && event.target.closest && event.target.closest("a");
+            if (!link) return;
+            event.preventDefault();
+            event.stopPropagation();
+        }, true);
 
         var walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
         var nodes = [];

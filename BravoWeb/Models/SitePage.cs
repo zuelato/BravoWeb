@@ -15,6 +15,14 @@ public class SitePage
     [Required, StringLength(200)]
     public string Title { get; set; } = null!;
 
+    [StringLength(200)]
+    [Display(Name = "Tiêu đề SEO")]
+    public string? MetaTitle { get; set; }
+
+    [StringLength(300)]
+    [Display(Name = "Mô tả SEO")]
+    public string? MetaDescription { get; set; }
+
     public bool IsPublished { get; set; } = true;
 
     /// <summary>
