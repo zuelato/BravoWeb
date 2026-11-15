@@ -16,12 +16,14 @@ public class DbSyncController : Controller
 {
     private readonly AppDbContext _activeDb;
     private readonly IConfiguration _config;
+    private readonly IHostEnvironment _env;
     private readonly string _activeProvider;
 
-    public DbSyncController(AppDbContext activeDb, IConfiguration config)
+    public DbSyncController(AppDbContext activeDb, IConfiguration config, IHostEnvironment env)
     {
         _activeDb = activeDb;
         _config = config;
+        _env = env;
         _activeProvider = config.GetValue<string>("DatabaseProvider") ?? "PostgreSQL";
     }
 
@@ -123,9 +125,17 @@ public class DbSyncController : Controller
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
 
         if (provider.Equals("SQLite", StringComparison.OrdinalIgnoreCase))
-            optionsBuilder.UseSqlite(_config.GetConnectionString("SqliteConnection"));
+        {
+            var sqliteConnection = DatabaseConfiguration.Resolve(
+                _config, "SqliteConnection", DatabaseConfiguration.SqliteFallback, _env.IsDevelopment(), out _);
+            optionsBuilder.UseSqlite(sqliteConnection);
+        }
         else
-            optionsBuilder.UseNpgsql(_config.GetConnectionString("DefaultConnection"));
+        {
+            var pgConnection = DatabaseConfiguration.Resolve(
+                _config, "DefaultConnection", DatabaseConfiguration.PostgresFallback, _env.IsDevelopment(), out _);
+            optionsBuilder.UseNpgsql(pgConnection);
+        }
 
         return new AppDbContext(optionsBuilder.Options);
     }

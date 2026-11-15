@@ -37,19 +37,34 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 builder.Services.AddAuthorization();
 
-// db provider -> "PostgreSQL" or "SQLite" from appsettings
-var dbProvider = builder.Configuration.GetValue<string>("DatabaseProvider") ?? "PostgreSQL";
-var useSqlite = dbProvider.Equals("SQLite", StringComparison.OrdinalIgnoreCase);
+// db provider -> "PostgreSQL" or "SQLite" from appsettings.
+// appsettings.json is gitignored, so a fresh clone has no ConnectionStrings.
+// Development falls back to local Postgres (user postgres / password postgres) without
+// replacing a connection string that is already set.
+var useSqlite = DatabaseConfiguration.IsSqlite(builder.Configuration);
+var isDevelopment = builder.Environment.IsDevelopment();
+string connectionString;
+bool usedFallback;
+if (useSqlite)
+{
+    connectionString = DatabaseConfiguration.Resolve(
+        builder.Configuration, "SqliteConnection", DatabaseConfiguration.SqliteFallback, isDevelopment, out usedFallback);
+}
+else
+{
+    connectionString = DatabaseConfiguration.Resolve(
+        builder.Configuration, "DefaultConnection", DatabaseConfiguration.PostgresFallback, isDevelopment, out usedFallback);
+}
 
 if (useSqlite)
 {
     builder.Services.AddDbContext<AppDbContext>(options =>
-        options.UseSqlite(builder.Configuration.GetConnectionString("SqliteConnection")));
+        options.UseSqlite(connectionString));
 }
 else
 {
     builder.Services.AddDbContext<AppDbContext>(options =>
-        options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"),
+        options.UseNpgsql(connectionString,
             npgsqlOptions => npgsqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 3,
                 maxRetryDelay: TimeSpan.FromSeconds(5),
@@ -62,6 +77,15 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    if (usedFallback)
+    {
+        logger.LogWarning(
+            useSqlite
+                ? "Connection string 'SqliteConnection' is empty. Development is using the local SQLite file BravoWeb.db. Copy BravoWeb/appsettings.Example.json to BravoWeb/appsettings.json to set it explicitly."
+                : "Connection string 'DefaultConnection' is empty (database '' on server ''). Development is using Host=localhost;Port=5432;Database=bravoweb_db;Username=postgres;Password=postgres. If PostgreSQL rejects the login, copy BravoWeb/appsettings.Example.json to BravoWeb/appsettings.json and set Password to the password chosen when PostgreSQL was installed.");
+    }
+
     try
     {
         if (useSqlite)
@@ -304,7 +328,6 @@ using (var scope = app.Services.CreateScope())
     }
     catch (Exception ex)
     {
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
         logger.LogError(ex, "An error occurred while migrating or seeding the database.");
     }
 }
