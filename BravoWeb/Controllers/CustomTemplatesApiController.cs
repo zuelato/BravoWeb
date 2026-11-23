@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using BravoWeb.Data;
 using BravoWeb.Models;
+using BravoWeb.Services;
 
 namespace BravoWeb.Controllers;
 
@@ -56,9 +57,9 @@ public class CustomTemplatesApiController : ControllerBase
         {
             t.Id,
             t.Name,
-            html = t.HtmlContent ?? "",
-            css = t.CssContent ?? "",
-            js = t.JsContent ?? ""
+            html = HtmlGuard.SanitizeHtml(t.HtmlContent),
+            css = HtmlGuard.SanitizeCss(t.CssContent),
+            js = ""
         });
     }
 
@@ -77,9 +78,9 @@ public class CustomTemplatesApiController : ControllerBase
             Name = req.Name,
             Icon = string.IsNullOrWhiteSpace(req.Icon) ? "🧩" : req.Icon,
             Description = req.Description ?? "",
-            HtmlContent = req.Html ?? "",
-            CssContent = req.Css ?? "",
-            JsContent = req.Js ?? ""
+            HtmlContent = HtmlGuard.SanitizeHtml(req.Html),
+            CssContent = HtmlGuard.SanitizeCss(req.Css),
+            JsContent = ""
         };
 
         _context.CustomTemplates.Add(template);

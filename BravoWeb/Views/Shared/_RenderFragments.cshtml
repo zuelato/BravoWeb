@@ -3,7 +3,6 @@
 @{
     var fragments = Model?.ToList() ?? new List<BravoWeb.Models.ContentFragment>();
     var renderer = (TemplateRenderer)ViewBag.Renderer;
-    var renderedTemplateJsIds = new HashSet<int>();
 }
 
 @if (fragments.Count == 0)
@@ -24,28 +23,11 @@ else
 
             var effectiveHtml = isTemplateBased
                 ? renderer.Render(fragment.Template!.HtmlContent ?? "", fragment.DataJson)
-                : fragment.HtmlContent;
+                : HtmlGuard.SanitizeHtml(fragment.HtmlContent);
 
-            var effectiveCss = isTemplateBased
+            var effectiveCss = HtmlGuard.SanitizeCss(isTemplateBased
                 ? fragment.Template!.CssContent
-                : fragment.CssContent;
-
-            var effectiveJs = isTemplateBased
-                ? fragment.Template!.JsContent
-                : fragment.JsContent;
-
-            var shouldEmitJs = true;
-            if (isTemplateBased)
-            {
-                if (renderedTemplateJsIds.Contains(fragment.TemplateId!.Value))
-                {
-                    shouldEmitJs = false;
-                }
-                else
-                {
-                    renderedTemplateJsIds.Add(fragment.TemplateId!.Value);
-                }
-            }
+                : fragment.CssContent);
 
             var scopedCss = !string.IsNullOrWhiteSpace(effectiveCss)
                 ? CssScoper.Scope(effectiveCss, scopeSelector)
@@ -58,10 +40,6 @@ else
             <div id="@scopeId">
                 @Html.Raw(effectiveHtml)
             </div>
-            if (shouldEmitJs && !string.IsNullOrWhiteSpace(effectiveJs))
-            {
-                @Html.Raw("<script>" + effectiveJs + "</script>")
-            }
         }
     </div>
 }

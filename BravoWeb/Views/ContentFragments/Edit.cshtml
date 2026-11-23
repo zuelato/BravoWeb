@@ -124,9 +124,9 @@
         <script src="~/js/block-editor.js" asp-append-version="true"></script>
         <script>
             (function () {
-                var templateHtml = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Template!.HtmlContent ?? ""));
-                var templateCss = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Template!.CssContent ?? ""));
-                var dataJson = @Html.Raw(string.IsNullOrWhiteSpace(Model.DataJson) ? "{}" : Model.DataJson);
+                var templateHtml = @Html.Raw(BravoWeb.Services.HtmlGuard.ForScript(BravoWeb.Services.HtmlGuard.SanitizeHtml(Model.Template!.HtmlContent)));
+                var templateCss = @Html.Raw(BravoWeb.Services.HtmlGuard.ForScript(BravoWeb.Services.HtmlGuard.SanitizeCss(Model.Template!.CssContent)));
+                var dataJson = @Html.Raw(BravoWeb.Services.HtmlGuard.ForScript(BravoWeb.Services.HtmlGuard.ReadData(Model.DataJson)));
                 BlockEditor.mount(document.getElementById('previewFrame'), templateHtml, templateCss, dataJson);
             })();
 

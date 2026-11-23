@@ -27,6 +27,7 @@
             <nav class="admin-nav">
                 <a class="@Active("AdminDashboard")" href="/AdminDashboard">Tổng quan</a>
                 <a class="@pagesNavActive.Trim()" href="/SitePages">Trang &amp; slug</a>
+                <a class="@Active("ContentLog")" href="/ContentLog">Nhật ký sửa</a>
                 @if (page.StartsWith("/Admin/Fragments", StringComparison.OrdinalIgnoreCase))
                 {
                     <a class="active" href="/Admin/Fragments">Soạn HTML thô</a>

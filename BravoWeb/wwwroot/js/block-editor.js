@@ -57,6 +57,14 @@ window.BlockEditor = (function () {
         return /DESC$|QUOTE$|SUBTITLE$|_A$/.test(key);
     }
 
+    function safeUrl(value) {
+        var url = String(value || "").trim();
+        if (!url || /[\s"'<>\\()]/.test(url) || url.indexOf("//") === 0) return "";
+        if (/^(javascript|data|vbscript):/i.test(url)) return "";
+        if (/^(https?:\/\/|\/(?!\/)|mailto:|tel:|#)/i.test(url)) return url;
+        return "";
+    }
+
     function fit() {
         if (!frame || !frame.contentDocument) return;
         var height = frame.contentDocument.body.scrollHeight;
@@ -121,9 +129,11 @@ window.BlockEditor = (function () {
     function decorate(doc) {
         doc.querySelectorAll("[data-bg]").forEach(function (el) {
             var key = el.getAttribute("data-bg");
-            if (data[key]) el.style.backgroundImage = "url('" + data[key] + "')";
+            var background = safeUrl(data[key]);
+            if (background) el.style.backgroundImage = "url('" + background + "')";
             addUpload(doc, el.parentElement || el, key, function (url) {
-                el.style.backgroundImage = "url('" + url + "')";
+                var safe = safeUrl(url);
+                if (safe) el.style.backgroundImage = "url('" + safe + "')";
             });
         });
 
@@ -132,10 +142,10 @@ window.BlockEditor = (function () {
             var match = src.match(/^\{\{([A-Z0-9_]+)\}\}$/);
             if (!match) return;
             var key = match[1];
-            img.src = data[key] || "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+            img.src = safeUrl(data[key]) || "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
             var host = img.closest(".bw-media, .bw-logo, .bw-person, .bw-card, .bw-project, .bw-quote") || img.parentElement;
             host.classList.add("bw-has-upload");
-            addUpload(doc, host, key, function (url) { img.src = url; });
+            addUpload(doc, host, key, function (url) { img.src = safeUrl(url) || img.src; });
         });
 
         doc.querySelectorAll("a[href]").forEach(function (anchor) {

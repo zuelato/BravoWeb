@@ -1180,3 +1180,127 @@ a:hover {
     margin-bottom: 16px;
     background: var(--color-gray-100);
 }
+
+.rev-stack,
+.rev-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.rev-panel[hidden] {
+    display: none;
+}
+
+.rev-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 12px;
+    width: 100%;
+    text-align: left;
+    background: #fff;
+    border: 1px solid #e8e2d9;
+    border-radius: 16px;
+    padding: 14px 16px;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.rev-card strong {
+    font-family: var(--font-family-display);
+    font-size: 18px;
+}
+
+.rev-card-slug {
+    background: #fffdfb;
+}
+
+.rev-card-block {
+    background: #fff;
+}
+
+.rev-card[aria-expanded="true"] {
+    border-color: var(--color-primary);
+    box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.rev-kicker {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #a8a29e;
+    font-weight: 700;
+}
+
+.rev-meta {
+    margin-left: auto;
+    color: var(--color-gray-600);
+    font-size: 13px;
+}
+
+.rev-panel {
+    margin-left: 18px;
+}
+
+.rev-change {
+    background: #fff;
+    border: 1px solid #e8e2d9;
+    border-radius: 14px;
+    padding: 12px 14px;
+}
+
+.rev-change header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-bottom: 8px;
+    color: var(--color-gray-600);
+    font-size: 13px;
+}
+
+.rev-change h3 {
+    margin: 12px 0 6px;
+    font-size: 14px;
+}
+
+.rev-diff {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.rev-diff span {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #a8a29e;
+}
+
+.rev-diff pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: #f6f3ee;
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 12px;
+    max-height: 240px;
+    overflow: auto;
+}
+
+@media (max-width: 700px) {
+    .rev-panel {
+        margin-left: 8px;
+    }
+
+    .rev-diff {
+        grid-template-columns: 1fr;
+    }
+
+    .rev-meta {
+        margin-left: 0;
+    }
+}

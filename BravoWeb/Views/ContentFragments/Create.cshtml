@@ -374,6 +374,17 @@
             initEditors(initialHtml, initialCss, initialJs);
         }
 
+        function fillTemplateCard(card, icon, name, description) {
+            var iconEl = document.createElement('div');
+            iconEl.className = 'template-icon';
+            iconEl.textContent = icon || '';
+            var title = document.createElement('h5');
+            title.textContent = name || '';
+            var desc = document.createElement('p');
+            desc.textContent = description || '';
+            card.append(iconEl, title, desc);
+        }
+
         // ── Load built-in templates from manifest ──
         (function () {
             var container = document.getElementById('templateCards');
@@ -387,10 +398,7 @@
                         var card = document.createElement('div');
                         card.className = 'template-card';
                         card.onclick = function () { selectTemplate(t.id); };
-                        card.innerHTML =
-                            '<div class="template-icon">' + t.icon + '</div>' +
-                            '<h5>' + t.name + '</h5>' +
-                            '<p>' + t.description + '</p>';
+                        fillTemplateCard(card, t.icon, t.name, t.description);
                         container.insertBefore(card, createOwnCard);
                     });
 
@@ -402,10 +410,7 @@
                         var card = document.createElement('div');
                         card.className = 'template-card';
                         card.onclick = function () { selectCustomTemplate(ct.id, ct.name); };
-                        card.innerHTML =
-                            '<div class="template-icon">' + ct.icon + '</div>' +
-                            '<h5>' + ct.name + '</h5>' +
-                            '<p>' + ct.description + '</p>';
+                        fillTemplateCard(card, ct.icon, ct.name, ct.description);
                         container.insertBefore(card, createOwnCard);
                     });
                 });

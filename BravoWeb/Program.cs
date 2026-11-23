@@ -23,6 +23,7 @@ builder.Services.AddRazorPages(options =>
 });
 builder.Services.AddSingleton<TemplateRenderer>();
 builder.Services.AddScoped<UserAuthenticationService>();
+builder.Services.AddScoped<ContentRevisionWriter>();
 
 // Configure cookie authentication
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

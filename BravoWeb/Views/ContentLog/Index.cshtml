@@ -1,0 +1,100 @@
+@model IReadOnlyList<BravoWeb.Controllers.ContentLogPage>
+@{
+    ViewData["Title"] = "Nhật ký sửa";
+}
+
+<div class="cms-page">
+    <h1>Nhật ký sửa</h1>
+    <p class="text-muted">Mỗi lần lưu trang hoặc block được giữ lại thành một phiên bản. Mở trang, rồi slug, rồi block để xem phần nào đổi.</p>
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted">Chưa có lần chỉnh sửa nào. Lưu một trang hoặc một block, rồi quay lại đây.</p>
+    }
+    else
+    {
+        <div class="rev-stack">
+            @foreach (var site in Model)
+            {
+                <div class="rev-node">
+                    <button type="button" class="rev-card" data-rev-toggle aria-expanded="false">
+                        <span class="rev-kicker">Trang</span>
+                        <strong>@site.Title</strong>
+                        <span class="rev-meta">@site.Count lần · @site.Slugs.Count slug</span>
+                    </button>
+                    <div class="rev-panel" hidden>
+                        @foreach (var slug in site.Slugs)
+                        {
+                            <div class="rev-node">
+                                <button type="button" class="rev-card rev-card-slug" data-rev-toggle aria-expanded="false">
+                                    <span class="rev-kicker">Slug</span>
+                                    <strong>@slug.Slug</strong>
+                                    <span class="rev-meta">@slug.Count lần · @slug.Blocks.Count block</span>
+                                </button>
+                                <div class="rev-panel" hidden>
+                                    @foreach (var block in slug.Blocks)
+                                    {
+                                        <div class="rev-node">
+                                            <button type="button" class="rev-card rev-card-block" data-rev-toggle aria-expanded="false">
+                                                <span class="rev-kicker">Block</span>
+                                                <strong>@block.Name</strong>
+                                                <span class="rev-meta">@block.Revisions.Count phiên bản</span>
+                                            </button>
+                                            <div class="rev-panel" hidden>
+                                                @foreach (var revision in block.Revisions)
+                                                {
+                                                    <article class="rev-change">
+                                                        <header>
+                                                            <strong>@revision.Action</strong>
+                                                            <span>@revision.ActorName</span>
+                                                            <time>@revision.When</time>
+                                                        </header>
+                                                        @if (revision.Changes.Count == 0)
+                                                        {
+                                                            <p class="text-muted">Không có chi tiết trường nào.</p>
+                                                        }
+                                                        else
+                                                        {
+                                                            @foreach (var change in revision.Changes)
+                                                            {
+                                                                <h3>@change.Field</h3>
+                                                                <div class="rev-diff">
+                                                                    <div>
+                                                                        <span>Trước</span>
+                                                                        <pre>@(string.IsNullOrEmpty(change.Before) ? "(trống)" : change.Before)</pre>
+                                                                    </div>
+                                                                    <div>
+                                                                        <span>Sau</span>
+                                                                        <pre>@(string.IsNullOrEmpty(change.After) ? "(trống)" : change.After)</pre>
+                                                                    </div>
+                                                                </div>
+                                                            }
+                                                        }
+                                                    </article>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('[data-rev-toggle]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var panel = button.nextElementSibling;
+                if (!panel) return;
+                var open = button.getAttribute('aria-expanded') === 'true';
+                button.setAttribute('aria-expanded', open ? 'false' : 'true');
+                panel.hidden = open;
+            });
+        });
+    </script>
+}

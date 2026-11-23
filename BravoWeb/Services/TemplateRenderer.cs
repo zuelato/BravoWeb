@@ -30,11 +30,14 @@ public class TemplateRenderer
         {
             foreach (var kvp in data)
             {
-                result = result.Replace("{{" + kvp.Key + "}}", kvp.Value ?? "", StringComparison.Ordinal);
+                var replacement = HtmlGuard.IsUrlKey(kvp.Key)
+                    ? HtmlGuard.EncodeText(HtmlGuard.CleanUrl(kvp.Value))
+                    : HtmlGuard.EncodeText(kvp.Value);
+                result = result.Replace("{{" + kvp.Key + "}}", replacement, StringComparison.Ordinal);
             }
         }
 
-        return StripUnknown(result);
+        return HtmlGuard.SanitizeHtml(StripUnknown(result));
     }
 
     // leftover {{KEYS}} stay out of the public page when a field was left blank

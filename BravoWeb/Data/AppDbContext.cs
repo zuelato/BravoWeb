@@ -16,6 +16,7 @@ public partial class AppDbContext : DbContext
     public virtual DbSet<SitePage> SitePages { get; set; }
     public virtual DbSet<CustomTemplate> CustomTemplates { get; set; }
     public virtual DbSet<User> Users { get; set; }
+    public virtual DbSet<ContentRevision> ContentRevisions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -23,6 +24,13 @@ public partial class AppDbContext : DbContext
         {
             entity.HasIndex(e => e.Username).IsUnique();
             entity.HasIndex(e => e.Email).IsUnique();
+        });
+
+        modelBuilder.Entity<ContentRevision>(entity =>
+        {
+            entity.HasIndex(e => e.CreatedAt);
+            entity.HasIndex(e => e.PageId);
+            entity.HasIndex(e => e.FragmentId);
         });
 
         modelBuilder.Entity<SitePage>(entity =>
