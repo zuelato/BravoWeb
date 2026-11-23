@@ -13,7 +13,7 @@ public class TemplateRenderer
             return templateHtml ?? string.Empty;
 
         if (string.IsNullOrWhiteSpace(dataJson))
-            return StripUnknown(templateHtml);
+            return HtmlGuard.SanitizeHtml(StripUnknown(templateHtml));
 
         Dictionary<string, string>? data;
         try
@@ -22,7 +22,7 @@ public class TemplateRenderer
         }
         catch (JsonException)
         {
-            return StripUnknown(templateHtml);
+            return HtmlGuard.SanitizeHtml(StripUnknown(templateHtml));
         }
 
         var result = templateHtml;
