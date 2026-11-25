@@ -11,19 +11,32 @@ public record SiteNavItem(string Title, string Slug);
 /// </summary>
 public class SiteNavViewComponent : ViewComponent
 {
+    public const int BarLimit = 5;
+    public const string RestKey = "SiteNav.Rest";
+
+    private const string CacheKey = "SiteNav.Pages";
     private readonly AppDbContext _db;
 
     public SiteNavViewComponent(AppDbContext db) => _db = db;
 
-    public async Task<IViewComponentResult> InvokeAsync()
+    public async Task<IViewComponentResult> InvokeAsync(int? take = null)
     {
-        var pages = await _db.SitePages
-            .AsNoTracking()
-            .Where(p => p.IsPublished)
-            .OrderBy(p => p.Title)
-            .Select(p => new SiteNavItem(p.Title, p.Slug))
-            .ToListAsync();
+        if (HttpContext.Items[CacheKey] is not List<SiteNavItem> pages)
+        {
+            pages = await _db.SitePages
+                .AsNoTracking()
+                .Where(p => p.IsPublished)
+                .OrderBy(p => p.DisplayOrder)
+                .ThenBy(p => p.Title)
+                .Select(p => new SiteNavItem(p.Title, p.Slug))
+                .ToListAsync();
+            HttpContext.Items[CacheKey] = pages;
+        }
 
-        return View(pages);
+        if (take is not int limit)
+            return View(pages);
+
+        HttpContext.Items[RestKey] = pages.Skip(limit).ToList();
+        return View(pages.Take(limit).ToList());
     }
 }

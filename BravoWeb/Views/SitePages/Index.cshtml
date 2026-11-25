@@ -5,15 +5,35 @@
 
 <div class="cms-page">
     <h1>Trang và slug</h1>
-    <p class="text-muted">Mỗi dòng là một đường dẫn trên website. Trang chủ là mục mặc định, không xóa được. Chỉ trang đang xuất bản mới hiện với khách.</p>
 
     <div class="cms-actions">
         <a asp-action="Create" class="btn-cms btn-cms-primary">Tạo trang</a>
     </div>
 
+    @if (TempData["Notice"] is string notice)
+    {
+        <p class="cms-status">@notice</p>
+    }
+    <div id="saveStatus" class="cms-status" style="display:none;"></div>
+
+    @{
+        var published = new List<BravoWeb.Models.SitePage>();
+        var hidden = new List<BravoWeb.Models.SitePage>();
+        foreach (var item in Model)
+        {
+            if (item.IsPublished)
+                published.Add(item);
+            else
+                hidden.Add(item);
+        }
+        var barLimit = BravoWeb.ViewComponents.SiteNavViewComponent.BarLimit;
+    }
+
     <table class="cms-table">
         <thead>
             <tr>
+                <th class="col-drag"></th>
+                <th class="col-order">Thứ tự</th>
                 <th>Tiêu đề</th>
                 <th>Đường dẫn</th>
                 <th>Xuất bản</th>
@@ -22,6 +42,8 @@
         </thead>
         <tbody>
             <tr>
+                <td class="col-drag"></td>
+                <td></td>
                 <td>
                     <strong>Trang chủ</strong>
                     <span class="badge-published badge-yes" style="margin-left:8px;">Mặc định</span>
@@ -34,32 +56,151 @@
                     <a href="/" target="_blank" class="cms-link">Xem</a>
                 </td>
             </tr>
-            @foreach (var sp in Model)
+        </tbody>
+        @if (published.Count > 0)
+        {
+            <tbody>
+                <tr class="slug-group">
+                    <td colspan="6">Đã xuất bản</td>
+                </tr>
+            </tbody>
+        }
+        <tbody id="slugBody">
+            @{ var index = 0; }
+            @foreach (var sp in published)
             {
-                <tr>
+                index++;
+                <tr class="block-row" draggable="true" data-id="@sp.Id">
+                    <td class="col-drag" aria-hidden="true">☰</td>
+                    <td class="row-order">
+                        <span class="row-index">@index</span>
+                        <span class="nav-slot">@(index <= barLimit ? "Trên thanh" : "Trong Thêm")</span>
+                    </td>
                     <td><strong>@sp.Title</strong></td>
                     <td><code>/@sp.Slug</code></td>
-                    <td>
-                        @if (sp.IsPublished)
-                        {
-                            <span class="badge-published badge-yes">Có</span>
-                        }
-                        else
-                        {
-                            <span class="badge-published badge-no">Không</span>
-                        }
-                    </td>
+                    <td><span class="badge-published badge-yes">Có</span></td>
                     <td>
                         <a asp-controller="ContentFragments" asp-action="Index" asp-route-pageId="@sp.Id" class="cms-link">Block</a>
                         <span class="action-sep">·</span>
                         <a asp-action="Edit" asp-route-id="@sp.Id" class="cms-link">Sửa</a>
-                        <span class="action-sep">·</span>
-                        <a asp-action="Delete" asp-route-id="@sp.Id" class="cms-link cms-link-danger">Xóa</a>
+                        @if (!sp.IsAboutPage)
+                        {
+                            <span class="action-sep">·</span>
+                            <a asp-action="Delete" asp-route-id="@sp.Id" class="cms-link cms-link-danger">Xóa</a>
+                        }
                         <span class="action-sep">·</span>
                         <a href="/@sp.Slug" target="_blank" class="cms-link">Xem</a>
                     </td>
                 </tr>
             }
         </tbody>
+        @if (hidden.Count > 0)
+        {
+            <tbody>
+                <tr class="slug-group">
+                    <td colspan="6">Chưa xuất bản</td>
+                </tr>
+                @foreach (var sp in hidden)
+                {
+                    <tr>
+                        <td class="col-drag"></td>
+                        <td class="row-order"><span class="nav-slot">Ngoài nav</span></td>
+                        <td><strong>@sp.Title</strong></td>
+                        <td><code>/@sp.Slug</code></td>
+                        <td><span class="badge-published badge-no">Không</span></td>
+                        <td>
+                            <a asp-controller="ContentFragments" asp-action="Index" asp-route-pageId="@sp.Id" class="cms-link">Block</a>
+                            <span class="action-sep">·</span>
+                            <a asp-action="Edit" asp-route-id="@sp.Id" class="cms-link">Sửa</a>
+                            @if (!sp.IsAboutPage)
+                            {
+                                <span class="action-sep">·</span>
+                                <a asp-action="Delete" asp-route-id="@sp.Id" class="cms-link cms-link-danger">Xóa</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        }
     </table>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const list = document.getElementById('slugBody');
+            if (!list) return;
+            let dragRow = null;
+
+            function clearMarks() {
+                list.querySelectorAll('.block-row').forEach(function (row) {
+                    row.classList.remove('drop-before', 'is-dragging');
+                });
+            }
+
+            list.addEventListener('dragstart', function (e) {
+                dragRow = e.target.closest('.block-row');
+                if (!dragRow) return;
+                dragRow.classList.add('is-dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', dragRow.dataset.id || '');
+            });
+
+            list.addEventListener('dragend', clearMarks);
+
+            list.addEventListener('dragover', function (e) {
+                const targetRow = e.target.closest('.block-row');
+                if (!dragRow || !targetRow || targetRow === dragRow) return;
+                e.preventDefault();
+                list.querySelectorAll('.drop-before').forEach(function (row) {
+                    row.classList.remove('drop-before');
+                });
+                const rect = targetRow.getBoundingClientRect();
+                const marked = e.clientY < rect.top + rect.height / 2 ? targetRow : targetRow.nextElementSibling;
+                if (marked && marked !== dragRow) marked.classList.add('drop-before');
+            });
+
+            list.addEventListener('drop', function (e) {
+                const targetRow = e.target.closest('.block-row');
+                if (!dragRow || !targetRow || targetRow === dragRow) return;
+                e.preventDefault();
+                const rect = targetRow.getBoundingClientRect();
+                if (e.clientY < rect.top + rect.height / 2) {
+                    list.insertBefore(dragRow, targetRow);
+                } else {
+                    list.insertBefore(dragRow, targetRow.nextElementSibling);
+                }
+                const barLimit = @BravoWeb.ViewComponents.SiteNavViewComponent.BarLimit;
+                list.querySelectorAll('.block-row').forEach(function (row, i) {
+                    const index = row.querySelector('.row-index');
+                    const slot = row.querySelector('.nav-slot');
+                    if (index) index.textContent = String(i + 1);
+                    if (slot) slot.textContent = i < barLimit ? 'Trên thanh' : 'Trong Thêm';
+                });
+                clearMarks();
+                const orderedIds = Array.from(list.querySelectorAll('.block-row[data-id]'))
+                    .map(function (row) { return parseInt(row.dataset.id, 10); });
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                const status = document.getElementById('saveStatus');
+                fetch('/SitePages/Reorder', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token
+                    },
+                    body: JSON.stringify(orderedIds)
+                }).then(function (response) {
+                    status.textContent = response.ok ? 'Đã lưu thứ tự.' : 'Không lưu được thứ tự.';
+                    status.style.color = response.ok ? '#065f46' : '#ef4444';
+                    status.style.display = 'block';
+                    setTimeout(function () { status.style.display = 'none'; }, 2000);
+                }).catch(function () {
+                    status.textContent = 'Không lưu được thứ tự.';
+                    status.style.color = '#ef4444';
+                    status.style.display = 'block';
+                });
+            });
+        })();
+    </script>
+    @Html.AntiForgeryToken()
+}

@@ -118,7 +118,7 @@ using (var scope = app.Services.CreateScope())
             var cssContent = cssFile != null ? System.IO.File.ReadAllText(Path.Combine(app.Environment.WebRootPath, "templates", cssFile)) : null;
             var jsContent = jsFile != null ? System.IO.File.ReadAllText(Path.Combine(app.Environment.WebRootPath, "templates", jsFile)) : null;
 
-            var template = db.CustomTemplates.FirstOrDefault(t => t.Name == name);
+            var template = db.CustomTemplates.FirstOrDefault(t => t.IsBuiltIn && t.Name == name);
             if (template == null)
             {
                 template = new CustomTemplate
@@ -128,7 +128,8 @@ using (var scope = app.Services.CreateScope())
                     Description = description,
                     HtmlContent = htmlContent,
                     CssContent = cssContent,
-                    JsContent = jsContent
+                    JsContent = jsContent,
+                    IsBuiltIn = true
                 };
                 db.CustomTemplates.Add(template);
             }
@@ -165,19 +166,6 @@ using (var scope = app.Services.CreateScope())
             ("Giá trị", "◎", "Ba giá trị cốt lõi của công ty.", "values.html"),
             ("Tính năng", "✨", "Ảnh bên cạnh danh sách lợi ích và nút.", "feature.html")
         };
-
-        var catalogNames = catalog.Select(item => item.Name).ToHashSet();
-        var obsolete = db.CustomTemplates.Where(t => !catalogNames.Contains(t.Name)).ToList();
-        if (obsolete.Count > 0)
-        {
-            var obsoleteIds = obsolete.Select(t => t.Id).ToList();
-            var staleFragments = db.ContentFragments
-                .Where(f => f.TemplateId != null && obsoleteIds.Contains(f.TemplateId.Value))
-                .ToList();
-            db.ContentFragments.RemoveRange(staleFragments);
-            db.CustomTemplates.RemoveRange(obsolete);
-            db.SaveChanges();
-        }
 
         foreach (var item in catalog)
             SeedOrUpdateTemplate(item.Name, item.Icon, item.Description, item.Html, null, null);

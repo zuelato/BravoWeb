@@ -4,6 +4,8 @@
     {
         currentPath = "/";
     }
+    var navCurrent = (Context.Request.Path.Value ?? "/").Trim('/');
+    IReadOnlyList<BravoWeb.ViewComponents.SiteNavItem> navRest = Array.Empty<BravoWeb.ViewComponents.SiteNavItem>();
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -50,7 +52,18 @@
             <button type="button" class="nav-toggle" id="navToggle" aria-label="Mở menu">Menu</button>
             <ul class="site-nav-list" id="siteNavList">
                 <li><a class="@(currentPath == "/" ? "is-active" : null)" href="/">Trang chủ</a></li>
-                @await Component.InvokeAsync("SiteNav")
+                @await Component.InvokeAsync("SiteNav", new { take = BravoWeb.ViewComponents.SiteNavViewComponent.BarLimit })
+                @{
+                    navRest = Context.Items[BravoWeb.ViewComponents.SiteNavViewComponent.RestKey] as IReadOnlyList<BravoWeb.ViewComponents.SiteNavItem>
+                        ?? navRest;
+                    var navRestActive = navRest.Any(item => string.Equals(navCurrent, item.Slug, StringComparison.OrdinalIgnoreCase));
+                }
+                @if (navRest.Count > 0)
+                {
+                    <li>
+                        <button type="button" id="navMore" class="@(navRestActive ? "is-active" : null)" aria-expanded="false" aria-controls="navDrawer">Thêm</button>
+                    </li>
+                }
             </ul>
         </div>
     </header>
@@ -76,12 +89,56 @@
         <p class="site-footer-copy">&copy; 2026 Atria</p>
     </footer>
 
+    @if (navRest.Count > 0)
+    {
+        <div class="nav-drawer-backdrop" id="navDrawerBackdrop"></div>
+        <aside class="nav-drawer" id="navDrawer" aria-hidden="true">
+            <div class="nav-drawer-head">
+                <strong>Trang khác</strong>
+                <button type="button" id="navDrawerClose">Đóng</button>
+            </div>
+            <ul>
+                @foreach (var item in navRest)
+                {
+                    <li><a class="@(string.Equals(navCurrent, item.Slug, StringComparison.OrdinalIgnoreCase) ? "is-active" : null)" href="/@item.Slug">@item.Title</a></li>
+                }
+            </ul>
+        </aside>
+    }
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script>
         document.getElementById('navToggle')?.addEventListener('click', function () {
             document.getElementById('siteHeader')?.classList.toggle('nav-open');
         });
+
+        (function () {
+            var more = document.getElementById('navMore');
+            var drawer = document.getElementById('navDrawer');
+            var backdrop = document.getElementById('navDrawerBackdrop');
+            if (!more || !drawer || !backdrop) return;
+
+            function setOpen(open) {
+                drawer.classList.toggle('is-open', open);
+                backdrop.classList.toggle('is-open', open);
+                drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+                more.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+
+            more.addEventListener('click', function () {
+                setOpen(!drawer.classList.contains('is-open'));
+            });
+            document.getElementById('navDrawerClose')?.addEventListener('click', function () {
+                setOpen(false);
+            });
+            backdrop.addEventListener('click', function () {
+                setOpen(false);
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') setOpen(false);
+            });
+        })();
     </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

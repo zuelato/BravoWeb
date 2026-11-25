@@ -17,7 +17,11 @@
     @{
         var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
         var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
-        var managingBlocks = string.Equals(controller, "ContentFragments", StringComparison.OrdinalIgnoreCase);
+        var actionName = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+        var onBlockBoard = string.Equals(controller, "ContentFragments", StringComparison.OrdinalIgnoreCase)
+            && string.Equals(actionName, "All", StringComparison.OrdinalIgnoreCase);
+        var managingBlocks = string.Equals(controller, "ContentFragments", StringComparison.OrdinalIgnoreCase)
+            && !onBlockBoard;
         string Active(string name) =>
             string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
         var pagesNavActive = Active("SitePages") + (managingBlocks ? " active" : "");
@@ -29,6 +33,7 @@
             <nav class="admin-nav">
                 <a class="@Active("AdminDashboard")" href="/AdminDashboard">Tổng quan</a>
                 <a class="@pagesNavActive.Trim()" href="/SitePages">Trang &amp; slug</a>
+                <a class="@(onBlockBoard ? "active" : null)" href="/ContentFragments/All">Block</a>
                 <a class="@Active("ContentLog")" href="/ContentLog">Nhật ký sửa</a>
                 @if (page.StartsWith("/Admin/Fragments", StringComparison.OrdinalIgnoreCase))
                 {

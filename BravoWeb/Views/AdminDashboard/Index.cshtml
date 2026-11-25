@@ -5,38 +5,31 @@
 
 <div class="cms-page">
     <h1>Tổng quan</h1>
-    <p class="text-muted">Xin chào, <strong>@User.Identity?.Name</strong>. Atria là nơi soạn website công khai. Trang và block được thêm tại đây.</p>
 
     <div class="admin-stats">
         <div class="card">
             <p class="text-muted">Trang</p>
             <p class="admin-stat-value">@Model.PageCount</p>
-            <p class="text-muted">@Model.PublishedPageCount đang xuất bản</p>
         </div>
         <div class="card">
             <p class="text-muted">Block nội dung</p>
             <p class="admin-stat-value">@Model.FragmentCount</p>
-            <p class="text-muted">Trên mọi trang trong danh sách slug</p>
         </div>
         <div class="card">
             <p class="text-muted">Template</p>
             <p class="admin-stat-value">@Model.TemplateCount</p>
-            <p class="text-muted">Mẫu dùng chung khi thêm block</p>
         </div>
     </div>
 
     <div class="admin-grid">
         <a class="card admin-link-card" href="/SitePages">
             <h3>Trang &amp; slug</h3>
-            <p>Quản lý trang chủ, giới thiệu, liên hệ và các slug khác. Bấm Block để soạn nội dung.</p>
         </a>
         <a class="card admin-link-card" href="/ContentLog">
             <h3>Nhật ký sửa</h3>
-            <p>Xem phiên bản theo trang, slug và block. Mỗi lần lưu hiện phần chữ đã đổi.</p>
         </a>
         <a class="card admin-link-card" href="/" target="_blank" rel="noopener">
             <h3>Xem website</h3>
-            <p>Mở trang công khai để kiểm tra những gì khách đang thấy.</p>
         </a>
     </div>
 

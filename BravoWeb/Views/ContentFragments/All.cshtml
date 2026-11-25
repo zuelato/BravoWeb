@@ -1,0 +1,148 @@
+@model IReadOnlyList<BravoWeb.Models.BlockBoardGroup>
+@{
+    ViewData["Title"] = "Block";
+}
+
+<div class="cms-page">
+    <h1>Block</h1>
+    <div id="saveStatus" class="cms-status" style="display:none;"></div>
+
+    <div class="block-board" id="blockBoard">
+        @foreach (var group in Model)
+        {
+            <section class="block-group" data-page-id="@(group.PageId?.ToString() ?? "")">
+                <div class="block-group-head">
+                    <h2>@group.Title</h2>
+                    <span class="block-group-path"><code>@group.Path</code></span>
+                </div>
+
+                @if (group.Fragments.Count == 0)
+                {
+                    <div class="cms-confirm-card">
+                        <p>Chưa có block nào trên trang này.</p>
+                    </div>
+                }
+                else
+                {
+                    <table class="cms-table">
+                        <thead>
+                            <tr>
+                                <th class="col-drag"></th>
+                                <th class="col-order">Thứ tự</th>
+                                <th>Tên</th>
+                                <th>Template</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody class="block-list">
+                            @for (int i = 0; i < group.Fragments.Count; i++)
+                            {
+                                var item = group.Fragments[i];
+                                <tr class="block-row" draggable="true" data-id="@item.Id">
+                                    <td class="col-drag" aria-hidden="true">☰</td>
+                                    <td class="row-order">@(i + 1)</td>
+                                    <td><strong>@item.Name</strong></td>
+                                    <td>@(item.Template?.Name ?? "HTML riêng")</td>
+                                    <td>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="cms-link">Sửa</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </section>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const board = document.getElementById('blockBoard');
+            let dragRow = null;
+
+            function clearMarks() {
+                board.querySelectorAll('.block-row').forEach(function (row) {
+                    row.classList.remove('drop-before', 'is-dragging');
+                });
+            }
+
+            function sameList(row) {
+                return dragRow && row && row.parentElement === dragRow.parentElement;
+            }
+
+            board.addEventListener('dragstart', function (e) {
+                dragRow = e.target.closest('.block-row');
+                if (!dragRow) return;
+                dragRow.classList.add('is-dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', dragRow.dataset.id || '');
+            });
+
+            board.addEventListener('dragend', function () {
+                clearMarks();
+                dragRow = null;
+            });
+
+            board.addEventListener('dragover', function (e) {
+                const targetRow = e.target.closest('.block-row');
+                if (!sameList(targetRow)) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                board.querySelectorAll('.drop-before').forEach(function (row) {
+                    row.classList.remove('drop-before');
+                });
+                const rect = targetRow.getBoundingClientRect();
+                const before = e.clientY < rect.top + rect.height / 2;
+                const marked = before ? targetRow : targetRow.nextElementSibling;
+                if (marked && marked !== dragRow) marked.classList.add('drop-before');
+            });
+
+            board.addEventListener('drop', function (e) {
+                const targetRow = e.target.closest('.block-row');
+                if (!sameList(targetRow) || targetRow === dragRow) return;
+                e.preventDefault();
+                const list = dragRow.parentElement;
+                const rect = targetRow.getBoundingClientRect();
+                if (e.clientY < rect.top + rect.height / 2) {
+                    list.insertBefore(dragRow, targetRow);
+                } else {
+                    list.insertBefore(dragRow, targetRow.nextElementSibling);
+                }
+                list.querySelectorAll('.block-row').forEach(function (row, index) {
+                    const cell = row.querySelector('.row-order');
+                    if (cell) cell.textContent = String(index + 1);
+                });
+                clearMarks();
+                saveOrder(list);
+            });
+
+            function saveOrder(list) {
+                const orderedIds = Array.from(list.querySelectorAll('.block-row[data-id]'))
+                    .map(function (row) { return parseInt(row.dataset.id, 10); });
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                const status = document.getElementById('saveStatus');
+
+                fetch('/ContentFragments/Reorder', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token
+                    },
+                    body: JSON.stringify(orderedIds)
+                }).then(function (response) {
+                    status.textContent = response.ok ? 'Đã lưu thứ tự.' : 'Không lưu được thứ tự.';
+                    status.style.color = response.ok ? '#065f46' : '#ef4444';
+                    status.style.display = 'block';
+                    setTimeout(function () { status.style.display = 'none'; }, 2000);
+                }).catch(function () {
+                    status.textContent = 'Không lưu được thứ tự.';
+                    status.style.color = '#ef4444';
+                    status.style.display = 'block';
+                });
+            }
+        })();
+    </script>
+    @Html.AntiForgeryToken()
+}

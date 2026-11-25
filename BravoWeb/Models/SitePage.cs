@@ -7,10 +7,14 @@ namespace BravoWeb.Models;
 
 public class SitePage
 {
+    public const string AboutSlug = "gioi-thieu";
+
     public int Id { get; set; }
 
     [Required, StringLength(100)]
     public string Slug { get; set; } = null!;
+
+    public bool IsAboutPage => string.Equals(Slug, AboutSlug, StringComparison.OrdinalIgnoreCase);
 
     [Required, StringLength(200)]
     public string Title { get; set; } = null!;
@@ -24,6 +28,8 @@ public class SitePage
     public string? MetaDescription { get; set; }
 
     public bool IsPublished { get; set; } = true;
+
+    public int DisplayOrder { get; set; }
 
     /// <summary>
     /// Foreign key to User who created this page. Null for content created before accounts existed.

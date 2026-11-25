@@ -21,6 +21,11 @@ public class CustomTemplate
 
     public string? JsContent { get; set; }
 
+    /// <summary>
+    /// Catalog templates shipped with the site. User-made templates stay false and are kept across restarts.
+    /// </summary>
+    public bool IsBuiltIn { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     // fragments using this template

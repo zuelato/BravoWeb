@@ -36,7 +36,8 @@ public class CustomTemplatesApiController : ControllerBase
                 t.Name,
                 t.Icon,
                 t.Description,
-                isCustom = true
+                t.IsBuiltIn,
+                isCustom = !t.IsBuiltIn
             })
             .ToListAsync();
 
@@ -59,7 +60,7 @@ public class CustomTemplatesApiController : ControllerBase
             t.Name,
             html = HtmlGuard.SanitizeHtml(t.HtmlContent),
             css = HtmlGuard.SanitizeCss(t.CssContent),
-            js = ""
+            js = t.JsContent ?? ""
         });
     }
 
@@ -80,7 +81,8 @@ public class CustomTemplatesApiController : ControllerBase
             Description = req.Description ?? "",
             HtmlContent = HtmlGuard.SanitizeHtml(req.Html),
             CssContent = HtmlGuard.SanitizeCss(req.Css),
-            JsContent = ""
+            JsContent = req.Js ?? "",
+            IsBuiltIn = false
         };
 
         _context.CustomTemplates.Add(template);
@@ -97,6 +99,8 @@ public class CustomTemplatesApiController : ControllerBase
     {
         var t = await _context.CustomTemplates.FindAsync(id);
         if (t == null) return NotFound();
+        if (t.IsBuiltIn)
+            return BadRequest(new { error = "Không xóa template có sẵn." });
 
         _context.CustomTemplates.Remove(t);
         await _context.SaveChangesAsync();

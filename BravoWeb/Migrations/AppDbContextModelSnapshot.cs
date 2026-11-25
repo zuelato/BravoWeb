@@ -199,6 +199,9 @@ namespace BravoWeb.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
 
+                    b.Property<bool>("IsBuiltIn")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("JsContent")
                         .HasColumnType("text");
 
@@ -224,6 +227,9 @@ namespace BravoWeb.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int?>("CreatedById")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DisplayOrder")
                         .HasColumnType("integer");
 
                     b.Property<bool>("IsPublished")

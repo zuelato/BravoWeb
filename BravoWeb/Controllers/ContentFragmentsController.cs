@@ -72,6 +72,47 @@ namespace BravoWeb.Controllers
             await _context.SaveChangesAsync();
         }
 
+        public async Task<IActionResult> All()
+        {
+            var pages = await _context.SitePages
+                .AsNoTracking()
+                .OrderBy(p => p.DisplayOrder)
+                .ThenBy(p => p.Title)
+                .ToListAsync();
+
+            var scopes = new List<int?> { null };
+            scopes.AddRange(pages.Select(p => (int?)p.Id));
+            foreach (var scope in scopes)
+                await NormalizeOrderAsync(scope);
+
+            var fragments = await _context.ContentFragments
+                .AsNoTracking()
+                .Include(f => f.Template)
+                .OrderBy(f => f.DisplayOrder)
+                .ThenBy(f => f.Id)
+                .ToListAsync();
+
+            var groups = new List<BlockBoardGroup>
+            {
+                new()
+                {
+                    PageId = null,
+                    Title = "Trang chủ",
+                    Path = "/",
+                    Fragments = fragments.Where(f => f.PageId == null).ToList()
+                }
+            };
+            groups.AddRange(pages.Select(page => new BlockBoardGroup
+            {
+                PageId = page.Id,
+                Title = page.Title,
+                Path = "/" + page.Slug,
+                Fragments = fragments.Where(f => f.PageId == page.Id).ToList()
+            }));
+
+            return View(groups);
+        }
+
         public async Task<IActionResult> Index(int? pageId)
         {
             await NormalizeOrderAsync(pageId);
