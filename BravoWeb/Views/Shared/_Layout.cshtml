@@ -19,6 +19,8 @@
         var metaDescription = ViewData["MetaDescription"] as string;
     }
     <title>@pageTitle</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.ico" sizes="32x32" asp-append-version="true" />
     @if (!string.IsNullOrWhiteSpace(metaDescription))
     {
         <meta name="description" content="@metaDescription" />

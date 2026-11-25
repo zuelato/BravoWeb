@@ -236,7 +236,7 @@ using (var scope = app.Services.CreateScope())
             {
                 Title = "Giới thiệu",
                 Slug = "gioi-thieu",
-                MetaTitle = "Giới thiệu — Atria",
+                MetaTitle = "Giới thiệu - Atria",
                 MetaDescription = "Đội ngũ, giá trị và cách chúng tôi làm việc cùng doanh nghiệp.",
                 IsPublished = true,
                 CreatedAt = DateTime.UtcNow
@@ -288,7 +288,7 @@ using (var scope = app.Services.CreateScope())
             {
                 Title = "Liên hệ",
                 Slug = "lien-he",
-                MetaTitle = "Liên hệ — Atria",
+                MetaTitle = "Liên hệ - Atria",
                 MetaDescription = "Địa chỉ, điện thoại, email và câu hỏi thường gặp khi bắt đầu dựng website.",
                 IsPublished = true,
                 CreatedAt = DateTime.UtcNow
