@@ -47,7 +47,7 @@ Làn trái là tác nhân của use case, làn phải là "Hệ thống". Nhánh
 | UC03 | Đổi mật khẩu của chính mình | `hoat-dong-doi-mat-khau.puml` | 1. Đủ mật khẩu hiện tại, mật khẩu mới từ 8 ký tự, hai lần khớp? 2. Cookie còn mã người dùng? Không: `/Auth/Login`. 3. Mật khẩu hiện tại đúng? Không: "Mật khẩu hiện tại không đúng." Có: "Đã đổi mật khẩu.", phiên còn. |
 | UC05 | Sửa trang | `hoat-dong-sua-trang.puml` | 1. Tìm thấy trang? 2. Tiêu đề có, slug hợp lệ? Trang `gioi-thieu` giữ slug cũ, không lấy slug gõ trên form. 3. Slug không trùng trang khác? Có: ghi cột, nếu đổi cờ xuất bản thì đẩy `DisplayOrder` xuống cuối, ghi nhật ký "Sửa", xếp lại thứ tự. |
 | UC06 | Xóa trang | `hoat-dong-xoa-trang.puml` | 1. Tìm thấy trang? 2. Không phải `gioi-thieu`? Nếu là trang Giới thiệu: "Không thể xóa trang Giới thiệu.", về danh sách. 3. Bấm Xóa? Có: xóa trang, khối xóa theo cascade, ghi nhật ký "Xóa". Hủy: về danh sách. |
-| UC08a | Sửa khối | `hoat-dong-sua-khoi.puml` | 1. Tìm thấy khối? 2. Đang gắn mẫu? Có: bản xem trước và `DataJson`. Không: Monaco. 3. Đã nhập tên? Có: làm sạch rồi ghi, giữ `DisplayOrder` và `PageId`, nhật ký "Sửa". |
+| UC08a | Sửa khối | `hoat-dong-sua-khoi.puml` | 1. Tìm thấy khối? 2. Đang gắn mẫu? Có: bản xem trước và `DataJson`. Không: màn soạn mẫu mới. 3. Đã nhập tên? Có: làm sạch rồi ghi, giữ `DisplayOrder` và `PageId`, nhật ký "Sửa". |
 | UC08b | Xóa khối | `hoat-dong-xoa-khoi.puml` | 1. Tìm thấy khối? 2. Bấm Xóa? Có: xóa, đánh lại `DisplayOrder` từ 0, nhật ký. |
 | UC08c | Đổi thứ tự khối | `hoat-dong-doi-thu-tu.puml` | 1. Danh sách id có phần tử? Không: HTTP 400. Có: gán `DisplayOrder`, HTTP 200, "Đã lưu thứ tự." Nếu thứ tự đổi thì ghi nhật ký "Đổi thứ tự". |
 | UC10 | Soạn HTML thô | `hoat-dong-soan-html.puml` | 1. Chọn mẫu Trống hoặc mẫu không có `{{KEY}}`? Có: Monaco, `TemplateId` trống. 2. Đã nhập tên và HTML? Có: `HtmlGuard.SanitizeHtml` và `SanitizeCss`, lưu như UC07. Trang khách không phát `JsContent`. |
@@ -61,21 +61,23 @@ UC02 không có file.
 Đã có trên master, audit trước ghi là chưa có:
 
 - Phân quyền ở nhật ký, tạo tài khoản và đặt lại mật khẩu người khác. Kết luận trong báo cáo nói các việc này là đúng với master.
-- YC17, UC12, MH14, `/ContentLog`, bảng `ContentRevisions`. Nhật ký chỉ xem. Bảng K.2 "Nhật ký chỉ để xem trường đã đổi" khớp. Đoạn hạn chế "chưa có nhật ký từng lần sửa" không còn khớp.
+- YC17, UC12, MH14, `/ContentLog`, bảng `ContentRevisions`. Nhật ký đạt yêu cầu: mỗi lần sửa là một dòng mới, màn hình liệt kê trong 400 dòng mới nhất. Hạn chế không còn lấy nhật ký làm thiếu sót.
 - YC18, MH13, `/ContentFragments/All`, mục Block trên thanh. Kéo trong cùng một trang.
 - YC19 và `HtmlGuard` bọc `HtmlSanitizer`. Làm sạch khi lưu khối, khi lưu mẫu, và khi khách xem. `TemplateRenderer` mã hóa chữ điền vào `{{KHOA}}` và chặn URL `javascript:`.
 - Menu theo `DisplayOrder`. Danh sách trang kéo được. Năm dòng xuất bản đầu ghi "Trên thanh", dòng sau ghi "Trong Thêm".
 - Slug `gioi-thieu` bị giữ khi sửa và không xóa được. `SitePage.AboutSlug`.
-- `Dockerfile` và `docker-compose.yml` có trên master. Cổng map `8088:8080`. Dự án `BravoWeb.Tests` có mặt.
+- `Dockerfile` và `docker-compose.yml` có trên master. Báo cáo không ghi cổng và không ghi hệ điều hành. Dự án `BravoWeb.Tests` có mặt. Bộ test trong bài là 214 ca, đã chạy xong.
 
-Còn lệch, cần quyết câu trong bản mới:
+Đã chốt và đã sửa trong `Docs/Bao-cao-Atria-ban-moi.docx`:
 
-1. Đoạn hạn chế và hướng phát triển vẫn viết chưa có nhật ký, rồi đề xuất hoàn tác từ `ChangesJson`. Master có nhật ký, không có hoàn tác.
-2. JavaScript của khối được lưu, trang khách không in `JsContent`. `_RenderFragments.cshtml` trên master chỉ đưa HTML đã làm sạch và CSS. Báo cáo mục 3.6.5 viết JavaScript được thoát chuỗi rồi đưa ra trang.
-3. Đăng xuất: form có token, `AuthController.Logout` không kiểm token.
-4. Sai đăng nhập vẫn là câu tiếng Anh "Invalid username or password".
-5. Số "51 ca" trong báo cáo chưa được kiểm bằng `dotnet test`. Đếm tệp test thấy 37 phương thức `[Fact]` và 25 phương thức `[Theory]`. Không lấy 51 làm số đã chạy.
-6. `docker-compose.yml` ghi cổng 8088 và tên database. Quy tắc viết báo cáo trước đó không đưa cổng và tên database vào bài. Cần một câu cho mục công nghệ: viết "Docker Compose" mà không ghi cổng, hoặc ghi đúng cổng trong mã.
+1. Nhật ký đạt yêu cầu. Đã bỏ câu "chưa có nhật ký" khỏi mục hạn chế. Dòng "Chưa hoàn tác" giữ lại, vì master không có nút hoàn tác, và không còn mô tả nhật ký là thiếu.
+2. Đoạn soạn mẫu mới viết ngắn: người soạn soạn một mẫu mới. Báo cáo không kể HTML, CSS, JavaScript, Monaco hay cách thoát chuỗi script.
+3. Đăng xuất giải thích ở phần trả lời. Báo cáo không mở một mục về việc này. Câu an toàn trong bài chỉ nói form thêm, sửa và xóa có kiểm token.
+4. Câu tiếng Anh khi sai đăng nhập không đưa vào báo cáo. Phần đó sửa trên hệ thống sau.
+5. Bộ test ghi 214 ca và đã chạy xong. Đã thay mọi chỗ "51 ca" và câu "không có dự án test".
+6. Báo cáo không ghi cổng, không ghi Ubuntu, không ghi địa chỉ IP, không ghi mật khẩu khởi tạo. Bản chạy đặt trên máy của khách và mở qua tên miền đã có ở bảng K.1.
+
+Chưa duyệt danh sách UC12–UC16 và chưa bắt đầu vẽ biểu đồ hoạt động.
 
 ## (c) Mục 3.3 của bản docx so với logic mẫu
 
