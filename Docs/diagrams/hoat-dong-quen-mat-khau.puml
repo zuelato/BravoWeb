@@ -1,0 +1,49 @@
+' Nguồn: AuthController.ForgotPassword, AuthController.ResetPassword, PasswordResetService
+@startuml
+title Quên mật khẩu
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 15
+skinparam ArrowColor #444444
+skinparam ActivityBackgroundColor #DAE8FC
+skinparam ActivityBorderColor #6C8EBF
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #D6B656
+skinparam ActivityStartColor #222222
+skinparam ActivityEndColor #222222
+skinparam swimlaneBorderColor #8C7FE0
+skinparam swimlaneBorderThickness 1.5
+skinparam swimlaneWidth same
+|Người soạn|
+start
+:Nhập email\ntài khoản;
+|Hệ thống|
+if (Email đúng\nđịnh dạng?) then ([Có])
+  if (Gửi thư\nkhông lỗi?) then ([Có])
+    :Báo mã OTP\nđã được gửi;
+    |Người soạn|
+    :Nhập mã và\nmật khẩu mới;
+    |Hệ thống|
+    if (Mã và mật khẩu\nmới hợp lệ?) then ([Có])
+      if (Mã còn hạn\nvà khớp?) then ([Có])
+        :Ghi mật khẩu\nđã băm mới;
+        :Mở trang\nđăng nhập;
+        stop
+      else ([Không])
+        :Báo mã sai\nhoặc hết hạn;
+        stop
+      endif
+    else ([Không])
+      :Giữ form,\nbáo lỗi nhập;
+      stop
+    endif
+  else ([Không])
+    :Báo chưa\ngửi được thư;
+    stop
+  endif
+else ([Không])
+  :Báo email\nkhông hợp lệ;
+  stop
+endif
+@enduml

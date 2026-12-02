@@ -1,0 +1,42 @@
+' Nguồn: ContentFragments/Create.cshtml, ContentFragmentsController.Create
+@startuml
+title Soạn mẫu mới
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 15
+skinparam ArrowColor #444444
+skinparam ActivityBackgroundColor #DAE8FC
+skinparam ActivityBorderColor #6C8EBF
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #D6B656
+skinparam ActivityStartColor #222222
+skinparam ActivityEndColor #222222
+skinparam swimlaneBorderColor #8C7FE0
+skinparam swimlaneBorderThickness 1.5
+skinparam swimlaneWidth same
+|Người soạn|
+start
+:Chọn soạn\nmẫu mới;
+|Hệ thống|
+if (Mẫu không có\nchỗ trống sẵn?) then ([Có])
+  :Mở màn\nsoạn mẫu mới;
+  |Người soạn|
+  :Soạn nội dung\nrồi bấm lưu;
+  |Hệ thống|
+  if (Đã nhập\ntên khối?) then ([Có])
+    :Làm sạch\nrồi lưu khối;
+    :Đưa khối mới\nlên đầu trang;
+    :Ghi nhật ký\nhành động Tạo;
+    |Người soạn|
+    :Thấy khối\ntrong danh sách;
+    stop
+  else ([Không])
+    :Giữ form,\nbáo thiếu tên;
+    stop
+  endif
+else ([Không])
+  :Mở bản\nxem trước;
+  stop
+endif
+@enduml

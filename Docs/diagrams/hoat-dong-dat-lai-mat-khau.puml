@@ -1,0 +1,49 @@
+' Nguồn: AccountController.RequestReset, AccountController.ConfirmReset, PasswordResetService
+@startuml
+title Đặt lại mật khẩu Biên tập
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 15
+skinparam ArrowColor #444444
+skinparam ActivityBackgroundColor #DAE8FC
+skinparam ActivityBorderColor #6C8EBF
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #D6B656
+skinparam ActivityStartColor #222222
+skinparam ActivityEndColor #222222
+skinparam swimlaneBorderColor #8C7FE0
+skinparam swimlaneBorderThickness 1.5
+skinparam swimlaneWidth same
+|Quản trị|
+start
+:Nhập mật khẩu\ncho Biên tập;
+|Hệ thống|
+if (Người thao tác\nlà Quản trị đang bật?) then ([Có])
+  if (Mật khẩu mới\nđủ và khớp?) then ([Có])
+    if (Đích là Biên tập\nđang bật?) then ([Có])
+      :Gửi OTP tới\nemail Quản trị;
+      |Quản trị|
+      :Nhập mã\nOTP;
+      |Hệ thống|
+      if (Mã còn hạn\nvà khớp?) then ([Có])
+        :Ghi mật khẩu\nđã chờ;
+        :Báo đã\nđặt lại;
+        stop
+      else ([Không])
+        :Báo mã sai\nhoặc hết hạn;
+        stop
+      endif
+    else ([Không])
+      :Báo không\nđặt lại được;
+      stop
+    endif
+  else ([Không])
+    :Báo mật khẩu\nchưa đạt;
+    stop
+  endif
+else ([Không])
+  :Mở trang\ntừ chối quyền;
+  stop
+endif
+@enduml

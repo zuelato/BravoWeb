@@ -1,0 +1,43 @@
+' Nguồn: AccountController.ChangePassword, UserAuthenticationService.UpdatePasswordAsync
+@startuml
+title Đổi mật khẩu
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 15
+skinparam ArrowColor #444444
+skinparam ActivityBackgroundColor #DAE8FC
+skinparam ActivityBorderColor #6C8EBF
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #D6B656
+skinparam ActivityStartColor #222222
+skinparam ActivityEndColor #222222
+skinparam swimlaneBorderColor #8C7FE0
+skinparam swimlaneBorderThickness 1.5
+skinparam swimlaneWidth same
+|Người soạn|
+start
+:Mở mục\nTài khoản;
+:Nhập mật khẩu\ncũ và mới;
+|Hệ thống|
+if (Mật khẩu mới\nđủ và khớp?) then ([Có])
+  if (Cookie còn\nmã người dùng?) then ([Có])
+    if (Mật khẩu hiện\ntại đúng?) then ([Có])
+      :Ghi mật khẩu\nđã băm mới;
+      :Báo đã\nđổi mật khẩu;
+      |Người soạn|
+      :Ở lại form,\nphiên vẫn còn;
+      stop
+    else ([Không])
+      :Báo mật khẩu\nhiện tại sai;
+      stop
+    endif
+  else ([Không])
+    :Chuyển về\ntrang đăng nhập;
+    stop
+  endif
+else ([Không])
+  :Giữ form,\nbáo lỗi nhập;
+  stop
+endif
+@enduml

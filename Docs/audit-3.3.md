@@ -1,8 +1,8 @@
 # Audit mục 3.3 — đối chiếu lại với master
 
-Mã nguồn sự thật: `origin/master`, commit `a137a4e` ("Let admins create accounts and confirm editor resets with an OTP."). Nhánh làm việc `cursor/ban-bao-cao-moi-8b6f` chưa chứa commit này. Bản `Docs/Bao-cao-Atria-ban-moi.docx` vẫn là bản sao nguyên văn của file tải lên, chưa sửa.
+Mã nguồn sự thật: `origin/master`, commit `a137a4e` ("Let admins create accounts and confirm editor resets with an OTP."). Nhánh làm việc `cursor/ban-bao-cao-moi-8b6f` chưa chứa commit này. Bản làm việc là `Docs/Bao-cao-Atria-ban-moi.docx`. File tải lên không bị sửa.
 
-Bản audit trước đọc mã của nhánh làm việc. Phần dưới thay bản đó.
+Bản audit trước đọc mã của nhánh làm việc. Phần dưới thay bản đó. Mục 3.3 đã được viết vào `Docs/Bao-cao-Atria-ban-moi.docx`. Danh sách UC12–UC16 đã được duyệt.
 
 ## Việc cần chốt trước Bước 1
 
@@ -50,7 +50,7 @@ Làn trái là tác nhân của use case, làn phải là "Hệ thống". Nhánh
 | UC08a | Sửa khối | `hoat-dong-sua-khoi.puml` | 1. Tìm thấy khối? 2. Đang gắn mẫu? Có: bản xem trước và `DataJson`. Không: màn soạn mẫu mới. 3. Đã nhập tên? Có: làm sạch rồi ghi, giữ `DisplayOrder` và `PageId`, nhật ký "Sửa". |
 | UC08b | Xóa khối | `hoat-dong-xoa-khoi.puml` | 1. Tìm thấy khối? 2. Bấm Xóa? Có: xóa, đánh lại `DisplayOrder` từ 0, nhật ký. |
 | UC08c | Đổi thứ tự khối | `hoat-dong-doi-thu-tu.puml` | 1. Danh sách id có phần tử? Không: HTTP 400. Có: gán `DisplayOrder`, HTTP 200, "Đã lưu thứ tự." Nếu thứ tự đổi thì ghi nhật ký "Đổi thứ tự". |
-| UC10 | Soạn HTML thô | `hoat-dong-soan-html.puml` | 1. Chọn mẫu Trống hoặc mẫu không có `{{KEY}}`? Có: Monaco, `TemplateId` trống. 2. Đã nhập tên và HTML? Có: `HtmlGuard.SanitizeHtml` và `SanitizeCss`, lưu như UC07. Trang khách không phát `JsContent`. |
+| UC10 | Soạn mẫu mới | `hoat-dong-soan-mau.puml` | 1. Mẫu không có chỗ trống sẵn? Có: màn soạn mẫu mới. Không: bản xem trước. 2. Đã nhập tên khối? Có: làm sạch rồi lưu như UC07. Báo cáo không kể Monaco, HTML, CSS hay JavaScript. |
 | UC12 | Xem nhật ký | `hoat-dong-nhat-ky.puml` | 1. Vai trò Admin? Không: trang từ chối quyền. 2. Có bản ghi? Lấy tối đa 400 dòng mới nhất, nhóm theo trang, slug, khối. Mỗi dòng có hành động, người làm, thời điểm, trường trước và sau. Không có nút hoàn tác. |
 | UC16 | Đổi thứ tự trang | `hoat-dong-sap-xep-trang.puml` | 1. Danh sách id có phần tử? Không: HTTP 400. 2. Thứ tự trang đang xuất bản có đổi? Có: ghi `DisplayOrder`, trang tắt xuất bản xếp sau, ghi nhật ký "Đổi thứ tự" trên "Trang và slug". Menu lấy đúng thứ tự này, năm mục đầu trên thanh. |
 
@@ -77,12 +77,17 @@ UC02 không có file.
 5. Bộ test ghi 214 ca và đã chạy xong. Đã thay mọi chỗ "51 ca" và câu "không có dự án test".
 6. Báo cáo không ghi cổng, không ghi Ubuntu, không ghi địa chỉ IP, không ghi mật khẩu khởi tạo. Bản chạy đặt trên máy của khách và mở qua tên miền đã có ở bảng K.1.
 
-Chưa duyệt danh sách UC12–UC16 và chưa bắt đầu vẽ biểu đồ hoạt động.
+Danh sách UC12–UC16 đã duyệt. Biểu đồ hoạt động đã vẽ ở mức nháp và đã gắn vào mục 3.3. Các hình use case tổng quát và phân rã vẫn là bản cũ: Biên tập chưa nối quản lý trang, Quản trị chưa có nhật ký, tạo tài khoản, quên mật khẩu, đặt lại mật khẩu Biên tập và đổi thứ tự trang. Nhãn "Soạn HTML thô" còn trên hình phân rã Biên tập. Hình xóa trang và xóa khối có mũi tên Có cắt qua ô trở về danh sách. Hình đăng nhập phải đảo nhãn Có/Không trong file nguồn thì ảnh mới khớp mã, vì PlantUML gắn nhãn then sang trái khi hai nhánh đứng ở hai làn.
 
 ## (c) Mục 3.3 của bản docx so với logic mẫu
 
-Phần này không đổi vì file docx chưa viết lại. 3.1.1 vẫn là một bảng và một câu "chưa tách việc theo vai trò". Câu đó đúng với bản docx, không còn đúng với master.
+Đã viết trong `Docs/Bao-cao-Atria-ban-moi.docx`:
 
-3.3.1 chưa có đoạn "bao gồm (include)" và một quy tắc cho mỗi hình. 3.3.2 chưa có cột người thực hiện, mã 3a/4a, ba gạch đầu dòng, bảng điểm rẽ nhánh. Chưa có 3.3.3 và 3.3.4. Hình hoạt động vẫn ở 3.6.8. Danh mục hình thiếu 3.15. Danh mục bảng nhảy 3.15 sang 3.18 và 3.24 sang 3.26.
+- 3.3.1 có ba hình use case. 3.3.2 có tám đặc tả. Mỗi đặc tả có bảng mã, tên, tác nhân, tiền điều kiện, luồng chính và luồng thay thế theo cột STT, người thực hiện, hành động, rồi hậu điều kiện, ba gạch đầu dòng, bảng điểm rẽ nhánh và hình hoạt động.
+- 3.3.3 có chín luồng: câu dẫn, hình, chú thích, ba gạch đầu dòng.
+- 3.3.4 là Bảng 3.21.
+- Hình hoạt động cũ ở 3.6.8 đã bỏ. Biểu đồ tuần tự sắp xếp khối là Hình 3.29 ở 3.6.7.
+- Hình 3.21 đến 3.28 và Bảng 3.22 đến 3.30 là các hình, bảng cũ được đánh lại số.
+- 3.1.1 có ba tác nhân. Bảng phạm vi tài khoản đã ghi tạo tài khoản và đặt lại mật khẩu Biên tập. Câu an toàn không còn nói form đăng xuất kiểm token.
 
-Khi được duyệt, viết vào `Docs/Bao-cao-Atria-ban-moi.docx`. Trước khi vẽ, nhánh làm việc cần lấy mã `a137a4e`, vì cây mã đang mở chưa có các lớp trên.
+Nhánh làm việc vẫn chưa chứa commit `a137a4e`. Đối chiếu lấy từ `git show` của commit đó, không trộn master vào nhánh báo cáo.

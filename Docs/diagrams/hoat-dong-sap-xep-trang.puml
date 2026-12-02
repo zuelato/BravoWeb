@@ -1,0 +1,38 @@
+' Nguồn: SitePagesController.Reorder, SiteNavViewComponent
+@startuml
+title Đổi thứ tự trang
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 15
+skinparam ArrowColor #444444
+skinparam ActivityBackgroundColor #DAE8FC
+skinparam ActivityBorderColor #6C8EBF
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #D6B656
+skinparam ActivityStartColor #222222
+skinparam ActivityEndColor #222222
+skinparam swimlaneBorderColor #8C7FE0
+skinparam swimlaneBorderThickness 1.5
+skinparam swimlaneWidth same
+|Người soạn|
+start
+:Kéo trang\ntrên danh sách;
+|Hệ thống|
+:Nhận danh sách\nid vừa kéo;
+if (Danh sách id\ncó phần tử?) then ([Có])
+  :Gán thứ tự\ntrang xuất bản;
+  :Xếp trang ẩn\nxuống phía sau;
+  if (Thứ tự xuất bản\ncó đổi?) then ([Có])
+    :Ghi nhật ký\nĐổi thứ tự;
+    :Trả đã\nlưu thứ tự;
+    stop
+  else ([Không])
+    :Trả đã\nlưu thứ tự;
+    stop
+  endif
+else ([Không])
+  :Trả lỗi\nyêu cầu;
+  stop
+endif
+@enduml
