@@ -34,7 +34,10 @@
                 <a class="@Active("AdminDashboard")" href="/AdminDashboard">Tổng quan</a>
                 <a class="@pagesNavActive.Trim()" href="/SitePages">Trang &amp; slug</a>
                 <a class="@(onBlockBoard ? "active" : null)" href="/ContentFragments/All">Block</a>
-                <a class="@Active("ContentLog")" href="/ContentLog">Nhật ký sửa</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="@Active("ContentLog")" href="/ContentLog">Nhật ký sửa</a>
+                }
                 @if (page.StartsWith("/Admin/Fragments", StringComparison.OrdinalIgnoreCase))
                 {
                     <a class="active" href="/Admin/Fragments">Soạn HTML thô</a>

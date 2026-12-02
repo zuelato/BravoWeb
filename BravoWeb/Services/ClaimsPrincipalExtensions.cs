@@ -9,4 +9,6 @@ public static class ClaimsPrincipalExtensions
         var value = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         return int.TryParse(value, out var id) ? id : null;
     }
+
+    public static bool IsAdmin(this ClaimsPrincipal principal) => principal.IsInRole("Admin");
 }

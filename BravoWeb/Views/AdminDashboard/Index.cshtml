@@ -25,9 +25,12 @@
         <a class="card admin-link-card" href="/SitePages">
             <h3>Trang &amp; slug</h3>
         </a>
-        <a class="card admin-link-card" href="/ContentLog">
-            <h3>Nhật ký sửa</h3>
-        </a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a class="card admin-link-card" href="/ContentLog">
+                <h3>Nhật ký sửa</h3>
+            </a>
+        }
         <a class="card admin-link-card" href="/" target="_blank" rel="noopener">
             <h3>Xem website</h3>
         </a>

@@ -135,6 +135,10 @@ public class UserAuthenticationService
         if (string.IsNullOrWhiteSpace(password) || password.Length < 8)
             return (false, "Password must be at least 8 characters", null);
 
+        var normalizedRole = NormalizeRole(role);
+        if (normalizedRole == null)
+            return (false, "Role is invalid", null);
+
         // Check if username already exists
         if (await _context.Users.AnyAsync(u => u.Username.ToLower() == username.ToLower()))
             return (false, "Username already exists", null);
@@ -149,7 +153,7 @@ public class UserAuthenticationService
             Username = username,
             Email = email,
             PasswordHash = HashPassword(password),
-            Role = role,
+            Role = normalizedRole,
             IsActive = true,
             CreatedAt = DateTime.UtcNow
         };
@@ -224,6 +228,41 @@ public class UserAuthenticationService
     /// </summary>
     public bool IsAdmin(User user)
     {
-        return HasRole(user, "Admin");
+        return IsAdminRole(user?.Role);
+    }
+
+    public static string? NormalizeRole(string? role)
+    {
+        if (string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
+            return "Admin";
+        if (string.Equals(role, "Editor", StringComparison.OrdinalIgnoreCase))
+            return "Editor";
+        return null;
+    }
+
+    public static bool IsAdminRole(string? role) => NormalizeRole(role) == "Admin";
+
+    public async Task<List<AccountSummary>> ListAccountsAsync()
+    {
+        return await _context.Users.AsNoTracking()
+            .OrderBy(u => u.Username)
+            .Select(u => new AccountSummary(u.Id, u.Username, u.Email, u.Role, u.IsActive))
+            .ToListAsync();
+    }
+
+    public async Task<(bool Success, string Message)> ReplacePasswordAsync(int userId, string newPassword)
+    {
+        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 8)
+            return (false, "New password must be at least 8 characters");
+
+        var user = await _context.Users.FindAsync(userId);
+        if (user == null)
+            return (false, "User not found");
+
+        user.PasswordHash = HashPassword(newPassword);
+        await _context.SaveChangesAsync();
+        return (true, "Password updated successfully");
     }
 }
+
+public sealed record AccountSummary(int Id, string Username, string Email, string Role, bool IsActive);

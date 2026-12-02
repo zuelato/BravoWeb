@@ -17,6 +17,7 @@ public partial class AppDbContext : DbContext
     public virtual DbSet<CustomTemplate> CustomTemplates { get; set; }
     public virtual DbSet<User> Users { get; set; }
     public virtual DbSet<ContentRevision> ContentRevisions { get; set; }
+    public virtual DbSet<PasswordResetCode> PasswordResetCodes { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -31,6 +32,15 @@ public partial class AppDbContext : DbContext
             entity.HasIndex(e => e.CreatedAt);
             entity.HasIndex(e => e.PageId);
             entity.HasIndex(e => e.FragmentId);
+        });
+
+        modelBuilder.Entity<PasswordResetCode>(entity =>
+        {
+            entity.HasIndex(e => e.UserId);
+            entity.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<SitePage>(entity =>

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BravoWeb.Controllers;
 
-[Authorize]
+[Authorize(Roles = "Admin")]
 [Route("[controller]")]
 public class ContentLogController : Controller
 {
