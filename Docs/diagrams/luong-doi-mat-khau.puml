@@ -1,0 +1,51 @@
+@startuml
+' Nguồn: AccountController.ChangePassword, UserAuthenticationService.UpdatePasswordAsync, bảng Users. Cả vai trò Admin và Editor.
+title Đổi mật khẩu — tài khoản đang đăng nhập
+autonumber "<b>0"
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontStyle bold
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 360
+skinparam titleFontStyle bold
+skinparam titleFontSize 18
+skinparam sequence {
+  ArrowColor #000000
+  ArrowThickness 2
+  ArrowFontColor #000000
+  ArrowFontStyle bold
+  ArrowFontSize 15
+  LifeLineBorderColor #000000
+  ParticipantBorderColor #000000
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #000000
+  ParticipantFontStyle bold
+  ParticipantFontSize 15
+  ActorBorderColor #000000
+  ActorBackgroundColor #FFFFFF
+  ActorFontColor #000000
+  ActorFontStyle bold
+  ActorFontSize 15
+}
+
+actor "Người soạn" as NguoiSoan
+participant "Giao diện\n(Trình duyệt)" as GiaoDien
+participant "Máy chủ\n(AccountController)" as MayChu
+participant "Dịch vụ xác thực\n(UserAuthenticationService)" as XacThuc
+participant "Cơ sở dữ liệu\n(PostgreSQL)" as DB
+
+NguoiSoan -> GiaoDien : Mở trang đổi mật khẩu
+GiaoDien -> MayChu : Xin form đổi mật khẩu
+MayChu --> GiaoDien : Trả form đổi mật khẩu
+GiaoDien --> NguoiSoan : Hiện ba ô mật khẩu
+NguoiSoan -> GiaoDien : Nhập mật khẩu hiện tại và mới
+GiaoDien -> MayChu : Gửi form đổi mật khẩu
+MayChu -> XacThuc : Kiểm tra và lưu mật khẩu mới
+XacThuc -> DB : Tìm tài khoản đang đăng nhập
+DB --> XacThuc : Trả về tài khoản
+XacThuc -> DB : Ghi mật khẩu mới đã băm
+XacThuc --> MayChu : Báo đổi mật khẩu thành công
+MayChu --> GiaoDien : Chuyển lại trang tài khoản
+GiaoDien --> NguoiSoan : Hiện thông báo đã đổi
+@enduml

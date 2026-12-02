@@ -46,6 +46,6 @@ XacThuc -> DB : Tìm tài khoản theo tên
 DB --> XacThuc : Trả về tài khoản
 XacThuc -> DB : Ghi thời điểm đăng nhập
 XacThuc --> MayChu : Trả tài khoản hợp lệ
-MayChu --> GiaoDien : Ghi cookie và chuyển hướng
+MayChu --> GiaoDien : Ghi cookie kèm vai trò
 GiaoDien --> NguoiSoan : Mở trang tổng quan
 @enduml
