@@ -1,0 +1,51 @@
+@startuml
+' Nguồn: AuthController.Login, UserAuthenticationService.AuthenticateAsync, bảng Users
+title Đăng nhập — vào khu quản trị
+autonumber "<b>0"
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontStyle bold
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 360
+skinparam titleFontStyle bold
+skinparam titleFontSize 18
+skinparam sequence {
+  ArrowColor #000000
+  ArrowThickness 2
+  ArrowFontColor #000000
+  ArrowFontStyle bold
+  ArrowFontSize 15
+  LifeLineBorderColor #000000
+  ParticipantBorderColor #000000
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #000000
+  ParticipantFontStyle bold
+  ParticipantFontSize 15
+  ActorBorderColor #000000
+  ActorBackgroundColor #FFFFFF
+  ActorFontColor #000000
+  ActorFontStyle bold
+  ActorFontSize 15
+}
+
+actor "Người soạn" as NguoiSoan
+participant "Giao diện\n(Trình duyệt)" as GiaoDien
+participant "Máy chủ\n(AuthController)" as MayChu
+participant "Dịch vụ xác thực\n(UserAuthenticationService)" as XacThuc
+participant "Cơ sở dữ liệu\n(PostgreSQL)" as DB
+
+NguoiSoan -> GiaoDien : Mở trang đăng nhập
+GiaoDien -> MayChu : Xin form đăng nhập
+MayChu --> GiaoDien : Trả form đăng nhập
+GiaoDien --> NguoiSoan : Hiện ô tên và mật khẩu
+NguoiSoan -> GiaoDien : Gửi tên và mật khẩu
+GiaoDien -> MayChu : Gửi form đăng nhập
+MayChu -> XacThuc : Kiểm tra tên và mật khẩu
+XacThuc -> DB : Tìm tài khoản theo tên
+DB --> XacThuc : Trả về tài khoản
+XacThuc -> DB : Ghi thời điểm đăng nhập
+XacThuc --> MayChu : Trả tài khoản hợp lệ
+MayChu --> GiaoDien : Ghi cookie và chuyển hướng
+GiaoDien --> NguoiSoan : Mở trang tổng quan
+@enduml

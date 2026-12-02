@@ -1,0 +1,48 @@
+@startuml
+' Nguồn: SitePagesController.Create, bảng SitePages
+title Tạo trang — lưu slug mới
+autonumber "<b>0"
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontStyle bold
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 360
+skinparam titleFontStyle bold
+skinparam titleFontSize 18
+skinparam sequence {
+  ArrowColor #000000
+  ArrowThickness 2
+  ArrowFontColor #000000
+  ArrowFontStyle bold
+  ArrowFontSize 15
+  LifeLineBorderColor #000000
+  ParticipantBorderColor #000000
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #000000
+  ParticipantFontStyle bold
+  ParticipantFontSize 15
+  ActorBorderColor #000000
+  ActorBackgroundColor #FFFFFF
+  ActorFontColor #000000
+  ActorFontStyle bold
+  ActorFontSize 15
+}
+
+actor "Người soạn" as NguoiSoan
+participant "Giao diện\n(Trình duyệt)" as GiaoDien
+participant "Máy chủ\n(SitePagesController)" as MayChu
+participant "Cơ sở dữ liệu\n(PostgreSQL)" as DB
+
+NguoiSoan -> GiaoDien : Mở form tạo trang
+GiaoDien -> MayChu : Xin form tạo trang
+MayChu --> GiaoDien : Trả form trống
+GiaoDien --> NguoiSoan : Hiện các ô của trang
+NguoiSoan -> GiaoDien : Nhập tiêu đề và slug
+GiaoDien -> MayChu : Gửi form tạo trang
+MayChu -> DB : Kiểm tra slug đã có chưa
+DB --> MayChu : Báo slug còn trống
+MayChu -> DB : Lưu trang mới
+MayChu --> GiaoDien : Chuyển tới danh sách trang
+GiaoDien --> NguoiSoan : Hiện trang vừa tạo
+@enduml

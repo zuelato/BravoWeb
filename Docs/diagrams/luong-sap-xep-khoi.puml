@@ -1,0 +1,50 @@
+@startuml
+' Nguồn: ContentFragmentsController.Index, ContentFragmentsController.Reorder, bảng ContentFragments
+title Sắp xếp khối — kéo thả đổi thứ tự hiển thị
+autonumber "<b>0"
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontStyle bold
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 360
+skinparam titleFontStyle bold
+skinparam titleFontSize 18
+skinparam sequence {
+  ArrowColor #000000
+  ArrowThickness 2
+  ArrowFontColor #000000
+  ArrowFontStyle bold
+  ArrowFontSize 15
+  LifeLineBorderColor #000000
+  ParticipantBorderColor #000000
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #000000
+  ParticipantFontStyle bold
+  ParticipantFontSize 15
+  ActorBorderColor #000000
+  ActorBackgroundColor #FFFFFF
+  ActorFontColor #000000
+  ActorFontStyle bold
+  ActorFontSize 15
+}
+
+actor "Người soạn" as NguoiSoan
+participant "Giao diện\n(Trình duyệt)" as GiaoDien
+participant "Máy chủ\n(ContentFragmentsController)" as MayChu
+participant "Cơ sở dữ liệu\n(PostgreSQL)" as DB
+
+NguoiSoan -> GiaoDien : Mở danh sách khối của trang
+GiaoDien -> MayChu : Xin danh sách khối
+MayChu -> DB : Đọc khối theo trang
+DB --> MayChu : Trả danh sách khối
+MayChu --> GiaoDien : Trả trang danh sách
+GiaoDien --> NguoiSoan : Hiện các khối theo thứ tự
+NguoiSoan -> GiaoDien : Kéo một khối sang chỗ mới
+GiaoDien -> MayChu : Gửi dãy id vừa sắp
+MayChu -> DB : Đọc các khối trong dãy
+DB --> MayChu : Trả các khối cần đổi
+MayChu -> DB : Ghi thứ tự hiển thị mới
+MayChu --> GiaoDien : Báo đã lưu thứ tự
+GiaoDien --> NguoiSoan : Giữ danh sách theo thứ tự mới
+@enduml

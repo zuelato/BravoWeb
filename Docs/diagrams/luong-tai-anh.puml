@@ -1,0 +1,45 @@
+@startuml
+' Nguồn: ContentFragmentsController.UploadImage, thư mục wwwroot/uploads
+title Tải ảnh — lưu tệp và trả đường dẫn
+autonumber "<b>0"
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontStyle bold
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 360
+skinparam titleFontStyle bold
+skinparam titleFontSize 18
+skinparam sequence {
+  ArrowColor #000000
+  ArrowThickness 2
+  ArrowFontColor #000000
+  ArrowFontStyle bold
+  ArrowFontSize 15
+  LifeLineBorderColor #000000
+  ParticipantBorderColor #000000
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #000000
+  ParticipantFontStyle bold
+  ParticipantFontSize 15
+  ActorBorderColor #000000
+  ActorBackgroundColor #FFFFFF
+  ActorFontColor #000000
+  ActorFontStyle bold
+  ActorFontSize 15
+}
+
+actor "Người soạn" as NguoiSoan
+participant "Giao diện\n(Trình duyệt)" as GiaoDien
+participant "Máy chủ\n(ContentFragmentsController)" as MayChu
+participant "Kho ảnh\n(thư mục uploads)" as KhoAnh
+
+NguoiSoan -> GiaoDien : Bấm nút tải ảnh
+GiaoDien --> NguoiSoan : Mở hộp chọn tệp
+NguoiSoan -> GiaoDien : Chọn một tệp ảnh
+GiaoDien -> MayChu : Gửi tệp ảnh lên
+MayChu -> KhoAnh : Tạo thư mục uploads nếu thiếu
+MayChu -> KhoAnh : Lưu tệp với tên ngẫu nhiên
+MayChu --> GiaoDien : Trả đường dẫn ảnh
+GiaoDien --> NguoiSoan : Hiện ảnh trên bản xem trước
+@enduml

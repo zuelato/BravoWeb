@@ -1,0 +1,48 @@
+@startuml
+' Nguồn: DynamicPageController.Show, TemplateRenderer.Render, SiteNavViewComponent, bảng SitePages và ContentFragments
+title Khách xem trang — mở trang theo slug
+autonumber "<b>0"
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontStyle bold
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 360
+skinparam titleFontStyle bold
+skinparam titleFontSize 18
+skinparam sequence {
+  ArrowColor #000000
+  ArrowThickness 2
+  ArrowFontColor #000000
+  ArrowFontStyle bold
+  ArrowFontSize 15
+  LifeLineBorderColor #000000
+  ParticipantBorderColor #000000
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #000000
+  ParticipantFontStyle bold
+  ParticipantFontSize 15
+  ActorBorderColor #000000
+  ActorBackgroundColor #FFFFFF
+  ActorFontColor #000000
+  ActorFontStyle bold
+  ActorFontSize 15
+}
+
+actor "Khách" as Khach
+participant "Giao diện\n(Trình duyệt)" as GiaoDien
+participant "Máy chủ\n(DynamicPageController)" as MayChu
+participant "Bộ ghép mẫu\n(TemplateRenderer)" as GhepMau
+participant "Cơ sở dữ liệu\n(PostgreSQL)" as DB
+
+Khach -> GiaoDien : Mở địa chỉ /gioi-thieu
+GiaoDien -> MayChu : Gửi yêu cầu xem trang
+MayChu -> DB : Tìm trang theo slug đang bật
+DB --> MayChu : Trả về trang và các khối
+MayChu -> GhepMau : Ghép mẫu với dữ liệu từng khối
+GhepMau --> MayChu : Trả về HTML đã ghép
+MayChu -> DB : Đọc trang đã xuất bản cho menu
+DB --> MayChu : Trả danh sách cho menu
+MayChu --> GiaoDien : Trả trang HTML hoàn chỉnh
+GiaoDien --> Khach : Hiển thị trang
+@enduml
