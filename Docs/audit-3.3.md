@@ -1,91 +1,86 @@
-# Audit mục 3.3 — chờ duyệt trước khi viết
+# Audit mục 3.3 — đối chiếu lại với master
 
-Nguồn đối chiếu: `atria_bd30.docx` (bản tải lên, không sửa), mã trên nhánh hiện tại, mục 2.3 / 2.4 / 2.6 của báo cáo mẫu (chỉ lấy logic trình bày).
+Mã nguồn sự thật: `origin/master`, commit `a137a4e` ("Let admins create accounts and confirm editor resets with an OTP."). Nhánh làm việc `cursor/ban-bao-cao-moi-8b6f` chưa chứa commit này. Bản `Docs/Bao-cao-Atria-ban-moi.docx` vẫn là bản sao nguyên văn của file tải lên, chưa sửa.
 
-Bản làm việc, nội dung còn y nguyên bản tải lên:
-
-`Docs/Bao-cao-Atria-ban-moi.docx`
-
-Các file báo cáo cũ trong repo và file tải lên không bị ghi đè.
+Bản audit trước đọc mã của nhánh làm việc. Phần dưới thay bản đó.
 
 ## Việc cần chốt trước Bước 1
 
-1. Tác nhân khu soạn. Mã và mục 2.4.3, 3.1.1 của báo cáo đang dùng một tác nhân Quản trị cho cả Admin và Editor: mọi controller quản trị chỉ có `[Authorize]`, `IsAdmin` và `HasRole` không được controller gọi. Sơ đồ use case vừa vẽ trên nhánh (`usecase-tong-quat.puml`, `usecase-phan-ra-bien-tap.puml`, `usecase-phan-ra-quan-tri.puml`) lại tách Biên tập và Quản trị. Đề xuất cho bản mới: một tác nhân Quản trị, làn bơi ghi "Quản trị". Đăng nhập, đổi mật khẩu, trang, khối, mẫu, ảnh đều thuộc tác nhân này.
-2. UC08. Một hình không đủ chỗ cho sửa khối, xóa khối và đổi thứ tự trong giới hạn 6–12 hành động và 2–4 hình thoi. Đề xuất ba hình trong 3.3.3.
-3. UC10 và nhánh mẫu Trống của UC07. Đề xuất UC07 có một hình thoi "Mẫu có chỗ {{KEY}}?"; nhánh Không dừng ở câu dẫn sang UC10. UC10 vẽ riêng đường Monaco và lưu khối không có TemplateId.
-4. UC02. Không vẽ hình. Một câu trong đặc tả UC01: đăng xuất xóa cookie và về trang chủ (`AuthController.Logout`). Không gắn nhánh đăng xuất vào hình đăng nhập.
-5. Trang chủ trong UC11. Hình chỉ vẽ xem theo slug. Trang chủ (`HomeController.Index`, khối `PageId` null) được một câu trong đặc tả, cùng cách ghép khối, không có hình riêng.
-6. Biểu đồ hoạt động khớp đường dẫn (Hình 3.9, mục 3.6.1). Đây không phải use case. Đề xuất giữ nó ở 3.6.1. Các hình hoạt động của use case ở 3.6.8 chuyển sang 3.3.2 và 3.3.3. 3.6 còn lại là biểu đồ tuần tự, kể cả luồng sắp xếp khối hiện chưa có caption hình.
+1. Hai tác nhân khu soạn, theo đúng chỗ mã kiểm tra vai trò.
+   - Biên tập và Quản trị cùng làm: đăng nhập, đăng xuất, đổi mật khẩu của chính mình, trang, khối, mẫu, ảnh, kéo thứ tự trang và kéo thứ tự khối. `SitePagesController` và `ContentFragmentsController` chỉ có `[Authorize]`.
+   - Chỉ Quản trị: xem `/ContentLog`, tạo tài khoản, đặt lại mật khẩu của Biên tập. Ba action tạo và đặt lại mật khẩu trên `AccountController` gắn `[Authorize(Roles = "Admin")]`. `ContentLogController` gắn cùng attribute.
+   - Quên mật khẩu qua email là việc của tài khoản đang bật, kể cả Quản trị. Mã OTP gửi tới email của chính người đó. Quản trị không đặt lại mật khẩu của Quản trị khác; mã trả về "Không đặt lại mật khẩu của quản trị viên khác. Người đó dùng quên mật khẩu với email của chính họ."
+   - Sơ đồ use case đang có trên nhánh sơ đồ tách sai việc: trang cho Quản trị và khối cho Biên tập. Master không tách theo hướng đó.
+2. UC08 vẫn nên là ba hình: sửa khối, xóa khối, đổi thứ tự. Màn `/ContentFragments/All` đã có. Kéo chỉ trong cùng một nhóm trang vì script so `parentElement`.
+3. UC07 giữ hình thoi "Mẫu có chỗ {{KEY}}?". Nhánh mẫu Trống sang UC10. Khi lưu, `Clean` gọi `HtmlGuard` trước `SaveChanges`. Đây là một hành động, không phải hình thoi, vì request không bị từ chối khi HTML bị gỡ thẻ.
+4. UC02 không có hình. Một câu trong UC01. `Logout` vẫn nhận GET và POST, form có token, action không gắn `ValidateAntiForgeryToken`.
+5. UC11 chỉ vẽ xem theo slug. Trang chủ một câu trong đặc tả.
+6. Hình 3.9 khớp đường dẫn giữ ở 3.6.1. Hình hoạt động use case rời 3.6.8.
+7. Thêm các luồng master đã có, mã tạm để khỏi đè UC01–UC11:
+   - UC12 Xem nhật ký, mục 3.3.3, chỉ Quản trị.
+   - UC13 Tạo tài khoản, mục 3.3.2, chỉ Quản trị.
+   - UC14 Quên mật khẩu, mục 3.3.2.
+   - UC15 Quản trị đặt lại mật khẩu Biên tập, mục 3.3.2.
+   - UC16 Đổi thứ tự trang, mục 3.3.3. Menu công khai lấy trang xuất bản theo `DisplayOrder`, năm mục đầu trên thanh (`SiteNavViewComponent.BarLimit = 5`), mục sau trong Thêm.
 
-Nếu năm mục đầu được duyệt như đề xuất, Bước 1 vẽ đúng các file ở mục (a).
+## (a) Biểu đồ hoạt động theo master
 
-## (a) Biểu đồ hoạt động đề xuất
+Làn trái là tác nhân của use case, làn phải là "Hệ thống". Nhánh trả form dùng `repeat`.
 
-Làn trái là tác nhân, làn phải là "Hệ thống". Nhánh trả form dùng `repeat`. Mỗi hình thoi dưới đây là một hàng của bảng rẽ nhánh, cùng thứ tự.
+### 3.3.2 — đặc tả, bảng rẽ nhánh, hình
 
-### Đầy đủ đặc tả, bảng rẽ nhánh và hình — mục 3.3.2
-
-| Mã | Tên hình | File | Nguồn | Hình thoi |
+| Mã | Hình | File | Nguồn trên master | Hình thoi |
 | --- | --- | --- | --- | --- |
-| UC01 | Đăng nhập | `Docs/diagrams/hoat-dong-dang-nhap.puml` | `AuthController.Login`, `UserAuthenticationService.AuthenticateAsync` | 1. Đã có phiên? Có: vào tổng quan. Không: hiện form `/Auth/Login`. 2. Tài khoản đang bật và mật khẩu đúng? Không: trả form, dòng "Invalid username or password" (trống, sai, hoặc `IsActive` = false cùng một câu). Có: ghi `LastLoginAt`, phát cookie kèm vai trò, hạn 7 ngày, `IsPersistent` theo ô ghi nhớ. 3. `returnUrl` là địa chỉ nội bộ? Có: mở đúng địa chỉ đó. Không: mở tổng quan. |
-| UC04 | Tạo trang | `Docs/diagrams/hoat-dong-tao-trang.puml` | `SitePagesController.Create`, bảng `SitePages` | 1. Đã nhập tiêu đề? Không: trả form, thông báo bắt buộc của cột Title. 2. Slug sau khi cắt trắng, chữ thường, đổi dấu cách thành gạch ngang còn ký tự? Không: "Slug is required." 3. Slug khác `admin` và `auth`? Không: "Slug này dành cho cổng quản trị." 4. Slug chưa có ở trang khác? Không: "A page with this slug already exists." Có: ghi `CreatedAt`, `CreatedById`, về danh sách trang. |
-| UC07 | Thêm khối theo mẫu | `Docs/diagrams/hoat-dong-them-khoi.puml` | `Views/ContentFragments/Create.cshtml`, `ContentFragmentsController.Create`, `CustomTemplatesApiController`, catalog trong `Program.cs` | 1. Mẫu có chỗ `{{KEY}}`? Có: bản xem trước, `DataJson`, `TemplateId`. Không: chuyển sang UC10, chưa ghi khối. 2. Đã nhập tên khối? Không: trả form. Có: khối mới `DisplayOrder` = 0, các khối cùng trang tăng 1, về danh sách khối. |
-| UC09 | Tải ảnh | `Docs/diagrams/hoat-dong-tai-anh.puml` | `ContentFragmentsController.UploadImage`, `wwwroot/js/block-editor.js` | 1. Đã chọn file và file không rỗng? Không: HTTP 400, `{ error: "Chưa chọn ảnh." }`. 2. Đuôi là jpg, jpeg, png, webp, gif? Không: HTTP 400, `{ error: "Chỉ nhận JPG, PNG, WEBP, GIF." }`. 3. Dung lượng không quá 5MB? Không: `[RequestSizeLimit]` chặn trước action, không ghi file; trình duyệt hiện "Không tải được ảnh. Dùng JPG, PNG, WEBP hoặc GIF, tối đa 5MB." Có: ghi `wwwroot/uploads` với tên GUID, HTTP 200, `{ url: "/uploads/..." }`. Đường dẫn vào `DataJson` chỉ khi lưu khối. |
-| UC11 | Khách xem trang theo slug | `Docs/diagrams/hoat-dong-xem-slug.puml` | `DynamicPageController.Show`, `TemplateRenderer`, `_RenderFragments.cshtml` | 1. Slug có nội dung và khác `admin`? Không: không tìm thấy. 2. Có `SitePage` đúng slug chữ thường và `IsPublished`? Không: không tìm thấy. Trang không có và trang đang tắt xuất bản cùng một kết quả. 3. Trang có khối? Không: câu "Trang này chưa có nội dung.", vẫn có đầu trang và chân trang. Có: khối có `TemplateId` thì `TemplateRenderer` điền `DataJson`; khối không có mẫu thì dùng `HtmlContent`. CSS qua `CssScoper`. |
+| UC01 | Đăng nhập | `hoat-dong-dang-nhap.puml` | `AuthController.Login`, `AuthenticateAsync` | 1. Đã có phiên? Có: tổng quan. Không: form `/Auth/Login`. 2. Tài khoản đang bật và mật khẩu đúng? Không: "Invalid username or password". Có: `LastLoginAt`, cookie kèm vai trò, 7 ngày, ô ghi nhớ. 3. `returnUrl` nội bộ? Có: mở địa chỉ đó. Không: tổng quan. |
+| UC04 | Tạo trang | `hoat-dong-tao-trang.puml` | `SitePagesController.Create` | 1. Đã nhập tiêu đề? 2. Slug sau chuẩn hóa còn ký tự? Không: "Slug is required." 3. Khác `admin` và `auth`? Không: "Slug này dành cho cổng quản trị." 4. Chưa trùng? Không: "A page with this slug already exists." Có: `DisplayOrder` đưa cuối, ghi người tạo, ghi nhật ký "Tạo", xếp lại thứ tự, về danh sách. |
+| UC07 | Thêm khối theo mẫu | `hoat-dong-them-khoi.puml` | `Create.cshtml`, `ContentFragmentsController.Create`, catalog `Program.cs` | 1. Mẫu có `{{KEY}}`? Có: bản xem trước, `DataJson`, `TemplateId`. Không: sang UC10. 2. Đã nhập tên? Có: `HtmlGuard` làm sạch HTML, CSS và `DataJson`, khối mới đứng đầu, ghi nhật ký "Tạo". |
+| UC09 | Tải ảnh | `hoat-dong-tai-anh.puml` | `UploadImage`, `block-editor.js` | 1. Đã chọn file? Không: HTTP 400 "Chưa chọn ảnh." 2. Đuôi jpg, jpeg, png, webp, gif? Không: HTTP 400 "Chỉ nhận JPG, PNG, WEBP, GIF." 3. Không quá 5MB? Không: `RequestSizeLimit` chặn, alert "Không tải được ảnh... tối đa 5MB." Có: file GUID trong `wwwroot/uploads`, `{ url }`. |
+| UC11 | Xem theo slug | `hoat-dong-xem-slug.puml` | `DynamicPageController.Show`, `TemplateRenderer`, `_RenderFragments.cshtml` | 1. Slug có nội dung và khác `admin`? Không: không tìm thấy. 2. Đúng slug chữ thường và đang xuất bản? Không: không tìm thấy. 3. Có khối? Không: "Trang này chưa có nội dung." Có: mẫu thì `TemplateRenderer`, không mẫu thì `HtmlGuard.SanitizeHtml`. CSS qua `CssScoper`. |
+| UC13 | Tạo tài khoản | `hoat-dong-tao-tai-khoan.puml` | `AccountController.Create`, `CreateUserAsync` | 1. Người đang đăng nhập là Admin? Không: từ chối quyền. 2. Tên, email, mật khẩu từ 8 ký tự, nhập lại khớp, quyền là Admin hoặc Editor? Không: trả form với câu tiếng Việt của view hoặc "Chỉ được chọn Quản trị viên hoặc Biên tập viên." 3. Tên và email chưa có? Không: "Tên đăng nhập đã được dùng." hoặc "Email đã được dùng." Có: tạo `IsActive`, thông báo "Đã tạo tài khoản {tên}." |
+| UC14 | Quên mật khẩu | `hoat-dong-quen-mat-khau.puml` | `AuthController.ForgotPassword`, `ResetPassword`, `PasswordResetService` | 1. Email đúng định dạng? Không: "Nhập email." hoặc "Email không hợp lệ." 2. Gửi được thư? Không có SMTP: "Chưa cấu hình SMTP...". Gửi lỗi: "Không gửi được email...". Email không có hoặc đang khóa: vẫn trả câu "Nếu email có trong hệ thống, mã OTP 6 số đã được gửi." và không gửi thư. Có tài khoản đang bật và gửi được: cùng câu đó, chuyển trang nhập mã. 3. Mã 6 số còn hạn và khớp? Hết hạn: "Mã OTP đã hết hạn." Sai: "Mã OTP không đúng."; sai 5 lần thì xóa mã. 4. Mật khẩu mới từ 8 ký tự và hai lần khớp? Có: đổi hash, "Đã đặt lại mật khẩu. Đăng nhập bằng mật khẩu mới." Mã sống 10 phút. |
+| UC15 | Đặt lại mật khẩu Biên tập | `hoat-dong-dat-lai-mat-khau.puml` | `RequestReset`, `ConfirmReset` | 1. Người thao tác là Admin đang bật? Không: "Chỉ quản trị viên mới đặt lại mật khẩu tài khoản khác." 2. Tài khoản đích là Biên tập đang bật, không phải chính mình? Không: "Không đặt lại mật khẩu của quản trị viên khác..." hoặc "Tài khoản này đang bị khóa." hoặc "Không tìm thấy tài khoản." 3. Mật khẩu mới từ 8 ký tự và nhập lại khớp? Có: OTP gửi tới email của Quản trị, không gửi tới Biên tập. 4. OTP đúng và còn hạn? Có: ghi hash đã chờ, "Đã đặt lại mật khẩu. Mật khẩu mới không được hiển thị lại." |
 
-### Chỉ hình, câu dẫn và ba gạch đầu dòng — mục 3.3.3
+### 3.3.3 — hình, câu dẫn, ba gạch đầu dòng
 
-| Mã | Tên hình | File | Nguồn | Hình thoi |
-| --- | --- | --- | --- | --- |
-| UC03 | Đổi mật khẩu | `Docs/diagrams/hoat-dong-doi-mat-khau.puml` | `AccountController.ChangePassword`, `UserAuthenticationService.UpdatePasswordAsync` | 1. Đủ mật khẩu hiện tại, mật khẩu mới từ 8 ký tự, hai lần nhập khớp? Không: trả form, "Nhập mật khẩu hiện tại.", "Nhập mật khẩu mới.", "Mật khẩu mới cần ít nhất 8 ký tự.", "Hai lần nhập mật khẩu mới chưa khớp." 2. Cookie còn mã người dùng? Không: về `/Auth/Login`. 3. Mật khẩu hiện tại đúng? Không: "Mật khẩu hiện tại không đúng.", hash cũ giữ nguyên. Có: băm lại, thông báo "Đã đổi mật khẩu.", ở lại trang Tài khoản, phiên còn. |
-| UC05 | Sửa trang | `Docs/diagrams/hoat-dong-sua-trang.puml` | `SitePagesController.Edit` | 1. Tìm thấy trang theo id? Không: không tìm thấy. 2. Tiêu đề có, slug sau chuẩn hóa còn ký tự, khác `admin` và `auth`? Không: trả form với cùng câu của UC04. 3. Slug không trùng trang khác? Slug của chính trang đang sửa được giữ. Không: "A page with this slug already exists." Có: ghi Title, Slug, MetaTitle, MetaDescription, IsPublished, UpdatedAt, UpdatedById, về danh sách. |
-| UC06 | Xóa trang | `Docs/diagrams/hoat-dong-xoa-trang.puml` | `SitePagesController.Delete`, `DeleteConfirmed`; khóa ngoại cascade ở `AppDbContext` | 1. Tìm thấy trang? Không: không tìm thấy. 2. Bấm Xóa trên trang xác nhận? Không (nút Hủy): về danh sách, không xóa. Có: xóa `SitePage`, khối của trang xóa theo, về danh sách. Dòng Trang chủ trên danh sách là hàng cố định của view, không có nút Xóa. |
-| UC08a | Sửa khối | `Docs/diagrams/hoat-dong-sua-khoi.puml` | `ContentFragmentsController.Edit`, `Views/ContentFragments/Edit.cshtml` | 1. Tìm thấy khối? Không: không tìm thấy. 2. Khối đang gắn mẫu? Có: sửa trên bản xem trước, ghi `DataJson`, giữ `DisplayOrder` và `PageId`. Không: sửa trên Monaco, ghi HTML, CSS, JavaScript. 3. Đã nhập tên? Không: ở lại màn sửa. |
-| UC08b | Xóa khối | `Docs/diagrams/hoat-dong-xoa-khoi.puml` | `ContentFragmentsController.DeleteConfirmed`, `NormalizeOrderAsync` | 1. Tìm thấy khối? Không: không tìm thấy. 2. Bấm Xóa? Không: về danh sách khối. Có: xóa khối, đánh lại `DisplayOrder` từ 0. |
-| UC08c | Đổi thứ tự khối | `Docs/diagrams/hoat-dong-doi-thu-tu.puml` | `ContentFragmentsController.Reorder` | 1. Danh sách id gửi lên có phần tử? Không: HTTP 400. Có: gán `DisplayOrder` theo vị trí trong danh sách, HTTP 200. |
-| UC10 | Soạn HTML thô | `Docs/diagrams/hoat-dong-soan-html.puml` | nhánh mẫu Trống trong `Create.cshtml` (`templates.json` chỉ có id `blank`), `ContentFragmentsController.Create` | 1. Chọn mẫu Trống hoặc mẫu không có `{{KEY}}`? Có: Monaco ba vùng HTML, CSS, JavaScript, `TemplateId` để trống. 2. Đã nhập tên và HTML? Không: trả form. Có: lưu khối như UC07, `DisplayOrder` = 0. |
+| Mã | Hình | File | Hình thoi |
+| --- | --- | --- | --- |
+| UC03 | Đổi mật khẩu của chính mình | `hoat-dong-doi-mat-khau.puml` | 1. Đủ mật khẩu hiện tại, mật khẩu mới từ 8 ký tự, hai lần khớp? 2. Cookie còn mã người dùng? Không: `/Auth/Login`. 3. Mật khẩu hiện tại đúng? Không: "Mật khẩu hiện tại không đúng." Có: "Đã đổi mật khẩu.", phiên còn. |
+| UC05 | Sửa trang | `hoat-dong-sua-trang.puml` | 1. Tìm thấy trang? 2. Tiêu đề có, slug hợp lệ? Trang `gioi-thieu` giữ slug cũ, không lấy slug gõ trên form. 3. Slug không trùng trang khác? Có: ghi cột, nếu đổi cờ xuất bản thì đẩy `DisplayOrder` xuống cuối, ghi nhật ký "Sửa", xếp lại thứ tự. |
+| UC06 | Xóa trang | `hoat-dong-xoa-trang.puml` | 1. Tìm thấy trang? 2. Không phải `gioi-thieu`? Nếu là trang Giới thiệu: "Không thể xóa trang Giới thiệu.", về danh sách. 3. Bấm Xóa? Có: xóa trang, khối xóa theo cascade, ghi nhật ký "Xóa". Hủy: về danh sách. |
+| UC08a | Sửa khối | `hoat-dong-sua-khoi.puml` | 1. Tìm thấy khối? 2. Đang gắn mẫu? Có: bản xem trước và `DataJson`. Không: Monaco. 3. Đã nhập tên? Có: làm sạch rồi ghi, giữ `DisplayOrder` và `PageId`, nhật ký "Sửa". |
+| UC08b | Xóa khối | `hoat-dong-xoa-khoi.puml` | 1. Tìm thấy khối? 2. Bấm Xóa? Có: xóa, đánh lại `DisplayOrder` từ 0, nhật ký. |
+| UC08c | Đổi thứ tự khối | `hoat-dong-doi-thu-tu.puml` | 1. Danh sách id có phần tử? Không: HTTP 400. Có: gán `DisplayOrder`, HTTP 200, "Đã lưu thứ tự." Nếu thứ tự đổi thì ghi nhật ký "Đổi thứ tự". |
+| UC10 | Soạn HTML thô | `hoat-dong-soan-html.puml` | 1. Chọn mẫu Trống hoặc mẫu không có `{{KEY}}`? Có: Monaco, `TemplateId` trống. 2. Đã nhập tên và HTML? Có: `HtmlGuard.SanitizeHtml` và `SanitizeCss`, lưu như UC07. Trang khách không phát `JsContent`. |
+| UC12 | Xem nhật ký | `hoat-dong-nhat-ky.puml` | 1. Vai trò Admin? Không: trang từ chối quyền. 2. Có bản ghi? Lấy tối đa 400 dòng mới nhất, nhóm theo trang, slug, khối. Mỗi dòng có hành động, người làm, thời điểm, trường trước và sau. Không có nút hoàn tác. |
+| UC16 | Đổi thứ tự trang | `hoat-dong-sap-xep-trang.puml` | 1. Danh sách id có phần tử? Không: HTTP 400. 2. Thứ tự trang đang xuất bản có đổi? Có: ghi `DisplayOrder`, trang tắt xuất bản xếp sau, ghi nhật ký "Đổi thứ tự" trên "Trang và slug". Menu lấy đúng thứ tự này, năm mục đầu trên thanh. |
 
 UC02 không có file.
 
-Catalog 18 mẫu nằm trong `Program.cs` (Mở đầu, Giới thiệu, Con số, Dịch vụ, Lý do chọn, Quy trình, Đội ngũ, Khách hàng nói, Logo đối tác, Bảng giá, Dự án, Câu hỏi, Kêu gọi, Liên hệ, Thư viện ảnh, Tin tức, Giá trị, Tính năng). Màn tạo khối lấy các mẫu này qua `/api/custom-templates`. Mẫu Trống lấy từ `wwwroot/templates/templates.json`.
+## (b) Chỗ đã khớp và chỗ còn lệch
 
-## (b) Chỗ báo cáo và mã không khớp
+Đã có trên master, audit trước ghi là chưa có:
 
-Chưa sửa trong bản mới. Cần quyết định trước khi viết 3.3, vì viết theo mã sẽ lệch các mục này.
+- Phân quyền ở nhật ký, tạo tài khoản và đặt lại mật khẩu người khác. Kết luận trong báo cáo nói các việc này là đúng với master.
+- YC17, UC12, MH14, `/ContentLog`, bảng `ContentRevisions`. Nhật ký chỉ xem. Bảng K.2 "Nhật ký chỉ để xem trường đã đổi" khớp. Đoạn hạn chế "chưa có nhật ký từng lần sửa" không còn khớp.
+- YC18, MH13, `/ContentFragments/All`, mục Block trên thanh. Kéo trong cùng một trang.
+- YC19 và `HtmlGuard` bọc `HtmlSanitizer`. Làm sạch khi lưu khối, khi lưu mẫu, và khi khách xem. `TemplateRenderer` mã hóa chữ điền vào `{{KHOA}}` và chặn URL `javascript:`.
+- Menu theo `DisplayOrder`. Danh sách trang kéo được. Năm dòng xuất bản đầu ghi "Trên thanh", dòng sau ghi "Trong Thêm".
+- Slug `gioi-thieu` bị giữ khi sửa và không xóa được. `SitePage.AboutSlug`.
+- `Dockerfile` và `docker-compose.yml` có trên master. Cổng map `8088:8080`. Dự án `BravoWeb.Tests` có mặt.
 
-1. Phân quyền. Mục 2.4.3 và 3.1.1: Admin và Editor cùng tạo trang, sửa khối, xóa; thanh quản trị chỉ hiện vai trò. Kết luận, bảng K.1: quản trị thêm được tài khoản, đặt lại mật khẩu tài khoản quyền thấp hơn, quên mật khẩu qua email, đã có phân quyền. Mã: không có màn tạo tài khoản, không có quên mật khẩu, không có gửi email. `CreateUserAsync` chỉ được gọi lúc seed trong `Program.cs`. `AccessDenied` có route, không có chỗ kiểm tra vai trò để đi tới đó.
-2. YC17, UC12, MH14, `/ContentLog`. Bảng 3.3 và bảng 3.26 ghi xem nhật ký. Không có lớp `ContentRevision`, không có controller nhật ký. Mục 4 và đoạn hạn chế lại viết chưa có nhật ký từng lần sửa. Bảng K.2 ghi "Nhật ký chỉ để xem trường đã đổi." Ba chỗ này nói ba mức khác nhau.
-3. YC18, MH13, `/ContentFragments/All`. Bảng 3.3 và bảng 3.26 ghi tab gom mọi khối, kéo trong cùng một trang. `ContentFragmentsController` không có action `All`. Thanh quản trị không có mục đó. Link Block nằm trên từng dòng trang.
-4. YC19, bảng 2.2, hậu điều kiện UC10. Bảng 2.2 ghi HtmlSanitizer. UC10 viết vừa "làm sạch HTML rồi mới đưa ra trang" vừa "HTML thô chưa được làm sạch". Mục 2.4.4 ghi HTML lưu và trả như đã gõ. `BravoWeb.csproj` không có gói HtmlSanitizer. `TemplateRenderer` chỉ thay `{{KHOA}}` và xóa khóa còn sót. `_RenderFragments.cshtml` đưa HTML và JavaScript ra bằng `Html.Raw`. Mục 3.6.5 viết JavaScript được thoát chuỗi đóng thẻ script; mã không làm bước đó.
-5. Thứ tự menu. YC13, bảng 3.2, UC11 và bảng 3.27 (MH05) viết kéo trang để đổi thứ tự menu, năm dòng đầu trên thanh. `SitePage` không có `DisplayOrder`. `SitePagesController.Index` và `SiteNavViewComponent` sắp theo `Title`. View danh sách trang không có kéo thả.
-6. Slug `gioi-thieu`. Đoạn NC05 viết form bỏ qua slug và mã giữ slug cũ. `SitePagesController.Edit` lưu slug mới nếu hợp lệ, không có nhánh riêng cho slug này.
-7. Đăng xuất và CSRF. NC04 viết token đăng xuất được kiểm khi gửi form. Form trong `_AdminLayout.cshtml` có token. `AuthController.Logout` không gắn `ValidateAntiForgeryToken`, và nhận cả GET lẫn POST.
-8. Bảng 2.2 và bảng kết quả kiểm thử. Docker, Docker Compose, cổng 8088, HtmlSanitizer, xUnit 51 ca. Cây mã không có `Dockerfile`, `docker-compose` và không có dự án test. `PLAN.md` mới là bản dự kiến.
-9. Sơ đồ use case trên nhánh `cursor/so-do-tuan-tu-8b6f` tách Biên tập với Quản trị. Mã và mục 3.1.1 không tách. Bản mới chưa nhúng các hình này.
+Còn lệch, cần quyết câu trong bản mới:
 
-Thông báo lỗi giữ nguyên chữ trong mã, kể cả câu tiếng Anh của đăng nhập và của slug.
+1. Đoạn hạn chế và hướng phát triển vẫn viết chưa có nhật ký, rồi đề xuất hoàn tác từ `ChangesJson`. Master có nhật ký, không có hoàn tác.
+2. JavaScript của khối được lưu, trang khách không in `JsContent`. `_RenderFragments.cshtml` trên master chỉ đưa HTML đã làm sạch và CSS. Báo cáo mục 3.6.5 viết JavaScript được thoát chuỗi rồi đưa ra trang.
+3. Đăng xuất: form có token, `AuthController.Logout` không kiểm token.
+4. Sai đăng nhập vẫn là câu tiếng Anh "Invalid username or password".
+5. Số "51 ca" trong báo cáo chưa được kiểm bằng `dotnet test`. Đếm tệp test thấy 37 phương thức `[Fact]` và 25 phương thức `[Theory]`. Không lấy 51 làm số đã chạy.
+6. `docker-compose.yml` ghi cổng 8088 và tên database. Quy tắc viết báo cáo trước đó không đưa cổng và tên database vào bài. Cần một câu cho mục công nghệ: viết "Docker Compose" mà không ghi cổng, hoặc ghi đúng cổng trong mã.
 
-## (c) Mục 3.3 hiện tại so với logic mẫu
+## (c) Mục 3.3 của bản docx so với logic mẫu
 
-Mẫu: một đoạn tác nhân, mỗi hình use case một đoạn nêu thành phần và một quy tắc, đặc tả có bảng luồng theo cột người thực hiện, câu dẫn hình, ba gạch đầu dòng, bảng điểm rẽ nhánh, rồi hình hoạt động. Việc đơn giản chỉ có hình. Cuối chương có bảng nhóm chức năng.
+Phần này không đổi vì file docx chưa viết lại. 3.1.1 vẫn là một bảng và một câu "chưa tách việc theo vai trò". Câu đó đúng với bản docx, không còn đúng với master.
 
-Bản Atria hiện tại:
+3.3.1 chưa có đoạn "bao gồm (include)" và một quy tắc cho mỗi hình. 3.3.2 chưa có cột người thực hiện, mã 3a/4a, ba gạch đầu dòng, bảng điểm rẽ nhánh. Chưa có 3.3.3 và 3.3.4. Hình hoạt động vẫn ở 3.6.8. Danh mục hình thiếu 3.15. Danh mục bảng nhảy 3.15 sang 3.18 và 3.24 sang 3.26.
 
-- 3.1.1 là bảng có cột "Việc không làm". Mẫu dùng một đoạn và mỗi tác nhân một gạch đầu dòng về việc làm được. Atria không có hệ thống bên ngoài kiểu cổng thanh toán; PostgreSQL nằm trong hệ thống, không vẽ thành tác nhân.
-- 3.3.1 có sáu caption (Hình 3.1 đến Hình 3.6) và mỗi hình một câu ngắn. Chưa có câu dạng "Hình X trình bày…, use case A bao gồm (include) B, C", cũng chưa có quy tắc đặc trưng đi kèm từng hình phân rã. Đoạn Hình 3.2 viết khách chỉ có hai việc, trong khi UC11 gồm trang chủ, slug và menu.
-- 3.3.2 có UC01–UC11 theo bảng hai cột Mục | Nội dung. Chưa có cột STT | Thực hiện bởi | Hành động, chưa có mã luồng 3a, 4a, chưa có câu dẫn hình hoạt động, ba gạch đầu dòng và bảng điểm rẽ nhánh.
-- Chưa có 3.3.3 cho use case đơn giản và chưa có 3.3.4 bảng nhóm — tác nhân — use case — mục đặc tả.
-- Hình hoạt động đăng nhập, tạo trang, thêm khối, đổi mật khẩu nằm ở 3.6.8 (Hình 3.16–3.19), tách khỏi bảng đặc tả. Danh mục hình nhảy từ Hình 3.14 sang Hình 3.16. Bảng nhảy từ 3.15 sang 3.18, và từ 3.24 sang 3.26.
-- 3.6.7 mô tả sắp xếp khối nhưng không có caption hình tuần tự. File `Docs/diagrams/luong-sap-xep-khoi.puml` đã có, chưa gắn vào báo cáo.
-- Cùng một việc bị kể lại ở 3.3.2 và 3.6 (đăng nhập, tạo trang, thêm khối, xem slug, tải ảnh, đổi mật khẩu). Khi chuyển hình, 3.6 chỉ giữ một câu dẫn sang mục đặc tả.
-
-Đề xuất số mục sau khi được duyệt, chỉ trong bản `Docs/Bao-cao-Atria-ban-moi.docx`:
-
-- 3.1.1 giữ vị trí, đổi sang đoạn và gạch đầu dòng theo logic mẫu. Bảng 3.1 được thay bằng đoạn đó, rồi đánh lại số bảng phía sau.
-- 3.3.1 dẫn Hình use case tổng quát, theo tác nhân, và phân rã. Tên use case giữ đúng UC01–UC11.
-- 3.3.2: UC01, UC04, UC07, UC09, UC11.
-- 3.3.3: UC03, UC05, UC06, UC08 (ba hình), UC10. UC02 nằm trong đoạn UC01.
-- 3.3.4: một bảng nhóm chức năng, cột Nhóm, Chức năng, Tác nhân, Nội dung tương ứng. Nhóm bám bảng 3.2: Trang, Khối, Mẫu, Ảnh, Menu, Tài khoản, Xem công khai.
-- 3.6.8 bỏ. Số hình và số bảng được đánh lại liên tục, kể cả mục lục và danh mục.
-
-Chưa viết câu nào vào file docx. Chưa vẽ file `hoat-dong-*.puml`.
+Khi được duyệt, viết vào `Docs/Bao-cao-Atria-ban-moi.docx`. Trước khi vẽ, nhánh làm việc cần lấy mã `a137a4e`, vì cây mã đang mở chưa có các lớp trên.
