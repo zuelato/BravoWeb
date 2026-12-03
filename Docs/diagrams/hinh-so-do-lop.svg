@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="760" viewBox="0 0 1120 760">
+<rect width="1120" height="760" fill="#fff"/>
+<style>text { font-family: "Liberation Sans", Arial, sans-serif; fill: #000; }</style>
+
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M0 1 L10 5 L0 9 Z" fill="#000"/>
+  </marker>
+</defs>
+<rect x="40" y="36" width="230" height="150" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="40" y="36" width="230" height="32" fill="#f3f3f3" stroke="#000" stroke-width="1.5"/>
+<text x="155.0" y="57" text-anchor="middle" font-size="14" font-weight="700">User</text>
+<text x="52" y="88" font-size="13">Id</text>
+<text x="52" y="106" font-size="13">Username</text>
+<text x="52" y="124" font-size="13">Email</text>
+<text x="52" y="142" font-size="13">Role</text>
+<text x="52" y="160" font-size="13">PasswordHash</text>
+<text x="52" y="178" font-size="13">IsActive</text>
+<rect x="430" y="36" width="250" height="168" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="430" y="36" width="250" height="32" fill="#f3f3f3" stroke="#000" stroke-width="1.5"/>
+<text x="555.0" y="57" text-anchor="middle" font-size="14" font-weight="700">SitePage</text>
+<text x="442" y="88" font-size="13">Id</text>
+<text x="442" y="106" font-size="13">Slug</text>
+<text x="442" y="124" font-size="13">Title</text>
+<text x="442" y="142" font-size="13">IsPublished</text>
+<text x="442" y="160" font-size="13">CreatedById</text>
+<text x="442" y="178" font-size="13">UpdatedById</text>
+<rect x="820" y="36" width="260" height="150" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="820" y="36" width="260" height="32" fill="#f3f3f3" stroke="#000" stroke-width="1.5"/>
+<text x="950.0" y="57" text-anchor="middle" font-size="14" font-weight="700">CustomTemplate</text>
+<text x="832" y="88" font-size="13">Id</text>
+<text x="832" y="106" font-size="13">Name</text>
+<text x="832" y="124" font-size="13">HtmlContent</text>
+<text x="832" y="142" font-size="13">CssContent</text>
+<text x="832" y="160" font-size="13">JsContent</text>
+<rect x="390" y="330" width="300" height="200" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="390" y="330" width="300" height="32" fill="#f3f3f3" stroke="#000" stroke-width="1.5"/>
+<text x="540.0" y="351" text-anchor="middle" font-size="14" font-weight="700">ContentFragment</text>
+<text x="402" y="382" font-size="13">Id</text>
+<text x="402" y="400" font-size="13">PageId</text>
+<text x="402" y="418" font-size="13">TemplateId</text>
+<text x="402" y="436" font-size="13">Name</text>
+<text x="402" y="454" font-size="13">DisplayOrder</text>
+<text x="402" y="472" font-size="13">DataJson</text>
+<text x="402" y="490" font-size="13">CreatedById</text>
+<text x="402" y="508" font-size="13">UpdatedById</text>
+<rect x="760" y="400" width="320" height="250" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="760" y="400" width="320" height="32" fill="#f3f3f3" stroke="#000" stroke-width="1.5"/>
+<text x="920.0" y="421" text-anchor="middle" font-size="14" font-weight="700">ContentRevisions</text>
+<text x="772" y="452" font-size="13">Id</text>
+<text x="772" y="470" font-size="13">CreatedAt</text>
+<text x="772" y="488" font-size="13">UserId</text>
+<text x="772" y="506" font-size="13">ActorName</text>
+<text x="772" y="524" font-size="13">Action</text>
+<text x="772" y="542" font-size="13">PageTitle</text>
+<text x="772" y="560" font-size="13">Slug</text>
+<text x="772" y="578" font-size="13">PageId</text>
+<text x="772" y="596" font-size="13">FragmentId</text>
+<text x="772" y="614" font-size="13">BlockName</text>
+<text x="772" y="632" font-size="13">ChangesJson</text>
+
+<line x1="270" y1="100" x2="430" y2="100" stroke="#000" stroke-width="1.2" marker-end="url(#arr)"/>
+<text x="286" y="92" font-size="12">tạo, sửa</text>
+
+<line x1="555" y1="204" x2="520" y2="330" stroke="#000" stroke-width="1.2" marker-end="url(#arr)"/>
+<text x="560" y="270" font-size="12">1 — n</text>
+<text x="548" y="286" font-size="12">xóa trang thì xóa khối</text>
+
+<line x1="820" y1="140" x2="690" y2="380" stroke="#000" stroke-width="1.2" marker-end="url(#arr)"/>
+<text x="742" y="250" font-size="12">0..1</text>
+<text x="700" y="268" font-size="12">xóa mẫu thì TemplateId về rỗng</text>
+
+<line x1="155" y1="186" x2="390" y2="400" stroke="#000" stroke-width="1.2" marker-end="url(#arr)"/>
+<text x="168" y="300" font-size="12">tạo, sửa khối</text>
+
+<text x="772" y="668" font-size="12">Không có khóa ngoại.</text>
+<text x="772" y="686" font-size="12">Xóa trang, khối hoặc tài khoản</text>
+<text x="772" y="704" font-size="12">thì dòng nhật ký vẫn còn.</text>
+
+</svg>
