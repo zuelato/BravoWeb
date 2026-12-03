@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="420" viewBox="0 0 980 420">
+<rect width="980" height="420" fill="#fff"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 1 L10 5 L0 9 Z" fill="#000"/></marker></defs>
+<rect x="200" y="16" width="750" height="380" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="78" cy="200" r="13" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<line x1="78" y1="213" x2="78" y2="248" stroke="#000" stroke-width="1.6"/>
+<line x1="62" y1="226" x2="94" y2="226" stroke="#000" stroke-width="1.6"/>
+<line x1="78" y1="248" x2="60" y2="272" stroke="#000" stroke-width="1.6"/>
+<line x1="78" y1="248" x2="96" y2="272" stroke="#000" stroke-width="1.6"/>
+<text x="78" y="290" text-anchor="middle" font-family="Arial" font-size="15" fill="#000">Quản trị</text>
+<ellipse cx="340" cy="200" rx="118" ry="30" fill="#fff" stroke="#000" stroke-width="1.45"/>
+<text x="340" y="205" text-anchor="middle" font-family="Arial" font-size="14" fill="#000">Quản lý tài khoản</text>
+<ellipse cx="740" cy="90" rx="150" ry="26" fill="#fff" stroke="#000" stroke-width="1.45"/>
+<text x="740" y="95" text-anchor="middle" font-family="Arial" font-size="14" fill="#000">Tạo tài khoản</text>
+<ellipse cx="740" cy="200" rx="156" ry="32" fill="#fff" stroke="#000" stroke-width="1.45"/>
+<text x="740" y="193" text-anchor="middle" font-family="Arial" font-size="14" fill="#000">Đặt lại mật khẩu</text>
+<text x="740" y="212" text-anchor="middle" font-family="Arial" font-size="14" fill="#000">tài khoản khác</text>
+<ellipse cx="740" cy="310" rx="150" ry="26" fill="#fff" stroke="#000" stroke-width="1.45"/>
+<text x="740" y="315" text-anchor="middle" font-family="Arial" font-size="14" fill="#000">Lưu máy chủ thư</text>
+<line x1="94.0" y1="226.0" x2="231.0" y2="211.5" stroke="#000" stroke-width="1.25" marker-end="url(#arr)"/>
+<line x1="420.1" y1="178.0" x2="660.0" y2="112.0" stroke="#000" stroke-width="1.25" stroke-dasharray="7 4" marker-end="url(#arr)"/>
+<rect x="489.26193184205795" y="125.30296874343406" width="92" height="15" fill="#fff"/>
+<text x="535.3" y="137.3" text-anchor="middle" font-family="Arial" font-size="12" fill="#000">&lt;&lt;include&gt;&gt;</text>
+<line x1="458.0" y1="200.0" x2="584.0" y2="200.0" stroke="#000" stroke-width="1.25" stroke-dasharray="7 4" marker-end="url(#arr)"/>
+<rect x="472.48" y="179.0" width="92" height="15" fill="#fff"/>
+<text x="518.5" y="191.0" text-anchor="middle" font-family="Arial" font-size="12" fill="#000">&lt;&lt;include&gt;&gt;</text>
+<line x1="420.1" y1="222.0" x2="660.0" y2="288.0" stroke="#000" stroke-width="1.25" stroke-dasharray="7 4" marker-end="url(#arr)"/>
+<rect x="489.26193184205795" y="232.69703125656594" width="92" height="15" fill="#fff"/>
+<text x="535.3" y="244.7" text-anchor="middle" font-family="Arial" font-size="12" fill="#000">&lt;&lt;include&gt;&gt;</text>
+</svg>

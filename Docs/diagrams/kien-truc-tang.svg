@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780">
+  <defs>
+    <marker id="arr" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 0 1 L 12 6 L 0 11 Z" fill="#000"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="780" fill="#ffffff"/>
+  <text x="600" y="34" text-anchor="middle" font-family="Arial" font-size="22" font-weight="bold" fill="#000">Kiến trúc các tầng của Atria</text>
+
+  <g font-family="Arial" fill="#000" text-anchor="middle">
+    <rect x="400" y="56" width="400" height="96" rx="16" fill="#fff" stroke="#000" stroke-width="1.6"/>
+    <text x="600" y="92" font-size="18" font-weight="bold">Tầng điều khiển</text>
+    <text x="600" y="116" font-size="14">Controller và Razor Pages</text>
+    <text x="600" y="136" font-size="14">Nhận form, kiểm tra slug và tệp</text>
+
+    <rect x="70" y="270" width="400" height="104" rx="16" fill="#fff" stroke="#000" stroke-width="1.6"/>
+    <text x="270" y="308" font-size="18" font-weight="bold">Tầng giao diện</text>
+    <text x="270" y="332" font-size="14">Views, Pages/Admin, css và js</text>
+    <text x="270" y="352" font-size="14">Bản xem trước và màn soạn mẫu mới</text>
+
+    <rect x="730" y="270" width="400" height="104" rx="16" fill="#fff" stroke="#000" stroke-width="1.6"/>
+    <text x="930" y="308" font-size="18" font-weight="bold">Tầng dịch vụ</text>
+    <text x="930" y="332" font-size="14">TemplateRenderer, CssScoper</text>
+    <text x="930" y="352" font-size="14">Trộn mẫu, giới hạn CSS, băm mật khẩu</text>
+
+    <rect x="70" y="590" width="400" height="104" rx="16" fill="#fff" stroke="#000" stroke-width="1.6"/>
+    <text x="270" y="628" font-size="18" font-weight="bold">Tầng tệp tĩnh</text>
+    <text x="270" y="652" font-size="14">wwwroot/templates, wwwroot/uploads</text>
+    <text x="270" y="672" font-size="14">HTML của 18 mẫu và ảnh đã tải</text>
+
+    <rect x="730" y="590" width="400" height="104" rx="16" fill="#fff" stroke="#000" stroke-width="1.6"/>
+    <text x="930" y="628" font-size="18" font-weight="bold">Tầng dữ liệu</text>
+    <text x="930" y="652" font-size="14">AppDbContext, Entity Framework Core</text>
+    <text x="930" y="672" font-size="14">PostgreSQL, tự áp migration khi khởi động</text>
+  </g>
+
+  <g fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#arr)">
+    <path d="M500 152 C500 210 360 210 360 270"/>
+    <path d="M700 152 C700 210 840 210 840 270"/>
+    <path d="M470 322 L730 322"/>
+    <path d="M270 374 L270 590"/>
+    <path d="M930 374 L930 590"/>
+    <path d="M400 104 L24 104 L24 642 L70 642"/>
+    <path d="M800 104 L1176 104 L1176 642 L1130 642"/>
+  </g>
+
+  <g font-family="Arial" font-size="14" fill="#000">
+    <text x="372" y="200">Chọn view</text>
+    <text x="748" y="200">Gọi dịch vụ</text>
+    <text x="545" y="312">Ghép khối</text>
+    <text x="280" y="490">Đọc tệp</text>
+    <text x="30" y="380">Ghi ảnh</text>
+    <text x="940" y="490">Đọc tài khoản</text>
+    <text x="1090" y="380">Đọc, ghi</text>
+  </g>
+</svg>

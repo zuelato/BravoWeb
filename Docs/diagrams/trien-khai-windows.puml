@@ -1,0 +1,25 @@
+@startuml
+title Sơ đồ triển khai hệ thống (môi trường chạy thử Windows)
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 15
+skinparam ArrowFontSize 12
+skinparam rectangle {
+  BorderThickness 1.5
+}
+
+rectangle "<b>Máy người dùng</b>\n<size:11>Trình duyệt</size>\n<size:11>http://localhost:5058</size>" as May
+
+rectangle "Máy chạy thử (Windows)" as MayChu #White;line:Black;line.dashed {
+  rectangle "<b>Atria</b>\n<size:11>ASP.NET Core, .NET 9</size>\n<size:11>Cổng 5058</size>\n<size:11>Tự áp migration khi khởi động</size>" as App
+  rectangle "<b>PostgreSQL 18</b>\n<size:11>Cổng 5432</size>\n<size:11>Đã cài sẵn trên máy</size>\n<size:11>Trang, khối, tài khoản</size>" as Db
+  rectangle "<b>wwwroot/uploads</b>\n<size:11>Ảnh tải lên</size>\n<size:11>Tên tệp dạng GUID</size>" as Tep
+}
+
+May --> App : HTTP
+App --> Db : Npgsql (TCP 5432)
+App --> Tep : Ghi, đọc tệp
+@enduml
