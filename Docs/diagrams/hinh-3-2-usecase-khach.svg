@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="630" height="187" viewBox="0 0 630 187">
+<rect width="100%" height="100%" fill="#fff"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0.6 L10 5 L0 9.4 Z" fill="#000"/></marker></defs>
+<rect x="170" y="36" width="412" height="114" fill="#fff" stroke="#000" stroke-width="1.7"/>
+<circle cx="84" cy="75.0" r="13" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<line x1="84" y1="88.0" x2="84" y2="125.0" stroke="#000" stroke-width="1.6"/>
+<line x1="68" y1="103.0" x2="100" y2="103.0" stroke="#000" stroke-width="1.6"/>
+<line x1="84" y1="125.0" x2="62" y2="151.0" stroke="#000" stroke-width="1.6"/>
+<line x1="84" y1="125.0" x2="106" y2="151.0" stroke="#000" stroke-width="1.6"/>
+<text x="84" y="171.0" text-anchor="middle" font-family="Arial" font-size="15" fill="#000">Khách</text>
+<ellipse cx="376.0" cy="93.0" rx="170.0" ry="31.0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="376.0" y="86.0" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#000">UC11</text>
+<text x="376.0" y="106.0" text-anchor="middle" font-family="Arial" font-size="15" font-weight="normal" fill="#000">Xem trang chủ và xem theo slug</text>
+<line x1="100.0" y1="103.0" x2="206.0" y2="93.0" stroke="#000" stroke-width="1.35" marker-end="url(#arr)"/>
+</svg>

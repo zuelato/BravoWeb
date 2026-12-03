@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="752" height="658" viewBox="0 0 752 658">
+<rect width="100%" height="100%" fill="#fff"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0.6 L10 5 L0 9.4 Z" fill="#000"/></marker></defs>
+<rect x="170" y="36" width="412" height="606" fill="#fff" stroke="#000" stroke-width="1.7"/>
+<circle cx="84" cy="157.0" r="13" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<line x1="84" y1="170.0" x2="84" y2="207.0" stroke="#000" stroke-width="1.6"/>
+<line x1="68" y1="185.0" x2="100" y2="185.0" stroke="#000" stroke-width="1.6"/>
+<line x1="84" y1="207.0" x2="62" y2="233.0" stroke="#000" stroke-width="1.6"/>
+<line x1="84" y1="207.0" x2="106" y2="233.0" stroke="#000" stroke-width="1.6"/>
+<text x="84" y="253.0" text-anchor="middle" font-family="Arial" font-size="15" fill="#000">Biên tập</text>
+<circle cx="668" cy="485.0" r="13" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<line x1="668" y1="498.0" x2="668" y2="535.0" stroke="#000" stroke-width="1.6"/>
+<line x1="652" y1="513.0" x2="684" y2="513.0" stroke="#000" stroke-width="1.6"/>
+<line x1="668" y1="535.0" x2="646" y2="561.0" stroke="#000" stroke-width="1.6"/>
+<line x1="668" y1="535.0" x2="690" y2="561.0" stroke="#000" stroke-width="1.6"/>
+<text x="668" y="581.0" text-anchor="middle" font-family="Arial" font-size="15" fill="#000">Quản trị</text>
+<ellipse cx="376.0" cy="93.0" rx="170.0" ry="31.0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="376.0" y="86.0" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#000">UC01</text>
+<text x="376.0" y="106.0" text-anchor="middle" font-family="Arial" font-size="15" font-weight="normal" fill="#000">Đăng nhập</text>
+<ellipse cx="376.0" cy="175.0" rx="170.0" ry="31.0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="376.0" y="168.0" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#000">UC02</text>
+<text x="376.0" y="188.0" text-anchor="middle" font-family="Arial" font-size="15" font-weight="normal" fill="#000">Đăng xuất</text>
+<ellipse cx="376.0" cy="257.0" rx="170.0" ry="31.0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="376.0" y="250.0" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#000">UC03</text>
+<text x="376.0" y="270.0" text-anchor="middle" font-family="Arial" font-size="15" font-weight="normal" fill="#000">Đổi mật khẩu</text>
+<ellipse cx="376.0" cy="339.0" rx="170.0" ry="31.0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="376.0" y="332.0" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#000">UC14</text>
+<text x="376.0" y="352.0" text-anchor="middle" font-family="Arial" font-size="15" font-weight="normal" fill="#000">Quên mật khẩu</text>
+<ellipse cx="376.0" cy="421.0" rx="170.0" ry="31.0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="376.0" y="414.0" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#000">UC13</text>
+<text x="376.0" y="434.0" text-anchor="middle" font-family="Arial" font-size="15" font-weight="normal" fill="#000">Tạo tài khoản</text>
+<ellipse cx="376.0" cy="503.0" rx="170.0" ry="31.0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="376.0" y="496.0" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#000">UC15</text>
+<text x="376.0" y="516.0" text-anchor="middle" font-family="Arial" font-size="15" font-weight="normal" fill="#000">Đặt lại mật khẩu tài khoản khác</text>
+<ellipse cx="376.0" cy="585.0" rx="170.0" ry="31.0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="376.0" y="578.0" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#000">UC17</text>
+<text x="376.0" y="598.0" text-anchor="middle" font-family="Arial" font-size="15" font-weight="normal" fill="#000">Lưu máy chủ thư</text>
+<line x1="100.0" y1="185.0" x2="206.0" y2="93.0" stroke="#000" stroke-width="1.35" marker-end="url(#arr)"/>
+<line x1="100.0" y1="185.0" x2="206.0" y2="175.0" stroke="#000" stroke-width="1.35" marker-end="url(#arr)"/>
+<line x1="100.0" y1="185.0" x2="206.0" y2="257.0" stroke="#000" stroke-width="1.35" marker-end="url(#arr)"/>
+<line x1="100.0" y1="185.0" x2="206.0" y2="339.0" stroke="#000" stroke-width="1.35" marker-end="url(#arr)"/>
+<line x1="652.0" y1="513.0" x2="546.0" y2="93.0" stroke="#000" stroke-width="1.35" marker-end="url(#arr)"/>
+<line x1="652.0" y1="513.0" x2="546.0" y2="175.0" stroke="#000" stroke-width="1.35" marker-end="url(#arr)"/>
+<line x1="652.0" y1="513.0" x2="546.0" y2="257.0" stroke="#000" stroke-width="1.35" marker-end="url(#arr)"/>
+<line x1="652.0" y1="513.0" x2="546.0" y2="339.0" stroke="#000" stroke-width="1.35" marker-end="url(#arr)"/>
+<line x1="652.0" y1="513.0" x2="546.0" y2="421.0" stroke="#000" stroke-width="1.35" marker-end="url(#arr)"/>
+<line x1="652.0" y1="513.0" x2="546.0" y2="503.0" stroke="#000" stroke-width="1.35" marker-end="url(#arr)"/>
+<line x1="652.0" y1="513.0" x2="546.0" y2="585.0" stroke="#000" stroke-width="1.35" marker-end="url(#arr)"/>
+</svg>
