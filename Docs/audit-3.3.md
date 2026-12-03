@@ -1,6 +1,8 @@
 # Audit mục 3.3 — đối chiếu lại với master
 
-Mã nguồn sự thật: `origin/master`, commit `a137a4e` ("Let admins create accounts and confirm editor resets with an OTP."). Nhánh làm việc `cursor/ban-bao-cao-moi-8b6f` chưa chứa commit này. Bản làm việc là `Docs/Bao-cao-Atria-ban-moi.docx`. File tải lên không bị sửa.
+Mã nguồn sự thật: `origin/master`, commit `b028e5f` ("Let an admin save the mail server that sends OTP codes."), đứng sau `64a0b2a` (mã OTP của Quản trị được xác nhận trước khi nhập mật khẩu mới). Nhánh làm việc `cursor/ban-bao-cao-moi-8b6f` chưa chứa hai commit này. Bản làm việc là `Docs/Bao-cao-Atria-ban-moi.docx`.
+
+Đặt lại mật khẩu Biên tập trên màn hình đi theo thứ tự: gửi mã về email Quản trị, nhập mã, rồi nhập mật khẩu mới. Quản trị lưu máy chủ thư trên cùng màn Tài khoản. Ô mật khẩu để trống thì mật khẩu đã lưu được giữ. Bộ mã đếm được 218 ca. 214 ca đã chạy trước hai commit này. Bốn ca mới chưa chạy lại. Mục 4.9 đến 4.13 đã viết theo việc đó. Hình 3.11 còn xếp ô mật khẩu trước ô mã.
 
 Bản audit trước đọc mã của nhánh làm việc. Phần dưới thay bản đó. Mục 3.3 đã được viết vào `Docs/Bao-cao-Atria-ban-moi.docx`. Danh sách UC12–UC16 đã được duyệt.
 
