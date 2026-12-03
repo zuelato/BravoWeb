@@ -1,0 +1,42 @@
+' Nguồn: ContentFragments/Create.cshtml, ContentFragmentsController.Create
+@startuml
+title Thêm khối theo mẫu
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 15
+skinparam ArrowColor #444444
+skinparam ActivityBackgroundColor #DAE8FC
+skinparam ActivityBorderColor #6C8EBF
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #D6B656
+skinparam ActivityStartColor #222222
+skinparam ActivityEndColor #222222
+skinparam swimlaneBorderColor #8C7FE0
+skinparam swimlaneBorderThickness 1.5
+skinparam swimlaneWidth same
+|Người soạn|
+start
+:Chọn một mẫu\ncó sẵn;
+|Hệ thống|
+if (Mẫu có chỗ\ntrống để điền?) then ([Có])
+  :Mở bản\nxem trước;
+  |Người soạn|
+  :Điền chữ, ảnh\nrồi bấm lưu;
+  |Hệ thống|
+  if (Đã nhập tên\nkhối?) then ([Có])
+    :Làm sạch\nrồi lưu khối;
+    :Đưa khối mới\nlên đầu trang;
+    :Ghi nhật ký\nhành động Tạo;
+    |Người soạn|
+    :Thấy khối\ntrong danh sách;
+    stop
+  else ([Không])
+    :Giữ form,\nbáo thiếu tên;
+    stop
+  endif
+else ([Không])
+  :Chuyển sang\nsoạn mẫu mới;
+  stop
+endif
+@enduml

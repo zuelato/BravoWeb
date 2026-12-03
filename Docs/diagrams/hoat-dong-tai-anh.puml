@@ -1,0 +1,42 @@
+' Nguồn: ContentFragmentsController.UploadImage, wwwroot/js/block-editor.js
+@startuml
+title Tải ảnh
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 15
+skinparam ArrowColor #444444
+skinparam ActivityBackgroundColor #DAE8FC
+skinparam ActivityBorderColor #6C8EBF
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #D6B656
+skinparam ActivityStartColor #222222
+skinparam ActivityEndColor #222222
+skinparam swimlaneBorderColor #8C7FE0
+skinparam swimlaneBorderThickness 1.5
+skinparam swimlaneWidth same
+|Người soạn|
+start
+:Chọn file\nảnh;
+|Hệ thống|
+if (Đã chọn\nfile ảnh?) then ([Có])
+  if (Đuôi thuộc JPG,\nPNG, WEBP, GIF?) then ([Có])
+    if (Dung lượng\nkhông quá 5MB?) then ([Có])
+      :Lưu file\ntên ngẫu nhiên;
+      :Trả đường dẫn\nảnh đã lưu;
+      |Người soạn|
+      :Thấy ảnh\ntrên khối;
+      stop
+    else ([Không])
+      :Báo ảnh\nvượt 5MB;
+      stop
+    endif
+  else ([Không])
+    :Báo sai\nđịnh dạng ảnh;
+    stop
+  endif
+else ([Không])
+  :Báo chưa\nchọn ảnh;
+  stop
+endif
+@enduml

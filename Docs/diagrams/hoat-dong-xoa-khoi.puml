@@ -1,0 +1,42 @@
+' Nguồn: ContentFragmentsController.Delete, ContentFragmentsController.DeleteConfirmed
+' Nhãn Có/Không của nhánh đổi làn được xếp để mũi tên trên hình khớp mã.
+@startuml
+title Xóa khối
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 15
+skinparam ArrowColor #444444
+skinparam ActivityBackgroundColor #DAE8FC
+skinparam ActivityBorderColor #6C8EBF
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #D6B656
+skinparam ActivityStartColor #222222
+skinparam ActivityEndColor #222222
+skinparam swimlaneBorderColor #8C7FE0
+skinparam swimlaneBorderThickness 1.5
+skinparam swimlaneWidth same
+|Người soạn|
+start
+:Chọn xóa\nmột khối;
+|Hệ thống|
+if (Tìm thấy\nkhối?) then ([Có])
+  :Hiện hộp\nxác nhận xóa;
+  |Người soạn|
+  if (Bấm\nXóa?) then ([Không])
+    :Bấm Hủy,\nvề danh sách;
+    stop
+  else ([Có])
+    |Hệ thống|
+    :Xóa khối\nkhỏi trang;
+    :Đánh lại\nthứ tự khối;
+    :Ghi nhật ký\nhành động Xóa;
+    |Người soạn|
+    :Về danh sách\nkhối;
+    stop
+  endif
+else ([Không])
+  :Báo không\ntìm thấy khối;
+  stop
+endif
+@enduml

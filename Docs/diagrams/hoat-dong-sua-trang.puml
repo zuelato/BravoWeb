@@ -1,0 +1,47 @@
+' Nguồn: SitePagesController.Edit, SitePage.AboutSlug
+@startuml
+title Sửa trang
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 15
+skinparam ArrowColor #444444
+skinparam ActivityBackgroundColor #DAE8FC
+skinparam ActivityBorderColor #6C8EBF
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #D6B656
+skinparam ActivityStartColor #222222
+skinparam ActivityEndColor #222222
+skinparam swimlaneBorderColor #8C7FE0
+skinparam swimlaneBorderThickness 1.5
+skinparam swimlaneWidth same
+|Người soạn|
+start
+:Mở form\nsửa trang;
+|Hệ thống|
+if (Tìm thấy\ntrang?) then ([Có])
+  :Giữ slug\ntrang Giới thiệu;
+  |Người soạn|
+  :Sửa tiêu đề\nvà slug;
+  |Hệ thống|
+  if (Tiêu đề có và\nslug được phép?) then ([Có])
+    if (Slug chưa trùng\ntrang khác?) then ([Có])
+      :Ghi các cột\nđã sửa;
+      :Xếp lại\nthứ tự trang;
+      :Ghi nhật ký\nhành động Sửa;
+      |Người soạn|
+      :Thấy trang\ntrong danh sách;
+      stop
+    else ([Không])
+      :Giữ form,\nbáo slug đã có;
+      stop
+    endif
+  else ([Không])
+    :Báo slug\nkhông hợp lệ;
+    stop
+  endif
+else ([Không])
+  :Báo không\ntìm thấy trang;
+  stop
+endif
+@enduml

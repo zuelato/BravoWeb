@@ -1,0 +1,37 @@
+' Nguồn: ContentLogController.Index, bảng ContentRevisions
+@startuml
+title Xem nhật ký
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 15
+skinparam ArrowColor #444444
+skinparam ActivityBackgroundColor #DAE8FC
+skinparam ActivityBorderColor #6C8EBF
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #D6B656
+skinparam ActivityStartColor #222222
+skinparam ActivityEndColor #222222
+skinparam swimlaneBorderColor #8C7FE0
+skinparam swimlaneBorderThickness 1.5
+skinparam swimlaneWidth same
+|Quản trị|
+start
+:Mở mục\nNhật ký sửa;
+|Hệ thống|
+if (Người xem\nlà Quản trị?) then ([Có])
+  :Lấy 400\ndòng mới nhất;
+  if (Có bản ghi\ntrong khoảng đó?) then ([Có])
+    :Nhóm theo trang,\nslug và khối;
+    |Quản trị|
+    :Xem lần sửa\nmới ở trên;
+    stop
+  else ([Không])
+    :Hiện trang\nchưa có dòng;
+    stop
+  endif
+else ([Không])
+  :Mở trang\ntừ chối quyền;
+  stop
+endif
+@enduml

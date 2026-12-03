@@ -1,0 +1,43 @@
+' Nguồn: AccountController.Create, UserAuthenticationService.CreateUserAsync
+@startuml
+title Tạo tài khoản
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 15
+skinparam ArrowColor #444444
+skinparam ActivityBackgroundColor #DAE8FC
+skinparam ActivityBorderColor #6C8EBF
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #D6B656
+skinparam ActivityStartColor #222222
+skinparam ActivityEndColor #222222
+skinparam swimlaneBorderColor #8C7FE0
+skinparam swimlaneBorderThickness 1.5
+skinparam swimlaneWidth same
+|Quản trị|
+start
+:Mở form\ntạo tài khoản;
+|Hệ thống|
+if (Người thao tác\nlà Quản trị?) then ([Có])
+  |Quản trị|
+  :Nhập tên, email\nvà mật khẩu;
+  |Hệ thống|
+  if (Tên, email, mật khẩu\nvà quyền hợp lệ?) then ([Có])
+    if (Tên và email\nchưa được dùng?) then ([Có])
+      :Tạo tài khoản\nđang được bật;
+      :Báo đã tạo\ntài khoản;
+      stop
+    else ([Không])
+      :Báo tên hoặc\nemail đã dùng;
+      stop
+    endif
+  else ([Không])
+    :Giữ form,\nbáo lỗi nhập;
+    stop
+  endif
+else ([Không])
+  :Mở trang\ntừ chối quyền;
+  stop
+endif
+@enduml

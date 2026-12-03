@@ -1,0 +1,46 @@
+' Nguồn: ContentFragmentsController.Edit
+@startuml
+title Sửa khối
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 15
+skinparam ArrowColor #444444
+skinparam ActivityBackgroundColor #DAE8FC
+skinparam ActivityBorderColor #6C8EBF
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #D6B656
+skinparam ActivityStartColor #222222
+skinparam ActivityEndColor #222222
+skinparam swimlaneBorderColor #8C7FE0
+skinparam swimlaneBorderThickness 1.5
+skinparam swimlaneWidth same
+|Người soạn|
+start
+:Mở khối\ncần sửa;
+|Hệ thống|
+if (Tìm thấy\nkhối?) then ([Có])
+  if (Khối đang\ngắn mẫu?) then ([Có])
+    :Mở bản\nxem trước;
+  else ([Không])
+    :Mở màn\nsoạn mẫu mới;
+  endif
+  |Người soạn|
+  :Sửa nội dung\nrồi bấm lưu;
+  |Hệ thống|
+  if (Đã nhập\ntên khối?) then ([Có])
+    :Làm sạch\nrồi ghi khối;
+    :Giữ thứ tự\nvà trang;
+    :Ghi nhật ký\nhành động Sửa;
+    |Người soạn|
+    :Về danh sách\nkhối;
+    stop
+  else ([Không])
+    :Giữ form,\nbáo thiếu tên;
+    stop
+  endif
+else ([Không])
+  :Báo không\ntìm thấy khối;
+  stop
+endif
+@enduml

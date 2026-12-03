@@ -1,0 +1,41 @@
+' Nguồn: DynamicPageController.Show, Views/Shared/_RenderFragments.cshtml
+@startuml
+title Xem trang theo slug
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 15
+skinparam ArrowColor #444444
+skinparam ActivityBackgroundColor #DAE8FC
+skinparam ActivityBorderColor #6C8EBF
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #D6B656
+skinparam ActivityStartColor #222222
+skinparam ActivityEndColor #222222
+skinparam swimlaneBorderColor #8C7FE0
+skinparam swimlaneBorderThickness 1.5
+skinparam swimlaneWidth same
+|Khách|
+start
+:Mở địa chỉ\ncủa trang;
+|Hệ thống|
+if (Slug có nội dung\nvà khác admin?) then ([Có])
+  if (Đúng slug\nvà đang xuất bản?) then ([Có])
+    if (Trang có\nkhối?) then ([Có])
+      :Kết xuất khối\nđã làm sạch;
+      |Khách|
+      :Xem trang\nvừa mở;
+      stop
+    else ([Không])
+      :Báo trang chưa\ncó nội dung;
+      stop
+    endif
+  else ([Không])
+    :Báo không\ntìm thấy trang;
+    stop
+  endif
+else ([Không])
+  :Báo không\ntìm thấy trang;
+  stop
+endif
+@enduml

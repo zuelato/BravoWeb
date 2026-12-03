@@ -1,0 +1,49 @@
+' Nguồn: SitePagesController.Create, bảng SitePages
+@startuml
+title Tạo trang
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 15
+skinparam ArrowColor #444444
+skinparam ActivityBackgroundColor #DAE8FC
+skinparam ActivityBorderColor #6C8EBF
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #D6B656
+skinparam ActivityStartColor #222222
+skinparam ActivityEndColor #222222
+skinparam swimlaneBorderColor #8C7FE0
+skinparam swimlaneBorderThickness 1.5
+skinparam swimlaneWidth same
+|Người soạn|
+start
+:Nhập tiêu đề\nvà slug;
+|Hệ thống|
+:Chuẩn hóa slug\nvề chữ thường;
+if (Đã nhập\ntiêu đề?) then ([Có])
+  if (Slug sau chuẩn hóa\ncòn ký tự?) then ([Có])
+    if (Slug khác admin\nvà auth?) then ([Có])
+      if (Slug chưa trùng\ntrang khác?) then ([Có])
+        :Lưu trang\ncuối danh sách;
+        :Ghi nhật ký\nhành động Tạo;
+        :Xếp lại\nthứ tự trang;
+        |Người soạn|
+        :Thấy trang\ntrong danh sách;
+        stop
+      else ([Không])
+        :Giữ form,\nbáo slug đã có;
+        stop
+      endif
+    else ([Không])
+      :Giữ form,\nbáo slug bị cấm;
+      stop
+    endif
+  else ([Không])
+    :Giữ form,\nbáo slug còn trống;
+    stop
+  endif
+else ([Không])
+  :Giữ form,\nbáo thiếu tiêu đề;
+  stop
+endif
+@enduml

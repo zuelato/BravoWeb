@@ -1,0 +1,45 @@
+' Nguồn: AuthController.Login, UserAuthenticationService.AuthenticateAsync
+' Nhãn Có/Không của nhánh đổi làn được xếp để mũi tên trên hình khớp mã.
+@startuml
+title Đăng nhập
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 15
+skinparam ArrowColor #444444
+skinparam ActivityBackgroundColor #DAE8FC
+skinparam ActivityBorderColor #6C8EBF
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #D6B656
+skinparam ActivityStartColor #222222
+skinparam ActivityEndColor #222222
+skinparam swimlaneBorderColor #8C7FE0
+skinparam swimlaneBorderThickness 1.5
+skinparam swimlaneWidth same
+|Người soạn|
+start
+:Mở trang\nđăng nhập;
+|Hệ thống|
+if (Đã có phiên\nđăng nhập?) then ([Không])
+  |Người soạn|
+  :Nhập tên\nvà mật khẩu;
+  |Hệ thống|
+  :Đối chiếu\ntài khoản;
+  if (Tài khoản bật\nvà mật khẩu đúng?) then ([Có])
+    :Ghi cookie\nkèm vai trò;
+    if (Địa chỉ xin\nlà nội bộ?) then ([Có])
+      :Mở địa chỉ\nđã xin;
+      stop
+    else ([Không])
+      :Mở trang\ntổng quan;
+      stop
+    endif
+  else ([Không])
+    :Giữ form,\nbáo không thành;
+    stop
+  endif
+else ([Có])
+  :Mở trang\ntổng quan;
+  stop
+endif
+@enduml
