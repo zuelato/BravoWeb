@@ -1,0 +1,67 @@
+Phần 06/24
+
+Xác thực là bước hệ thống kiểm tra danh tính của người đang thao tác. Atria dùng xác thực bằng cookie của ASP.NET Core. Sau khi tên đăng nhập và mật khẩu đúng, máy chủ gửi cho trình duyệt một cookie. Các yêu cầu tiếp theo gửi kèm cookie đó, nên người dùng không phải gõ lại mật khẩu ở mỗi màn hình. Cookie có thời hạn bảy ngày. Nếu người dùng còn thao tác, thời hạn được gia hạn. Hết hạn hoặc bấm đăng xuất thì cookie không còn giá trị, và các địa chỉ quản trị lại đòi đăng nhập.
+
+Trang công khai không đọc cookie để quyết định nội dung. Khách không đăng nhập vẫn xem được mọi trang đang xuất bản. Cookie chỉ để mở các controller và thư mục đã được đánh dấu yêu cầu đăng nhập, gồm trang, khối, tổng quan, đổi mật khẩu và khu /Admin.
+
+Địa chỉ đăng nhập là /Auth/Login. Địa chỉ từ chối quyền là /Auth/AccessDenied. Cổng vào quản trị mà người dùng cần nhớ chỉ là /admin. Nếu chưa có cookie hợp lệ, /admin đẩy sang trang đăng nhập. Nếu đã đăng nhập, /admin mở trang tổng quan.
+
+2.4.2. Mã hoá mật khẩu
+
+Cột mật khẩu trong bảng User không chứa mật khẩu người dùng đã gõ. Ứng dụng băm mật khẩu bằng PBKDF2 trước khi lưu. Nói ngắn gọn, PBKDF2 lấy mật khẩu, trộn với một đoạn ngẫu nhiên, rồi lặp nhiều vòng để ra một chuỗi không suy ngược lại mật khẩu gốc một cách trực tiếp. Mỗi tài khoản có một chuỗi riêng, nên hai người đặt cùng một mật khẩu vẫn có chuỗi lưu khác nhau.
+
+Cụ thể, PBKDF2 trong Atria dùng thuật toán SHA-256, salt ngẫu nhiên dài 16 byte và 10.000 vòng lặp, rồi lấy 32 byte kết quả. Salt và phần băm được ghép lại, lưu một chuỗi Base64 vào PasswordHash. Vì salt khác nhau mỗi lần băm, hai tài khoản đặt cùng một mật khẩu vẫn có chuỗi lưu khác nhau. Lúc đăng nhập, hệ thống tách 16 byte đầu làm salt, băm mật khẩu vừa gõ, rồi so từng byte với phần còn lại của chuỗi đã lưu.
+
+Khi đăng nhập, hệ thống lấy chuỗi đã lưu, băm mật khẩu vừa gõ theo cùng cách, rồi so sánh. Không có bước nào đọc mật khẩu gốc từ cơ sở dữ liệu để đối chiếu. Đổi mật khẩu cũng đi qua bước băm này. Mật khẩu mới phải có ít nhất 8 ký tự, và phải nhập đúng mật khẩu hiện tại.
+
+2.4.3. Một số biện pháp an toàn
+
+Các form thêm, sửa, xóa và đăng xuất có token chống giả mạo yêu cầu, thường gọi là CSRF [9]. Token này giúp một trang web khác không tự gửi form thay người đang đăng nhập. Ảnh tải lên bị từ chối nếu sai phần mở rộng hoặc vượt 5MB. Đường dẫn được chuẩn hóa về chữ thường và bị từ chối nếu trùng hoặc nếu là admin hay auth.
+
+HTML do người soạn gõ ở mẫu Trống được lưu vào HtmlContent và được trả ra như đã lưu. TemplateRenderer chỉ thay chỗ trống {{KHOA}} của mẫu có sẵn và xóa chỗ trống còn sót.
+
+2.5. Cơ sở lý thuyết về giao diện
+
+Atria có hai khung trang chính, đầu tiên là khung trang thông tin hiển thị dành cho khách xem ngoài. Khung màn hình chính này là nơi hiển thị các khối thông tin được soạn sau khi được ghép đủ các từ khoá và hình ảnh người dùng biên soạn và tải lên.
+
+Hình 2.1 cho thấy trang chủ của ứng dụng. Phía trên là thanh điều hướng, sẽ gồm logo, tên của trang web, bên cạnh là các trang đã được soạn và xuất bản. Thanh điều hướng giữ mục Trang chủ và tối đa năm trang đang xuất bản, có thể điều chỉnh thứ tự trong trang quản trị; mục thêm là menu hiển thị những trang còn lại, áp dụng nguyên tắc này giúp trang chủ tránh được lỗi hiển thị khi thêm quá nhiều trang mới.
+
+Hình 2.1. Màn hình cho khách
+
+Phía dưới thanh điều hướng sẽ là các khối nội dung được biên soạn, các khối này sẽ được hiển thị theo thứ được sắp xếp bởi biên tập viên, với thứ tự mặc định là khối được tạo gần nhất sẽ ở trên cùng.
+
+Màn hình còn lại là khung quản trị dùng cho quản trị viên hoặc biên tập viên đã đăng nhập. Bên trái là Tổng quan, Trang và slug, Tài khoản, Xem website và Đăng xuất. Khi đang ở màn soạn HTML thô, thanh này hiện thêm mục Soạn HTML thô. Bên phải là nội dung màn hình đang làm. Đây sẽ là trang hoạt động chính của việc biên soạn nội dung.
+
+Hình 2.2. Trang tổng quan quản trị
+
+Hai khung dùng chung bảng màu của Atria: nền giấy ấm, một màu nhấn, chữ tiêu đề và chữ nội dung là hai font được tải từ Google Fonts. Tên thương hiệu trên cả hai khung là Atria. Logo và tên trang có thể tuỳ chỉnh để phù hợp với doanh nghiệp.
+
+2.6. Các công nghệ sử dụng
+
+Thành phần
+Công nghệ
+Vai trò trong hệ thống
+
+Nền tảng
+.NET 9, ASP.NET Core
+Chạy ứng dụng web, định tuyến, view và cookie.
+
+Tổ chức mã
+MVC và Razor Pages
+MVC cho trang công khai và các màn quản trị chính. Razor Pages cho khu soạn HTML thô.
+
+Truy cập dữ liệu
+Entity Framework Core 9.0.0
+Ánh xạ lớp C# sang bảng, ghi dữ liệu, áp migration.
+
+Cơ sở dữ liệu
+PostgreSQL, bản 16 khi chạy Docker
+Lưu trang, khối, mẫu và tài khoản.
+
+Kết nối PostgreSQL
+Npgsql.EntityFrameworkCore-PostgreSQL 9.0.0
+Provider để EF Core nói chuyện với PostgreSQL.
+
+Giao diện
+Razor, HTML, CSS, JavaScript
+Khung trang công khai, khung quản trị, 18 mẫu khối và bản xem trước.

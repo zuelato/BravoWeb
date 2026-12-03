@@ -1,0 +1,202 @@
+Phần 12/24
+
+Người thao tác là Quản trị đang bật?
+Phiên còn, vai trò Quản trị, tài khoản chưa khóa
+Mở form tạo
+Mở trang từ chối quyền
+
+Tên, email, mật khẩu và vai trò hợp lệ?
+Email đúng dạng, mật khẩu từ 8 ký tự, hai lần khớp, vai trò là một trong hai vai trò của hệ thống
+Sang bước kiểm tra trùng
+Giữ form
+
+Tên và email chưa được dùng?
+Chưa có tài khoản cùng tên hoặc cùng email
+Tạo tài khoản đang bật, báo đã tạo
+Giữ form, báo tên hoặc email đã dùng
+
+Bảng 3.15. Điểm rẽ nhánh UC13
+
+Mã use case
+UC14
+
+Tên use case
+Quên mật khẩu
+
+Tác nhân
+Người có tài khoản đang bật
+
+Tiền điều kiện
+Người dùng mở form quên mật khẩu. Chưa cần phiên.
+
+Luồng sự kiện chính
+STT
+Thực hiện bởi
+Hành động
+
+1
+Người dùng
+Nhập email.
+
+2
+Hệ thống
+Email thuộc tài khoản đang bật và thư đi được thì gửi mã 6 số về email đó.
+
+3
+Người dùng
+Nhập mã và mật khẩu mới hai lần.
+
+4
+Hệ thống
+Mã còn hạn và khớp thì ghi mật khẩu đã băm và mở trang đăng nhập.
+
+Luồng sự kiện thay thế
+STT
+Thực hiện bởi
+Hành động
+
+1a
+Hệ thống
+Email sai định dạng: giữ form.
+
+2a
+Hệ thống
+Chưa có máy thư, hoặc thư không đi: giữ form, báo chưa gửi được thư. Quản trị điền máy thư theo UC17.
+
+2b
+Hệ thống
+Email không có hoặc tài khoản đang khóa: vẫn báo theo câu chung, và không gửi thư.
+
+3a
+Hệ thống
+Mã không đủ 6 số, hoặc mật khẩu mới chưa đủ 8 ký tự: giữ form.
+
+4a
+Hệ thống
+Mã sai hoặc hết hạn: giữ form. Sai mã năm lần thì mã bị xóa.
+
+Hậu điều kiện
+Mật khẩu mới được lưu. Mã sống 10 phút. Người dùng đăng nhập bằng mật khẩu mới.
+
+Bảng 3.16. Đặc tả UC14 Quên mật khẩu
+
+Luồng quên mật khẩu gửi mã về email của chính tài khoản và chỉ đổi mật khẩu khi mã còn hạn.
+
+- Người dùng nhập email. Email có tài khoản đang bật thì hệ thống gửi mã 6 số. Email không có thì câu trả lời vẫn là câu chung, và không có thư.
+
+- Chưa có máy thư hoặc thư không đi thì form giữ nguyên và báo chưa gửi được. Quản trị lưu máy thư ở UC17.
+
+- Người dùng nhập mã và mật khẩu mới. Mã đúng, còn trong 10 phút thì mật khẩu được băm và trang đăng nhập mở ra. Sai năm lần thì mã bị xóa.
+
+Các điểm rẽ nhánh của luồng quên mật khẩu được ghi ở bảng 3.17.
+
+Điểm quyết định
+Điều kiện kiểm tra
+Nếu thỏa
+Nếu không thỏa
+
+Email đúng định dạng?
+Ô email có dạng địa chỉ thư
+Sang bước tìm tài khoản
+Giữ form
+
+Gửi thư được?
+Đã có máy thư và thư đi tới email của tài khoản đang bật
+Gửi mã 6 số, hạn 10 phút
+Giữ form khi máy thư lỗi. Email lạ thì báo câu chung và không gửi thư
+
+Mã còn hạn và khớp?
+Mã 6 số khớp mã mới nhất và chưa quá 10 phút
+Ghi mật khẩu mới, mở trang đăng nhập
+Giữ form. Sai năm lần thì xóa mã
+
+Bảng 3.17. Điểm rẽ nhánh UC14
+
+Mã use case
+UC15
+
+Tên use case
+Đặt lại mật khẩu tài khoản khác
+
+Tác nhân
+Quản trị
+
+Tiền điều kiện
+Quản trị đã đăng nhập. Tài khoản đích là tài khoản quyền thấp hơn
+
+Luồng sự kiện chính
+STT
+Thực hiện bởi
+Hành động
+
+1
+Quản trị
+Chọn một tài khoản và gửi mã OTP.
+
+2
+Hệ thống
+Kiểm tra người thao tác là Quản trị đang bật và đích là tài khoản quyền thấp hơn.
+
+3
+Hệ thống
+Gửi mã 6 số tới email của Quản trị đang đăng nhập.
+
+4
+Quản trị
+Nhập mã.
+
+5
+Hệ thống
+Mã đúng và còn hạn thì mở ô mật khẩu mới.
+
+6
+Quản trị
+Nhập mật khẩu mới.
+
+7
+Hệ thống
+Mật khẩu từ 8 ký tự thì ghi mật khẩu đã băm, xóa mã và báo đã đặt lại. Mật khẩu mới không hiện lại.
+
+Luồng sự kiện thay thế
+STT
+Thực hiện bởi
+Hành động
+
+2a
+Hệ thống
+Người thao tác không phải Quản trị: mở trang từ chối quyền.
+
+2b
+Hệ thống
+Đích là chính mình, là Quản trị khác, đang khóa, hoặc không thấy: giữ form, báo không đặt lại được.
+
+3a
+Hệ thống
+Chưa có máy thư hoặc thư không đi: giữ form, báo chưa gửi được. Mật khẩu chưa đổi.
+
+4a
+Hệ thống
+Mã sai hoặc hết hạn: giữ form. Sai năm lần thì mã bị xóa. Mật khẩu chưa đổi.
+
+5a
+Quản trị
+Bấm hủy: mã đang mở bị xóa, mật khẩu chưa đổi.
+
+7a
+Hệ thống
+Mật khẩu mới chưa đủ 8 ký tự: giữ form, mật khẩu chưa đổi.
+
+Hậu điều kiện
+Mật khẩu của tài khoản đích đổi sau khi mã đúng. Mã gửi tới email của Quản trị.
+
+Bảng 3.18. Đặc tả UC15 Đặt lại mật khẩu tài khoản khác
+
+Luồng đặt lại mật khẩu Biên tập gửi mã về email của Quản trị trước, mã đúng rồi mới cho nhập mật khẩu mới.
+
+- Quản trị chọn Biên tập đang bật và xin mã. Hệ thống gửi mã 6 số về email của Quản trị đang đăng nhập.
+
+- Mã còn trong 10 phút và khớp thì ô mật khẩu mới mở ra. Quản trị nhập mật khẩu từ 8 ký tự thì mật khẩu được ghi và không hiện lại.
+
+- Đích là Quản trị khác, là chính mình, hoặc đang khóa thì không gửi mã. Hủy giữa chừng thì mã bị xóa và mật khẩu giữ nguyên.
+
+Các điểm rẽ nhánh của luồng đặt lại mật khẩu được ghi ở bảng 3.19.

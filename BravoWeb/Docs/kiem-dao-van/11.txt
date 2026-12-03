@@ -1,0 +1,212 @@
+Phần 11/24
+
+Luồng sự kiện chính
+STT
+Thực hiện bởi
+Hành động
+
+1
+Biên tập hoặc Quản trị
+Bấm Tải ảnh và chọn file.
+
+2
+Hệ thống
+Nhận file có đuôi jpg, jpeg, png, webp hoặc gif, dung lượng tối đa 5MB.
+
+3
+Hệ thống
+Ghi file với tên ngẫu nhiên và trả đường dẫn cho ô ảnh.
+
+4
+Biên tập hoặc Quản trị
+Bấm lưu khối thì đường dẫn được ghi cùng nội dung khối.
+
+Luồng sự kiện thay thế
+STT
+Thực hiện bởi
+Hành động
+
+2a
+Hệ thống
+Sai đuôi hoặc quá 5MB: không ghi file, báo lỗi, ô ảnh giữ nguyên.
+
+Hậu điều kiện
+File nằm trên máy đang chạy hệ thống. Đường dẫn chỉ vào nội dung khối khi người soạn bấm lưu khối.
+
+Bảng 3.10. Đặc tả UC09 Tải ảnh
+
+Luồng tải ảnh nhận một file hợp lệ trên bản xem trước và chỉ ghi đường dẫn vào khối khi khối được lưu.
+
+- Biên tập hoặc Quản trị bấm Tải ảnh và chọn file ngay trên bản xem trước.
+
+- Hệ thống nhận jpg, jpeg, png, webp và gif, mỗi file tối đa 5MB, rồi lưu với tên ngẫu nhiên.
+
+- Sai đuôi hoặc quá dung lượng thì ô ảnh giữ nguyên. File hợp lệ hiện trên ô, và đường dẫn được ghi khi người soạn lưu khối.
+
+Các điểm rẽ nhánh của luồng tải ảnh được ghi ở bảng 3.11.
+
+Điểm quyết định
+Điều kiện kiểm tra
+Nếu thỏa
+Nếu không thỏa
+
+File là ảnh hợp lệ?
+Đuôi jpg, jpeg, png, webp hoặc gif, và không quá 5MB
+Lưu file, trả đường dẫn cho ô ảnh
+Không lưu file, ô ảnh giữ nguyên
+
+Đã bấm lưu khối?
+Người soạn lưu khối sau khi ô ảnh đã có đường dẫn
+Đường dẫn được ghi cùng nội dung khối
+File đã tải vẫn nằm trên máy, khối chưa nhận đường dẫn
+
+Bảng 3.11. Điểm rẽ nhánh UC09
+
+Mã use case
+UC11
+
+Tên use case
+Xem trang chủ và xem theo slug
+
+Tác nhân
+Khách
+
+Tiền điều kiện
+Hệ thống đang chạy.
+
+Luồng sự kiện chính
+STT
+Thực hiện bởi
+Hành động
+
+1
+Khách
+Mở trang chủ hoặc mở một slug.
+
+2
+Hệ thống
+Trang chủ lấy các khối không gắn trang. Slug lấy trang đang xuất bản có đúng địa chỉ.
+
+3
+Hệ thống
+Xếp khối theo thứ tự đã lưu, ghép mẫu với chữ và ảnh, làm sạch nội dung rồi trả trang.
+
+4
+Hệ thống
+Menu có Trang chủ, tối đa năm trang đang xuất bản trên thanh, các trang xuất bản còn lại nằm trong mục Thêm.
+
+Luồng sự kiện thay thế
+STT
+Thực hiện bởi
+Hành động
+
+2a
+Hệ thống
+Slug là admin, slug không có, hoặc trang đang tắt xuất bản: trả trang không tìm thấy.
+
+2b
+Hệ thống
+Trang có mà chưa có khối: trả khung trang, phần nội dung trống.
+
+Hậu điều kiện
+Không ghi thêm dữ liệu. Khách không nhận phiên quản trị.
+
+Bảng 3.12. Đặc tả UC11 Xem trang
+
+Luồng xem trang trả nội dung đã xuất bản và dựng menu từ các trang đang bật.
+
+- Khách mở trang chủ hoặc một slug. Trang chủ ghép các khối không gắn trang. Slug chỉ mở khi trang đang xuất bản.
+
+- Hệ thống xếp khối theo thứ tự đã lưu, ghép mẫu với chữ và ảnh, rồi làm sạch nội dung trước khi trả trang.
+
+- Slug admin, slug không có, hoặc trang tắt xuất bản thì khách thấy trang không tìm thấy. Menu lấy Trang chủ và các trang đang xuất bản.
+
+Các điểm rẽ nhánh của luồng xem trang được ghi ở bảng 3.13.
+
+Điểm quyết định
+Điều kiện kiểm tra
+Nếu thỏa
+Nếu không thỏa
+
+Địa chỉ là trang chủ?
+Khách mở /
+Lấy khối không gắn trang
+Tìm trang theo slug
+
+Slug đang xuất bản?
+Slug khác admin, có trang khớp và trang đang bật xuất bản
+Ghép khối và trả trang
+Trả trang không tìm thấy
+
+Trang có khối?
+Có ít nhất một khối thuộc trang
+Hiện các khối theo thứ tự đã lưu
+Trả khung trang, phần nội dung trống
+
+Bảng 3.13. Điểm rẽ nhánh UC11
+
+Mã use case
+UC13
+
+Tên use case
+Tạo tài khoản
+
+Tác nhân
+Quản trị
+
+Tiền điều kiện
+Quản trị đã đăng nhập.
+
+Luồng sự kiện chính
+STT
+Thực hiện bởi
+Hành động
+
+1
+Quản trị
+Nhập tên, email, mật khẩu hai lần và chọn vai trò Quản trị viên hoặc Biên tập viên.
+
+2
+Hệ thống
+Kiểm tra người thao tác là Quản trị đang bật, dữ liệu hợp lệ và tên, email chưa được dùng.
+
+3
+Hệ thống
+Tạo tài khoản đang bật, lưu mật khẩu đã băm và báo đã tạo. Mật khẩu không hiện lại.
+
+Luồng sự kiện thay thế
+STT
+Thực hiện bởi
+Hành động
+
+2a
+Hệ thống
+Người thao tác không phải Quản trị: mở trang từ chối quyền.
+
+2b
+Hệ thống
+Thiếu dữ liệu, mật khẩu chưa đủ 8 ký tự, hai lần không khớp, hoặc vai trò khác hai vai trò trên: giữ form.
+
+2c
+Hệ thống
+Tên hoặc email đã có: giữ form, báo đã được dùng.
+
+Hậu điều kiện
+Có tài khoản mới đang bật. Mật khẩu chỉ được lưu dạng đã băm.
+
+Bảng 3.14. Đặc tả UC13 Tạo tài khoản
+
+Luồng tạo tài khoản để Quản trị thêm một Biên tập hoặc một Quản trị nữa.
+
+- Quản trị nhập tên, email, mật khẩu hai lần và chọn vai trò.
+
+- Hệ thống kiểm tra phiên Quản trị, độ dài mật khẩu, hai lần nhập và vai trò chỉ là Quản trị viên hoặc Biên tập viên.
+
+- Tên và email chưa dùng thì tài khoản được tạo ở trạng thái đang bật. Mật khẩu được băm và không hiện lại.
+
+Các điểm rẽ nhánh của luồng tạo tài khoản được ghi ở bảng 3.15.
+
+Điểm quyết định
+Điều kiện kiểm tra
+Nếu thỏa
+Nếu không thỏa

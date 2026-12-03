@@ -1,0 +1,63 @@
+Phần 20/24
+
+Khối thứ hai chọn mẫu Bảng giá. Ba gói được đặt tên riêng. Gói giữa nổi hơn hai gói bên. Sửa giá một gói là sửa DataJson của khối đó. Kéo khối trong danh sách của cùng trang thì DisplayOrder được ghi lại.
+
+Khách mở /dich-vu và thấy khung công khai: đầu trang, ba khối theo thứ tự vừa kéo, và chân trang. Menu có thêm mục Dịch vụ vì trang đang xuất bản. Với bốn trang xuất bản, tính cả trang chủ, cả bốn mục còn nằm trên thanh. Tạo thêm đến quá năm trang đang xuất bản thì trang thứ sáu trở đi vào menu Thêm. Tắt xuất bản của Dịch vụ thì mục được xoá khỏi menu và /dich-vu báo không tìm thấy. Dòng trang vẫn còn trong khu quản trị để sửa tiếp.
+
+Sửa tiêu đề khối Mở đầu là sửa ô tương ứng trên bản xem trước rồi bấm lưu. TemplateRenderer đọc DataJson mới ở lần khách mở trang sau. Không có màn liệt kê câu chữ cũ.
+
+Mẫu Trống lưu đúng HTML người soạn gõ. Khách mở trang thì nhận đoạn đó.
+
+Với mẫu có sẵn, TemplateRenderer thay {{KHOA}} bằng đúng chuỗi trong DataJson. Chỗ trống không có dữ liệu thì bị xóa khỏi HTML trả cho khách.
+
+CSS của khối soạn thô cũng bị siết trước khi vào trang. Một luật tô màu cho cả trang được thu lại, chỉ còn tác dụng trong đúng khối đó. Luật nằm trong một điều kiện theo khổ màn hình cũng bị thu như vậy. Đoạn CSS không được phép đóng thẻ style của trang để chèn thêm HTML. JavaScript của khối được viết lại chỗ đóng thẻ script, rồi mới nhúng.
+
+Các ví dụ trên bám dữ liệu tạo sẵn lúc khởi động: trang chủ, gioi-thieu và lien-he, cùng các khối trang chủ nếu bảng khối của trang chủ còn trống. Trang dịch vụ, nếu có trên một bản đã chạy, là trang người soạn tự tạo.
+
+4.3.3. Mẫu Trống và Monaco
+
+Mẫu Trống dùng khi bố cục không nằm trong mười tám mẫu. Màn hình mở Monaco Editor với ba vùng HTML, CSS và JavaScript. Monaco tô màu cú pháp và chỉ cặp thẻ, dễ nhìn hơn một ô văn bản thuần.
+
+Hình 4.11. Công cụ soạn thảo tích hợp
+
+CSS của khối soạn thô được CssScoper gắn bộ chọn của đúng khối, kể cả luật nằm trong media query, và body được đổi thành vùng của khối. Một khối soạn thô vì vậy giữ nguyên đầu trang và khối bên cạnh. JavaScript của khối được đưa ra sau khi đã thoát chuỗi đóng thẻ script.
+
+Màn tạo khối còn một lối lưu mẫu để dùng lại. Lúc mở, trang lấy danh sách từ GET /api/custom-templates. Mười tám mẫu dựng sẵn nằm trong bảng dữ liệu mẫu tuỳ chỉnh với cờ IsBuiltIn, nên chúng hiện thành các thẻ cùng với mẫu đã lưu trước đó. Chọn một thẻ mà HTML còn chỗ trống thì màn hình mở bản xem trước, người quản trị gõ lên các ô, và khối được lưu kèm TemplateId.
+
+Thẻ Tạo mẫu riêng mở Monaco với ba ô tên, icon và mô tả ngắn. Nút Lưu Template gửi POST /api/custom-templates, kèm HTML, CSS và JavaScript đang soạn. Mẫu mới được ghi với trạng thái IsBuiltIn tắt. Lần tạo khối sau, mẫu sẽ được hiển thị cùng với các mẫu dựng sẵn.
+
+4.3.4. Tải ảnh
+
+Nút Tải ảnh gửi file tới POST /ContentFragments/UploadImage. Hệ thống chỉ nhận đuôi jpg, jpeg, png, webp và gif, mỗi file tối đa 5MB. File được ghi với tên ngẫu nhiên trong wwwroot/uploads, phản hồi là đường dẫn dạng /uploads/name.jpg. Đường dẫn đó chỉ vào DataJson khi người quản trị bấm lưu khối. Cơ sở dữ liệu không chứa byte của ảnh.
+
+Thư mục uploads không nằm trong git. Xóa thư mục đó, hoặc giải nén đè cả thư mục ứng dụng mà không giữ uploads, thì ảnh mất dù đường dẫn trong DataJson còn. Khi chạy bằng Docker Compose, volume gắn đúng chỗ này nên ảnh còn sau khi tạo lại container. Mỗi khối giữ đường dẫn ảnh của chính nó. Việc chọn lại ảnh đã tải được ghi ở mục 6.2.
+
+4.4. Tài khoản
+
+4.4.1. Đổi mật khẩu
+
+Trong trang quản trị, người dùng có thể đổi mật khẩu tài khoản hiện tại trong tab Tài khoản.
+
+Hình 4.12. Form đổi mật khẩu tài khoản
+
+4.4.2. Quên mật khẩu
+
+Hình 4.13. Form nhận mã hỗ trợ quên mật khẩu
+
+Trong trường hợp người dùng quên mật khẩu, ở màn hình đăng nhập chọn Quên mật khẩu, điền email được sử dụng cho tài khoản và hệ thống sẽ gửi mã OTP về địa chỉ email đó. Sau khi đã xác nhận thành công, người dùng có thể điền mật khẩu mới vào form để thay đổi mật khẩu.
+
+Hình 4.14. Email nhận mã OTP
+
+Hình 4.15. Form điền mã và mật khẩu mới
+
+4.4.3. Đặt lại mật khẩu
+
+Các quản trị viên cũng có thể hỗ trợ đặt lại mật khẩu cho các tài khoản có phân quyền thấp hơn mình trong mục quản trị. Hệ thống sẽ yêu cầu xác nhận bằng cách gửi mã OTP tới email của quản trị viên này.
+
+Hình 4.16. Yêu cầu mã OTP xác nhận quyền quản trị viên
+
+Sau khi xác nhận mã OTP, quản trị viên điền lại mật khẩu mới vào form và xác nhận đổi mật khẩu cho tài khoản.
+
+4.5. Kết xuất trang và điều hướng
+
+4.5.1. Thứ tự khớp địa chỉ

@@ -1,0 +1,138 @@
+Phần 18/24
+
+Khi tạo trang, người dùng được yêu cầu nhập tiêu đề, đường dẫn, SEO và trạng thái xuất bản. Chuỗi slug sẽ được chuẩn hoá dữ liệu đưa về chữ thường, ngăn cách bởi dấu gạch ngang, những trường hợp slug bị từ chối: slug trống, trùng, có tên ‘admin’ hoặc ‘auth’.
+
+Hình 4.5. Màn hình tạo trang mới
+
+Màn hình sửa trang cũng dùng cùng form tạo trang đó, người dùng chỉnh sửa thông tin theo ý muốn rồi xác nhận lưu. Hành động xoá trang sẽ đồng thời xoá trang đó cùng toàn bộ các khối nội dung bên trong nó.
+
+Bật xuất bản thì lần tải menu sau có thêm mục đó, đúng chỗ DisplayOrder. Tắt xuất bản thì mục biến khỏi menu và khách mở đúng địa chỉ không xem được. Kéo dòng trong nhóm Đã xuất bản thì ghi lại thứ tự menu. Năm dòng đầu của nhóm này được gắn nhãn Trên thanh. Dòng sau gắn nhãn Trong Thêm. Xuất bản có hai trạng thái: đang xuất bản hoặc đang tắt.
+
+4.2.4. Khối của một trang
+
+Hình 4.6. Màn hình danh sách khối nội dung của từng trang
+
+Nút Block trên một dòng mở danh sách khối của riêng trang đó. Danh sách có tên khối, mẫu, thứ tự và các nút Sửa, Xóa. Người dùng thêm một khối nội dung mới vào trang bằng cách chọn Thêm block, rồi chọn một mẫu từ danh sách mẫu, hoặc chọn mẫu trống và tạo mẫu mới.
+
+Hình 4.7. Màn hình danh sách các mẫu nội dung đã dựng sẵn
+
+Hệ thống hỗ trợ ghim các mẫu theo ý muốn để người dùng có thể nhanh chóng chọn ra các mẫu hay dùng nhanh bằng cách chọn nút Chỉnh sửa ở bên trái, ở đây người dùng có thể chọn ghim mẫu lên đầu, hoặc xoá mẫu. Chỉ có thể xoá các mẫu mà người dùng tự tạo.
+
+Hình 4.8. Chỉnh sửa danh sách các mẫu nội dung
+
+Khối mới được đặt thứ tự bằng 0, tức đứng đầu. Các khối cũ của cùng trang lần lượt bị đẩy xuống. Nút Về trang và slug đưa người quản trị lại danh sách trang, không bắt họ nhớ địa chỉ.
+
+Hình 4.9. Màn hình hiển thị tổng quan các khối nội dung
+
+Tab block sẽ hiển thị tổng quan danh sách các trang và các khối nội dung có trong đó, ở đây người dùng có thể sắp xếp nhanh thứ tự hiển thị khối của nhiều trang trên cùng màn hình mà không phải truy cập hẳn vào từng màn hình của từng trang.
+
+4.3. Soạn nội dung
+
+4.3.1. Gõ trên bản xem trước
+
+Hình 4.10. Màn hình soạn nội dung khối
+
+Người soạn nội dung gõ và chỉnh sửa trực tiếp trên bản xem trước, có các nút tải ảnh lên ở những mục sử dụng hình ảnh.
+
+Lúc bấm lưu, chữ và đường dẫn trên bản xem trước được gom thành DataJson. TemplateId của khối trỏ tới mẫu đã chọn. HTML của mẫu không bị ghi đè bằng chữ vừa gõ. Sửa bố cục mẫu một lần thì mọi khối dùng mẫu đó nhận bố cục mới. Chữ và ảnh của từng khối giữ nguyên.
+
+4.3.2. Các khung mẫu dựng sẵn
+
+Mười tám mẫu được nạp lúc khởi động nếu chưa có. Mỗi mẫu là một tệp HTML trong wwwroot/templates, có các chỗ trống viết hoa trong cặp ngoặc nhọn. Bảng dưới mô tả tên người quản trị nhìn thấy và nội dung mẫu đó đảm nhận.
+
+Mẫu
+Nội dung
+
+Mở đầu
+Ảnh nền, tiêu đề và nút liên hệ.
+
+Giới thiệu
+Ảnh, đoạn giới thiệu và ba ý chính.
+
+Con số
+Bốn chỉ số.
+
+Dịch vụ
+Ba thẻ dịch vụ.
+
+Lý do chọn
+Bốn lý do.
+
+Quy trình
+Bốn bước.
+
+Đội ngũ
+Bốn người, ảnh và vai trò.
+
+Khách hàng nói
+Ba nhận xét.
+
+Logo đối tác
+Sáu logo.
+
+Bảng giá
+Ba gói.
+
+Dự án
+Ba dự án.
+
+Câu hỏi
+Bốn câu hỏi thường gặp.
+
+Kêu gọi
+Dải kêu gọi cuối trang.
+
+Liên hệ
+Địa chỉ, điện thoại, email và ảnh.
+
+Thư viện ảnh
+Lưới sáu ảnh.
+
+Tin tức
+Ba bài.
+
+Giá trị
+Ba giá trị.
+
+Tính năng
+Ảnh cạnh danh sách lợi ích.
+
+Bảng 4.2. Các khung mẫu có sẵn
+
+Mẫu Mở đầu là ví dụ đủ nhỏ để thấy chỗ trống. Tệp hero.html có sáu khóa: BG_IMAGE cho ảnh nền, KICKER cho dòng nhỏ phía trên, TITLE cho tiêu đề, SUBTITLE cho đoạn dẫn, CTA_TEXT cho chữ trên nút và CTA_HREF cho địa chỉ nút. DataJson của một khối Mở đầu là một đối tượng JSON phẳng, khóa trùng tên chỗ trống. Khóa để trống thì chỗ đó bị xóa khỏi HTML kết quả, khách không nhìn thấy cụm {{KICKER}} còn sót.
+
+Khóa
+Người quản trị sửa ở đâu
+Khi đưa ra trang khách
+
+KICKER
+Dòng nhỏ trên tiêu đề
+Mã hóa thành chữ, không giữ thẻ HTML.
+
+TITLE
+Tiêu đề lớn
+Mã hóa thành chữ.
+
+SUBTITLE
+Đoạn dẫn
+Mã hóa thành chữ.
+
+CTA_TEXT
+Chữ trên nút
+Mã hóa thành chữ.
+
+CTA_HREF
+Ô Liên kết
+Chỉ giữ http, https, đường nội bộ, mailto, tel.
+
+BG_IMAGE
+Nút Tải ảnh
+Chỉ giữ đường dẫn ảnh an toàn, thường là /uploads/....
+
+Bảng 4.3. Chỗ trống của mẫu Mở đầu
+
+Mười tám mẫu cùng một cách dùng, theo mục 2.2.3. Mẫu giữ bố cục. Chữ và ảnh của từng khối được điền riêng. Phần sau nói mỗi mẫu gồm những gì, để đối chiếu với bảng 4.2.
+
+Mẫu Giới thiệu hợp với đoạn nói về công ty. Trên khối có một dòng nhỏ, một tiêu đề, một đoạn mô tả, ba câu ngắn và một ảnh. Ba câu đứng cạnh ảnh.
+
+Mẫu Con số có dòng nhỏ, tiêu đề và bốn cặp số với chú thích. Số là chữ người quản trị gõ, ví dụ 120+ hoặc 98%.

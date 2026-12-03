@@ -1,0 +1,169 @@
+Phần 22/24
+
+GD02
+Mở /gioi-thieu hoặc các trang đã tạo.
+Đường dẫn tới trang khả dụng
+Các khối của trang Giới thiệu hiện theo thứ tự đã lưu. Tiêu đề tab hiển thị đúng.
+Đạt
+
+GD03
+Mở một slug không có trong cơ sở dữ liệu.
+Tên slug khác
+Máy chủ trả lỗi HTTP.
+Đạt
+
+Bảng 4.9. Ca trang công khai
+
+Ba ca trong Bảng 4.9 mở trên bản đang chạy, không cần đăng nhập. GD01 mở trang chủ. GD02 mở một trang đã có, như Giới thiệu. GD03 mở một slug không có trong dữ liệu. Ca được ghi Đạt khi trang nhìn thấy khớp cột kết quả mong đợi.
+
+4.9.2. Đăng nhập và đăng xuất
+
+Mã
+Các bước
+Dữ liệu/ điều kiện
+Quan sát
+Kết quả
+
+GD04
+Mở /admin khi chưa có cookie.
+Chưa đăng nhập
+Tới form đăng nhập.
+Đạt
+
+GD05
+Nhập đúng tên, sai mật khẩu, gửi form.
+Tài khoản đang bật, mật khẩu sai
+Ở lại form đăng nhập, không vào tổng quan.
+Đạt
+
+GD06
+Nhập admin và mật khẩu seed trên cơ sở dữ liệu mới.
+Tài khoản đang bật
+Vào Tổng quan.
+Đạt
+
+GD07
+Bấm Đăng xuất rồi mở lại /SitePages.
+Vừa đăng xuất
+Không cho phép truy cập.
+Đạt
+
+Bảng 4.10. Ca đăng nhập
+
+Bốn ca trong Bảng 4.10 kiểm cửa vào khu quản trị. Chưa có phiên thì phải tới form. Sai mật khẩu thì ở lại form. Đúng tài khoản đang bật thì vào Tổng quan. Sau khi đăng xuất, mở lại một địa chỉ quản trị thì không vào được.
+
+4.9.3. Trang, khối và ảnh
+
+Mã
+Các bước
+Dữ liệu/ điều kiện
+Quan sát
+Kết quả
+
+GD08
+Mở Trang và slug.
+Đã đăng nhập
+Dòng trang chủ đứng trước, có Block và Xem. Các slug có thêm Sửa và Xóa.
+Đạt
+
+GD09
+Mở khối của trang chủ từ nút Block.
+Đang ở danh sách trang
+Danh sách khối của riêng trang chủ, có Sửa và Xóa.
+Đạt
+
+GD10
+Mở tab Block.
+Đã đăng nhập
+Khối nhóm theo Trang chủ, Giới thiệu, Liên hệ. Có cột thứ tự.
+Đạt
+
+GD11
+Mở sửa khối nội dung.
+Một khối nội dung đang có trên trang chủ
+Bản xem trước hiện chữ đang chạy. Có nút Tải ảnh và ô Liên kết.
+Đạt
+
+GD12
+Kéo một khối trong cùng trang rồi tải lại.
+Một khối thuộc đúng trang đang mở
+Thứ tự hiển thị của khối được cập nhật.
+Đạt
+
+GD13
+Tải một file .txt hoặc file quá 5MB.
+File sai đuôi, hoặc file lớn hơn 5MB
+File bị từ chối.
+Đạt
+
+GD14
+Tắt xuất bản một slug rồi mở địa chỉ đó bằng trình duyệt khách.
+Trang vừa tắt xuất bản
+Trang không được hiển thị.
+Đạt
+
+Bảng 4.11. Ca trang, khối và ảnh
+
+Các ca kiểm thử giao diện trong bảng 4.11 được thực hiện sau khi đã đăng nhập, từ GD08 tới GD11 xem danh sách trang, khối nội dung, danh sách khối và bản xem trước của khối. GD12 kiểm tra tính năng kéo thả để điều chỉnh thứ tự hiển thị, GD13 kiểm tra logic duyệt ảnh để tải lên máy chủ và GD14 kiểm tra trang tắt xuất bản có còn được hiển thị hay không.
+
+4.10. Tổng hợp và đánh giá
+
+Các tiêu chí để có thể đánh giá một ca kiểm thử là đạt được xác định như sau:
+
+Nhóm
+Tiêu chí đạt
+
+Ca tự động
+Ca chạy đến hết và mọi khẳng định trong ca đều đúng trong bộ kiểm thử.
+
+Trang công khai
+Mở địa chỉ thì thấy trang đang xuất bản, khối đúng thứ tự đã lưu. Slug không có thì máy chủ trả lỗi.
+
+Đăng nhập và đăng xuất
+Chưa có phiên thì tới form. Sai mật khẩu thì ở lại form. Đúng tài khoản đang bật thì vào Tổng quan. Sau đăng xuất, địa chỉ quản trị không vào được.
+
+Trang, khối và ảnh
+Màn danh sách, bản xem trước và việc từ chối file sai khớp điều ghi ở cột quan sát.
+
+Kéo thứ tự khối
+Kéo một khối trong cùng trang, tải lại, thứ tự trên danh sách trùng vị trí vừa kéo.
+
+Máy thư và mã Quản trị
+Mật khẩu tài khoản giữ nguyên khi chưa nhập đúng mã xác nhận. Huỷ giữa chừng sẽ xoá mã hiện tại, mã xác nhận cũ cũng không dùng lại được.
+
+Bấm mã OTP trên màn hình
+Trên bản đang chạy, gửi mã, nhập mã đúng, rồi nhập mật khẩu mới và thấy báo đã đặt lại.
+
+Bảng 4.12. Tiêu chí đánh giá kiểm thử
+
+Nhóm
+Số lượng
+Kết quả
+
+Ca tự động
+218 ca
+Đạt. Ca chạy đến hết và mọi khẳng định trong các ca đều đúng.
+
+Trang công khai
+3 ca, GD01-GD03
+Đạt. Trang chủ và các trang hiển thị đúng khối, đúng thứ tự.
+
+Đăng nhập
+4 ca, GD04-GD07
+Đạt. Các kết quả mong đợi đều được thực hiện
+
+Trang và khối
+7 ca, GD08-GD14
+Đạt. Các ca khớp danh sách trang, từ chối file sai định dạng và kiểm tra xuất bản.
+
+Mã OTP và gửi email
+Gửi mã, nhập mã, lưu cấu hình máy gửi email
+Đã gửi và nhận được OTP. OTP dùng được trong thời gian khả dụng.
+
+Bảng 4.13. Tổng hợp số ca
+
+Từ bảng 4.13 ta có thể thấy các quy tắc cốt lõi phần lớn đều đã được kiểm thử tự động từ tài khoản, nội dung cho tới dữ liệu đầu vào.
+
+KẾT LUẬN
+
+1. Kết quả đạt được

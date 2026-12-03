@@ -1,0 +1,83 @@
+Phần 07/24
+
+Soạn thảo thô
+Monaco Editor
+Tô sáng cú pháp khi soạn HTML, CSS và JavaScript của mẫu Trống.
+
+Xác thực
+Cookie authentication, PBKDF2
+Giữ phiên đăng nhập và băm mật khẩu trước khi lưu.
+
+Đóng gói
+Docker, Docker Compose
+Chạy web và PostgreSQL cùng nhau, giữ ảnh đã tải.
+
+Mã nguồn
+Git
+Lưu lịch sử thay đổi của mã nguồn.
+
+Công cụ lập trình
+Visual Studio
+Viết mã, gỡ lỗi và tạo migration trong lúc xây dựng.
+
+Làm sạch HTML
+HtmlSanitizer 9.2.1039
+Gỡ script và thuộc tính sự kiện trước khi khách xem.
+
+Kiểm thử
+xUnit 2.9.3
+218 ca tự động, chạy bằng dotnet test.
+
+Bảng 2.2. Công nghệ sử dụng trong Atria
+
+.NET là nền tảng để viết và chạy ứng dụng. ASP.NET Core xây trên nền đó để làm ứng dụng web: nhận yêu cầu từ trình duyệt, chạy phần xử lý và trả trang HTML [10]. Atria dùng .NET 9 và ASP.NET Core trong một tiến trình, phục vụ cả trang khách và khu quản trị.
+
+MVC tách phần nhận thao tác khỏi phần vẽ màn hình [11]. Razor Pages gắn mỗi màn quản trị với một trang riêng. Trang khách và các màn quản trị chính của Atria đi theo MVC. Màn soạn mẫu mới dùng Razor Pages.
+
+Cookie authentication giữ phiên đăng nhập trên trình duyệt. Những lần mở sau, máy chủ đọc cookie để biết người dùng đã đăng nhập. Trong Atria, cookie tồn tại bảy ngày, được gia hạn khi người soạn còn thao tác, và mang vai trò Quản trị hoặc Biên tập.
+
+PBKDF2 là cách băm mật khẩu [12]. Từ mật khẩu người dùng nhập và một chuỗi ngẫu nhiên, thuật toán lặp nhiều vòng rồi ra chuỗi được lưu. Atria băm mật khẩu bằng PBKDF2 trước khi ghi vào bảng tài khoản.
+
+PostgreSQL là hệ quản trị cơ sở dữ liệu quan hệ [13]. Dữ liệu nằm trong các bảng, có thể đọc và ghi theo từng dòng. Atria dùng PostgreSQL để lưu trang, khối, mẫu, tài khoản, nhật ký sửa và mã đặt lại mật khẩu. Bản chạy bằng Docker dùng PostgreSQL 16.
+
+Entity Framework Core là thư viện đứng giữa mã và cơ sở dữ liệu [14]. Mã làm việc với các lớp, thư viện chuyển thành câu lệnh đọc và ghi. Atria dùng Entity Framework Core 9.0.0. Khi ứng dụng khởi động, các bước đổi cấu trúc bảng được áp vào cơ sở dữ liệu, nên máy mới và máy đang chạy có cùng các bảng. Mười tám mẫu dựng sẵn được nạp vào kho mẫu nếu chưa có. Npgsql.EntityFrameworkCore.PostgreSQL 9.0.0 là bộ kết nối để Entity Framework Core làm việc với PostgreSQL.
+
+Razor, HTML, CSS và JavaScript là lớp dựng trang. HTML là khung trang, CSS là cách trình bày, JavaScript xử lý thao tác trên trình duyệt, Razor ghép dữ liệu vào HTML ở máy chủ. Atria dùng chúng cho khung công khai của khách và khung quản trị của người đã đăng nhập. Với mẫu còn chỗ trống, người soạn điền chữ và ảnh trên bản xem trước.
+
+Monaco Editor là trình soạn thảo chạy ngay trên trang web, có tô sáng cú pháp. Trên màn soạn mẫu mới, Monaco tô sáng HTML, CSS và JavaScript.
+
+HtmlSanitizer là thư viện đọc HTML và gỡ những phần không an toàn, như thẻ script và thuộc tính sự kiện [15]. Atria dùng HtmlSanitizer 9.2.1039 trước khi lưu nội dung và trước khi khách xem. CSS của từng khối chỉ áp dụng trong vùng của khối ấy.
+
+SMTP là giao thức gửi thư qua một máy chủ thư. Atria dùng SMTP để gửi mã một lần khi quên mật khẩu và khi Quản trị đặt lại mật khẩu của Biên tập. Chưa cấu hình hộp thư, hoặc thư không gửi được, thì form ở lại và báo chưa gửi được thư.
+
+Docker đóng một phần mềm thành đơn vị chạy riêng [16]. Docker Compose bật nhiều đơn vị đó bằng một lệnh. Atria dùng Docker Compose để dựng ứng dụng và PostgreSQL cùng nhau. Ảnh đã tải nằm ở thư mục riêng và vẫn còn khi dựng lại ứng dụng.
+
+Git lưu từng lần sửa của mã nguồn, để xem lại và lấy về bản cũ. Atria dùng Git để giữ lịch sử mã. Visual Studio là môi trường soạn mã trên máy phát triển. Trong đồ án, Visual Studio dùng để viết mã, gỡ lỗi và chuẩn bị các bước đổi cấu trúc bảng. xUnit là thư viện viết và chạy ca kiểm thử tự động trên .NET.
+
+CHƯƠNG 3. PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG
+
+3.1. Tác nhân của hệ thống
+
+Hệ thống có ba tác nhân. Khách là người mở website để đọc, quản trị và biên tập viên là người đã đăng nhập để sửa nội dung. Quản trị có thêm các quyền về quản lý thông tin chính của trang, quản lý tài khoản và lịch sử chỉnh sửa.
+
+Tác nhân
+Người dùng
+Việc được làm
+Việc không làm
+
+Khách
+Người xem website
+Mở trang chủ, mở trang đã xuất bản theo slug, dùng menu và chân trang.
+Tạo trang, sửa khối, tải ảnh, đăng nhập.
+
+Quản trị
+Người phụ trách nội dung, đã có tài khoản
+Đăng nhập, đổi mật khẩu, đặt lại mật khẩu nếu quên, đặt lại mật khẩu của tài khoản khác dưới quyền, tạo tài khoản mới, tạo và sửa trang, soạn khối, tải ảnh, đổi thứ tự, bật hoặc tắt xuất bản.
+Đặt lại mật khẩu của một quản trị viên khác.
+
+Biên tập
+Người soạn nội dung
+Đăng nhập, đổi mật khẩu tài khoản, đặt lại mật khẩu nếu quên, soạn khối, tải ảnh, chỉnh sửa các thứ tự hiển thị, bật tắt xuất bản
+Xem nhật ký chỉnh sửa, tạo tài khoản, đặt lại mật khẩu cho tài khoản khác.
+
+Bảng 3.1. Tác nhân của hệ thống

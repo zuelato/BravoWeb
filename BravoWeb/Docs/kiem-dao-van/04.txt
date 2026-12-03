@@ -1,0 +1,35 @@
+Phần 04/24
+
+Luồng dữ liệu khi khách mở một trang có thể tóm tắt như sau. Trình duyệt gửi yêu cầu tới một địa chỉ, ví dụ /gioi-thieu. Ứng dụng tìm trang có slug gioi-thieu và đang xuất bản. Nếu không thấy, trả về không tìm thấy. Nếu thấy, ứng dụng lấy các khối của trang đó theo thứ tự hiển thị. Với mỗi khối có mẫu, TemplateRenderer thay các chỗ trống trong HTML mẫu bằng dữ liệu JSON của khối. HTML đã ghép được đặt vào khung trang chung, gồm đầu trang, menu và chân trang, rồi trả về trình duyệt.
+
+Khi người quản trị sửa, ứng dụng ghi trang hoặc khối xuống PostgreSQL và ghi lại nhật ký thay đổi. Lần khách vào sau đọc bản vừa ghi. Giữa hai việc này không có bước phát hành chương trình, tức việc cập nhật lại thông tin của trang web theo thời gian thực vẫn sẽ bị bó buộc vào việc phía khách làm mới lại trang.
+
+2.2. Cơ sở lý thuyết về kiến trúc phần mềm
+
+2.2.1. Mô hình MVC
+
+MVC là cách chia một ứng dụng web thành ba phần: model, view và controller. Model là các lớp mô tả dữ liệu, trong Atria là SitePage, ContentFragment, Custom-Template và User. View là các tệp giao diện, chủ yếu là tệp .cshtml, quyết định HTML được trả về. Controller là lớp nhận yêu cầu HTTP, gọi cơ sở dữ liệu hoặc lớp dịch vụ, rồi chọn view.
+
+Cách chia này giúp sửa giao diện mà không phải viết lại câu truy vấn, và giúp sửa quy tắc lưu dữ liệu mà không phải sửa từng câu HTML. Trong Atria, có vài controller quan trọng cần chú ý như sau:
+
+HomeController phục vụ địa chỉ gốc. Hàm Index lấy các ContentFragment có PageId rỗng, kèm mẫu của khối, xếp theo DisplayOrder, rồi đưa danh sách đó vào view trang chủ. View nhận TemplateRenderer qua ViewBag để trộn DataJson với HTML mẫu lúc vẽ. Cùng controller có hành động Error cho trang lỗi, và trang lỗi không được giữ trong bộ nhớ đệm. Trang chủ vì vậy không cần một dòng trong bảng SitePage. Khách mở dấu / là đi vào hàm này.
+
+DynamicPageController là đầu vào của mọi slug đã xuất bản. Hành động Show nhận slug từ route cuối trong Program.cs, đưa slug về chữ thường, và từ chối slug admin để khỏi đè cửa quản trị. Trang chỉ được lấy khi slug khớp và đang xuất bản. Các bước lấy khối và ghép HTML nằm ở mục 3.6.5. Controller này không gắn [Authorize], vì khách xem trang công khai không cần cookie.
+
+SitePagesController giữ các thao tác trên bảng SitePage. Danh sách đặt trang chủ ở dòng đầu, rồi các trang theo DisplayOrder. Tạo và sửa đi qua cùng một cách chuẩn hóa slug: cắt khoảng trắng, đưa về chữ thường, đổi dấu cách thành gạch ngang. Slug rỗng, slug admin, slug auth và slug đã có đều bị từ chối. Trang có slug gioi-thieu giữ nguyên slug khi sửa, vì mã đánh dấu đây là trang giới thiệu cố định. Mọi hành động của controller này yêu cầu đã đăng nhập.
+
+ContentFragmentsController nhận thêm, sửa, xóa khối, tải ảnh và đổi thứ tự. Khối mới được chèn với DisplayOrder bằng 0, các khối cùng trang bị đẩy xuống một bậc. Ảnh đi qua hành động UploadImage: yêu cầu không quá 5MB, chỉ nhận đuôi jpg, jpeg, png, webp và gif, tên file trên đĩa là một GUID, và hàm trả về đường dẫn /uploads/.... Đổi thứ tự nhận danh sách id đúng với thứ tự vừa kéo rồi ghi lại DisplayOrder. Controller này yêu cầu đã đăng nhập.
+
+AuthController có form đăng nhập tại /Auth/Login, đăng xuất tại /Auth/Logout và trang từ chối tại /Auth/AccessDenied. Đăng nhập đúng thì SignInAsync ghi cookie. Nếu người dùng đang định mở một địa chỉ nội bộ, trình duyệt được đưa tới địa chỉ đó. Không có địa chỉ đó thì vào trang tổng quan. Đăng xuất xóa cookie và đưa về trang chủ. Form đăng nhập và form đăng xuất đều gửi kèm token chống giả mạo. Cách đối chiếu mật khẩu nằm ở mục 2.4.2.
+
+AccountController phục vụ mục Tài khoản. Form nhận mật khẩu hiện tại, mật khẩu mới và lần nhập lại. Mật khẩu mới phải từ 8 ký tự trở lên và hai lần nhập phải giống nhau. Mật khẩu hiện tại phải khớp bản đã băm thì PasswordHash mới được ghi đè. Đổi xong, người dùng ở lại form và thấy thông báo đã lưu. Chưa đăng nhập thì hành động này bị chuyển sang /Auth/Login.
+
+AdminEntryController là cửa /admin. Controller gắn [Authorize], nên người chưa có cookie không vào được hành động Index. Người đã có cookie thì Index chỉ chuyển tiếp sang AdminDashboard. Nhờ cửa này, người soạn nhớ một địa chỉ, còn form đăng nhập nằm ở /Auth/Login.
+
+AdminDashboardController đếm trang, khối và mẫu CustomTemplatesApi-Controller phục vụ đường lấy danh sách mẫu và HTML của một mẫu cho màn soạn.
+
+TemplateRenderer điền DataJson vào HTML mẫu và xóa chỗ trống còn sót. CssScoper gắn bộ chọn CSS của khối vào đúng vùng của khối đó, kể cả luật nằm trong media query. UserAuthenticationService băm mật khẩu và kiểm tra tài khoản lúc đăng nhập.
+
+2.2.2. Razor Pages trong khu quản trị
+
+Razor Pages là một cách viết trang trong ASP.NET Core: mỗi trang có một tệp giao diện và một lớp xử lý đi kèm. Atria dùng cách này cho thư mục /Admin, nơi có màn soạn HTML thô. Các màn danh sách trang, danh sách khối và trang khách vẫn đi qua controller MVC.

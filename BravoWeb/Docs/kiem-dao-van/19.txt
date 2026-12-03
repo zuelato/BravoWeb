@@ -1,0 +1,31 @@
+Phần 19/24
+
+Mẫu Dịch vụ có dòng nhỏ, tiêu đề, dòng phụ và ba thẻ. Mỗi thẻ có ảnh, tên và một câu mô tả. Mẫu Lý do chọn có một dòng dẫn và bốn mục, mỗi mục một tên và một câu.
+
+Mẫu Quy trình có bốn bước. Mỗi bước có số thứ tự, tên và một câu. Số là chữ người quản trị nhập, nên có thể ghi 01 hoặc Bước 1. Mẫu Giá trị có một dòng dẫn và ba mục, mỗi mục một tên và một câu.
+
+Mẫu Đội ngũ có bốn người. Mỗi người có ảnh, tên và vai trò. Mẫu Khách hàng nói có ba nhận xét. Mỗi nhận xét có câu trích, ảnh, tên và vai trò.
+
+Mẫu Logo đối tác có dòng nhỏ, tiêu đề và sáu ô logo. Mẫu Thư viện ảnh là một lưới sáu ảnh dưới một tiêu đề. Ô không có ảnh thì không hiện trên trang khách, theo mục 4.7.2.
+
+Mẫu Bảng giá có ba gói. Mỗi gói có tên, giá, một câu mô tả và một nút dẫn đi. Gói giữa được làm nổi hơn hai gói bên. Giá là chữ hiện trên thẻ.
+
+Mẫu Dự án có ba thẻ. Mỗi thẻ có ảnh, một nhãn ngắn, tên và câu mô tả. Mẫu Tin tức cùng kiểu, thêm một liên kết đọc tiếp. Mẫu Tính năng đặt một ảnh cạnh một đoạn chữ, ba ý chính và một nút.
+
+Mẫu Câu hỏi có tiêu đề và bốn cặp hỏi đáp. Trên trang khách, bấm câu hỏi thì câu trả lời mở ra. Mẫu Kêu gọi là một dải cuối trang, có dòng nhỏ, tiêu đề, dòng phụ và một nút. Mẫu Liên hệ có địa chỉ, điện thoại, email, giờ làm việc và một ảnh cạnh tiêu đề.
+
+Trang giới thiệu trong dữ liệu mẫu có bốn khối: Mở đầu, Giới thiệu, Giá trị và Kêu gọi. Trang liên hệ có ba khối: Liên hệ, Câu hỏi và Kêu gọi. Trang chủ có năm khối: Mở đầu, Giới thiệu, Dịch vụ, Con số và Kêu gọi. Cùng mẫu Mở đầu xuất hiện ở cả ba trang, mỗi nơi một bộ chữ và ảnh riêng.
+
+Dữ liệu tạo sẵn cho bản chạy thử cho thấy cùng một mẫu được điền khác nhau ở từng trang. Lần đầu mở, trang chủ nhận năm khối nói trên. Khối Mở đầu có dòng DOANH NGHIỆP, tiêu đề Đồng hành cùng sự phát triển của bạn, và nút Liên hệ ngay trỏ xuống phần liên hệ của chính trang. Khối Giới thiệu có ba ý: trao đổi nhu cầu trước khi đề xuất, triển khai theo từng giai đoạn, và đồng hành sau khi bàn giao.
+
+Khối Dịch vụ trên trang chủ có ba thẻ: Tư vấn vận hành, Triển khai và Đào tạo. Khối Con số có bốn cặp: 120+ doanh nghiệp, 15 năm kinh nghiệm, 40 chuyên viên và 98% hài lòng. Khối Kêu gọi mời trao đổi 30 phút, nút Đặt lịch cũng trỏ xuống phần liên hệ. Các số và câu chữ này để trang không trắng khi mở lần đầu. Người quản trị sửa từng ô trên bản xem trước thì nội dung khối đổi, tệp mẫu không đổi.
+
+Trang Giới thiệu được tạo kèm bốn khối. Mở đầu có tiêu đề Công ty làm website giới thiệu doanh nghiệp và nút Xem dịch vụ. Khối Giới thiệu nói về quy trình khảo sát, chọn mẫu, rồi xuất bản. Khối Giá trị có ba mục: Rõ việc, Dễ chỉnh và Ổn định. Khối Kêu gọi dẫn sang trang liên hệ. Tiêu đề thẻ trình duyệt của trang là Giới thiệu - Atria. Dòng mô tả ngắn nói về đội ngũ, giá trị và cách làm việc cùng doanh nghiệp.
+
+Trang Liên hệ có ba khối. Khối Liên hệ ghi địa chỉ, số điện thoại, email và giờ làm việc ngày thường. Khối Câu hỏi có bốn cặp, trong đó có câu về việc có cần biết lập trình hay không, cách sửa nội dung sau khi trang đã lên, giới hạn ảnh 5MB, và việc trang công khai tách khỏi khu quản trị. Khối Kêu gọi cuối trang đưa khách về trang chủ. Cùng mẫu Kêu gọi vì vậy có ba bộ chữ: một ở trang chủ, một ở trang giới thiệu, một ở trang liên hệ.
+
+Ba trang này đủ để thấy mô hình chạy thật. Trang chủ là trang gốc mặc định, Giới thiệu và Liên hệ là hai trang đang xuất bản, địa chỉ lần lượt là /gioi-thieu và /lien-he. Menu lúc này có Trang chủ, Giới thiệu và Liên hệ, cả ba đều nằm trên thanh. Nút Thêm chỉ nhận trang từ trang xuất bản thứ sáu trở đi, đúng thứ tự người quản trị kéo.
+
+Một lượt làm việc trên bản chạy thử đi như sau. Người quản trị mở /admin, đăng nhập bằng tài khoản được tạo lúc chưa có tài khoản nào, và vào danh sách Trang và slug. Dòng Trang chủ đứng đầu, chỉ có Block và Xem. Phía dưới là Giới thiệu và Liên hệ. Người quản trị thêm trang, nhập tiêu đề Dịch vụ, địa chỉ dich-vu, tiêu đề thẻ trình duyệt Dịch vụ - Atria, một mô tả ngắn, và bật xuất bản. Trang mới xuất hiện trong danh sách và có nút Block.
+
+Trên danh sách khối của trang Dịch vụ, người quản trị thêm khối theo mẫu Dịch vụ. Khối mới đứng đầu. Bản xem trước hiện ba thẻ. Người quản trị gõ dòng nhỏ DỊCH VỤ, tiêu đề Việc chúng tôi nhận, và ba thẻ Tư vấn, Triển khai, Đào tạo, mỗi thẻ một câu mô tả. Ảnh từng thẻ bấm Tải ảnh, chọn một file PNG dưới 5MB. Đường dẫn ảnh được gắn vào thẻ khi bấm lưu. Tệp mẫu không bị ghi đè.

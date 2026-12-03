@@ -1,0 +1,103 @@
+Phần 17/24
+
+MH10 Tạo khối
+Danh sách các thẻ mẫu. Sau khi chọn mẫu: bản xem trước, nút Quay lại chọn mẫu, nút Lưu.
+Chữ gõ trên nét đứt. Ảnh có nút Tải ảnh. Link sửa ở ô Liên kết.
+
+MH10 mẫu Trống
+Ba tab HTML, CSS, JavaScript của Monaco.
+Không có bản xem trước kiểu mẫu, vì không có chỗ trống sẵn.
+
+MH09 Danh sách khối
+Các dòng khối theo thứ tự, có thể kéo.
+Thả chuột xong, thứ tự mới được ghi ngay.
+
+MH01 và MH02
+Đầu trang, các khối, chân trang.
+Khối theo mẫu đã được trộn dữ liệu. Khách không thấy {{KHOA}}.
+
+MH12 Tài khoản
+Bốn phần xếp dọc: đổi mật khẩu của chính mình; máy chủ gửi thư; tạo tài khoản; bảng tài khoản hiện có. Hai phần sau và bảng tài khoản chỉ Quản trị nhìn thấy.
+Ô mật khẩu máy thư để trống thì mật khẩu đã lưu được giữ. Nút Reset mật khẩu chỉ có ở dòng Biên tập.
+
+MH12 hộp thoại reset
+Bước một: ô mã OTP, nút Gửi OTP, nút Xác nhận. Bước hai: ô mật khẩu mới và ô nhập lại.
+Mã gửi về email của Quản trị đang đăng nhập. Mã đúng rồi mới mở bước mật khẩu. Lưu xong không hiện lại mật khẩu.
+
+MH15 Quên mật khẩu
+Ô email, nút Gửi mã OTP, liên kết Về đăng nhập.
+Gửi xong thì sang MH16. Email không có trong hệ thống vẫn nhận cùng một câu thông báo.
+
+MH16 Đặt lại mật khẩu
+Ô email, ô mã 6 số, ô mật khẩu mới, ô nhập lại, nút Đặt lại mật khẩu.
+Mã còn hạn, mật khẩu từ 8 ký tự và hai lần khớp thì về màn đăng nhập.
+
+MH17 Xác nhận xóa khối
+Tên khối, nút Xóa, nút Hủy.
+Xóa thì khối mất và các khối còn lại được đánh lại thứ tự. Hủy quay về danh sách khối của trang đó.
+
+MH18 Không có quyền
+Một câu báo tài khoản không được mở trang vừa yêu cầu, nút Về trang chủ.
+Biên tập mở /ContentLog thì vào màn này.
+
+Bảng 3.31. Vùng trên các màn hình trọng tâm
+
+Khung công khai có ba vùng. Vùng đầu là tên Atria và menu. Menu có mục Trang chủ cố định, rồi tới các trang đang xuất bản. Trên màn hình hẹp, menu thu vào nút Menu. Vùng giữa là các khối đã ghép, theo DisplayOrder. Vùng cuối là chân trang, lặp lại các liên kết trang.
+
+Khung quản trị có hai vùng. Bên trái là Tổng quan, Trang và slug, Tài khoản, Xem website và Đăng xuất. Khi đang ở màn soạn HTML thô, thanh hiện thêm mục Soạn HTML thô. Bên phải là nội dung màn hình đang làm.
+
+CHƯƠNG 4. TRIỂN KHAI VÀ KIỂM THỬ
+
+4.1. Triển khai
+
+Hệ thống hiện được triển khai trên một máy ảo Ubuntu như hình 4.1; bản triển khai chính thức được đẩy lên domain Cloudflare, đường dẫn truy cập: atria.lumichilia.io.vn
+
+Hình 4.1. Sơ đồ triển khai Atria
+
+Các bước triển khai gồm: (1) Cấu hình cơ sở dữ liệu vào tệp môi trường; (2) Chạy Docker Compose để dựng Atria từ bộ mã nguồn, bật PostgreSQL cùng ứng dụng. Ứng dụng sẽ chờ cơ sở dữ liệu nhận kết nối rồi mới chạy; (3) Khi khởi động, hệ thống sẽ tự cập nhật cấu trúc cơ sở dữ liệu cho khớp. Bảng tài khoản còn trống thì sẽ tự tạo một tài khoản quản trị, thông tin chi tiết ở bảng 4.1; (4) Chủ doanh nghiệp đăng ký domain Cloudflare, tạo tunnel, tạo route và trỏ tên miền về địa chỉ
+
+http://<IP của máy chủ>:8088, sau đó truy cập hệ thống bằng địa chỉ truy cập mà Cloudflare cung cấp.
+
+Thành phần
+Giá trị đã dùng
+
+Ứng dụng
+Kestrel, http://0.0.0.0:8088
+
+Thư mục bản chạy
+~/atria-run
+
+Cơ sở dữ liệu
+PostgreSQL 16, cổng 5432
+
+Ảnh
+wwwroot/uploads trên máy chủ
+
+Tài khoản lúc bảng người dùng trống
+admin, mật khẩu mặc định Admin@12345
+
+Bảng 4.1. Thành phần trên máy chạy
+
+4.2. Một số màn hình của hệ thống
+
+4.2.1. Đăng nhập
+
+Địa chỉ /admin là cửa duy nhất vào khu quản trị. Chưa có cookie thì hệ thống chuyển tới form đăng nhập.
+
+Hình 4.2. Màn hình đăng nhập
+
+Gửi form kèm token chống giả mạo. Máy chủ tìm tài khoản theo tên, đối chiếu mật khẩu đã băm bằng PBKDF2. Sai thì báo lỗi và ở lại form, đúng thì ghi cookie, cập nhật lần đăng nhập, rồi chuyển tới bảng tổng quan. Cookie sẽ hết hạn sau bảy ngày. Đăng xuất xóa cookie, các địa chỉ quản trị lại yêu cầu đăng nhập.
+
+4.2.2. Thanh điều hướng và trang tổng quan
+
+Sau khi đăng nhập, người dùng được dẫn tới trang quản trị, màn hình đầu tiên sẽ là trang Tổng quan. Ở màn hình này, quản trị viên có thể thay đổi tên doanh nghiệp, thay đổi logo hiển thị. Hệ thống cũng sẽ hiển thị tổng quan số liệu về nội dung đang được hiển thị như số trang đã soạn, tổng số block nội dung, và số mẫu nội dung hiện đang được lưu.
+
+Hình 4.3. Màn hình tổng quan quản trị
+
+Trang tổng quan đọc bốn số từ cơ sở dữ liệu rồi liệt kê trang vừa sửa. Bên dưới là năm trang được sắp xếp theo thứ tự chỉnh sửa gần nhất. Từ màn này, người quản trị mở danh sách trang để làm tiếp.
+
+4.2.3. Danh sách trang và slug
+
+Màn Trang và slug là nơi tạo đường dẫn. Dòng đầu là Trang chủ, nhãn Mặc định, chỉ có Block và Xem. Người dùng không thay tên trang chủ, và cũng không được xoá trang chủ vì đường dẫn ‘/’ là đường dẫn mặc định. Các dòng phía dưới là slug người quản trị tạo, cùng với các thao tác CRUD.
+
+Hình 4.4. Màn hình Trang và đường dẫn

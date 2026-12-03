@@ -1,0 +1,28 @@
+Danh sách file kiểm đạo văn
+Phạm vi: từ Chương 1 đến hết Kết luận. Không gồm mục lục, danh mục và tài liệu tham khảo.
+Mỗi từ được đếm bằng cách tách theo dấu cách. Cả file, kể cả dòng tiêu đề, không quá 1000 từ.
+
+01.txt	979 từ	CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI
+02.txt	997 từ	P1. Sửa giờ, giá, ảnh
+03.txt	960 từ	Đề tài đi bốn bước: nêu việc của cơ sở, chốt mô hình dữ liệu, lập trình theo từng lát đã c
+04.txt	954 từ	Luồng dữ liệu khi khách mở một trang có thể tóm tắt như sau. Trình duyệt gửi yêu cầu tới m
+05.txt	998 từ	Việc trộn hai cách viết không làm thành hai ứng dụng. Chúng dùng chung cơ sở dữ liệu, chun
+06.txt	999 từ	Xác thực là bước hệ thống kiểm tra danh tính của người đang thao tác. Atria dùng xác thực 
+07.txt	986 từ	Soạn thảo thô
+08.txt	967 từ	Trên thanh quản trị có hiện vai trò Admin hoặc Editor. Hai vai trò này được phân quyền rõ 
+09.txt	992 từ	NC02 nằm ở cấu hình cookie trong Program.cs. ExpireTimeSpan là bảy ngày và SlidingExpirati
+10.txt	993 từ	5
+11.txt	993 từ	Luồng sự kiện chính
+12.txt	992 từ	Người thao tác là Quản trị đang bật?
+13.txt	993 từ	Điểm quyết định
+14.txt	959 từ	Đổi thứ tự khối, UC08c, ghi vị trí mới sau khi kéo trong danh sách của một trang. Danh sác
+15.txt	994 từ	PageId rỗng có nghĩa là khối thuộc trang chủ. TemplateId rỗng có nghĩa là khối soạn thô, H
+16.txt	987 từ	Sửa trang đi gần cùng các bước, thêm một kiểm tra: slug mới được phép trùng với slug hiện 
+17.txt	996 từ	MH10 Tạo khối
+18.txt	985 từ	Khi tạo trang, người dùng được yêu cầu nhập tiêu đề, đường dẫn, SEO và trạng thái xuất bản
+19.txt	983 từ	Mẫu Dịch vụ có dòng nhỏ, tiêu đề, dòng phụ và ba thẻ. Mỗi thẻ có ảnh, tên và một câu mô tả
+20.txt	932 từ	Khối thứ hai chọn mẫu Bảng giá. Ba gói được đặt tên riêng. Gói giữa nổi hơn hai gói bên. S
+21.txt	992 từ	Một địa chỉ có thể giống cả đường quản trị lẫn một slug. Program.cs khớp theo thứ tự cố đị
+22.txt	921 từ	GD02
+23.txt	973 từ	Sau quá trình nghiên cứu và thực hành, Atria đã chạy được như một CMS nhỏ cho website giới
+24.txt	190 từ	Đồ án đã hiện thực hoá được các vấn đề cốt lõi của một hệ thống quản trị nội dung trực tuy

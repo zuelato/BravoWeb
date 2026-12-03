@@ -1,0 +1,49 @@
+Phần 05/24
+
+Việc trộn hai cách viết không làm thành hai ứng dụng. Chúng dùng chung cơ sở dữ liệu, chung cookie đăng nhập và chung giao diện quản trị. Người dùng không cần biết màn hình mình đang mở được viết bằng controller hay bằng Razor Page.
+
+2.2.3. Tách mẫu khỏi dữ liệu bằng template và DataJson
+
+Một mẫu trong Atria là một đoạn HTML có các chỗ trống. Chỗ trống được viết bằng hai dấu ngoặc nhọn, tên khóa viết hoa, rồi đóng bằng hai dấu ngoặc nhọn. Ví dụ {{TITLE}} là chỗ sẽ được thay bằng tiêu đề. {{BG_IMAGE}} là chỗ sẽ được thay bằng đường dẫn ảnh nền.
+
+Dữ liệu điền vào các chỗ trống không nằm trong tệp HTML. Nó nằm ở cột DataJson của từng khối, dưới dạng một chuỗi JSON. Một khối Mở đầu có thể lưu tiêu đề, dòng phụ, chữ trên nút và đường dẫn nút. Khối khác dùng cùng mẫu Mở đầu lưu một bộ giá trị khác. Khi khách xem trang, TemplateRenderer đọc HTML của mẫu, thay lần lượt từng khóa, rồi xóa những chỗ trống còn sót nếu người quản trị để trống ô đó.
+
+Cách này có hai hệ quả dễ kiểm tra. Thứ nhất, sửa bố cục của mẫu là sửa một tệp HTML, mọi khối đang dùng mẫu đó nhận bố cục mới ở lần xem sau, còn chữ và ảnh của từng khối giữ nguyên. Thứ hai, sửa chữ của một khối không đụng tới HTML của mẫu. Đây là điểm khác với việc lưu một bản HTML đã điền sẵn cho từng khối [8].
+
+Khối không theo mẫu thì không đi qua bước thay chỗ trống. HTML, CSS và JavaScript của khối được lưu thẳng trên ContentFragment và được đưa ra trang. CSS của loại khối này được gắn thêm bộ chọn riêng của khối, để không làm đổi kiểu của khối bên cạnh. JavaScript của một mẫu, nếu có, chỉ nên được phát một lần cho mỗi loại mẫu trên cùng một trang, không lặp theo số khối.
+
+2.3. Cơ sở lý thuyết về cơ sở dữ liệu
+
+2.3.1. Thực thể và quan hệ
+
+Cơ sở dữ liệu của Atria là cơ sở dữ liệu quan hệ. Năm bảng nghiệp vụ là SitePage, ContentFragment, CustomTemplate, User và ContentRevisions. Không có bảng menu. Menu được tính lúc chạy từ các trang đang bật xuất bản. Ngoài ra còn bảng do Entity Framework Core tạo để theo dõi migration.
+
+Quan hệ chính là một-nhiều. Một trang có nhiều khối. Một mẫu được nhiều khối dùng. Một tài khoản có thể là người tạo hoặc người sửa của nhiều trang và nhiều khối. Không có quan hệ nhiều-nhiều trong bản hiện tại, vì một khối chỉ thuộc một trang và chỉ trỏ tới nhiều nhất một mẫu.
+
+Khóa chính của mỗi bảng là cột Id, kiểu số nguyên, do cơ sở dữ liệu tự tăng. Khóa ngoại là cột trỏ sang khóa chính của bảng khác. ContentFragment.PageId trỏ sang SitePage. Để trống PageId có nghĩa là khối thuộc trang chủ. ContentFragment-TemplateId trỏ sang CustomTemplate. Để trống TemplateId có nghĩa là khối soạn thô, không theo mẫu.
+
+2.3.2. Ràng buộc khi xóa và các chỉ mục
+
+Khi xóa một dòng, cơ sở dữ liệu phải biết xử lý các dòng đang trỏ tới nó. Atria chọn hai cách, tùy ý nghĩa của quan hệ.
+
+Xóa một trang thì xóa luôn các khối của trang đó. Đây là xóa theo dây chuyền. Khối không còn trang để hiện thì không nên để lại trong bảng. Trang chủ không nằm trong bảng SitePage nên không bị xóa theo thao tác này. Khối trang chủ được quản lý riêng và chỉ mất khi người quản trị xóa từng khối.
+
+Khi xóa một mẫu, các khối từng dùng mẫu đó được giữ lại. Cột TemplateId của chúng được đặt về rỗng. Khối còn trong danh sách, và lần kết xuất sau không còn mẫu để trộn. Chữ đã gõ vẫn nằm ở DataJson.
+
+Người tạo trang hoặc khối không được xóa nếu còn trang hoặc khối trỏ tới tài khoản đó. Người sửa lần cuối thì được phép bỏ liên kết khi tài khoản không còn, vì đây chỉ là thông tin ghi nhận, không phải dữ liệu bắt buộc để trang còn hiện.
+
+Ba chỉ mục duy nhất được đặt để chặn dữ liệu trùng. Slug của trang không được trùng, nếu không hai trang sẽ tranh cùng một địa chỉ. Tên đăng nhập không được trùng. Email không được trùng. Ứng dụng cũng kiểm tra lại slug ở tầng controller, trước khi lưu, và từ chối slug admin cùng slug auth.
+
+ContentRevisions không có khóa ngoại tới trang, khối hay tài khoản. Xóa trang thì khối của trang bị xóa theo, nhưng dòng nhật ký của trang đó vẫn còn. Xóa khối hoặc xóa tài khoản cũng không xóa nhật ký. Tên người làm nằm ở ActorName.
+
+2.3.3. ORM với Entity Framework Core
+
+Entity Framework Core, viết tắt là EF Core, là thư viện để mã C# làm việc với cơ sở dữ liệu mà không phải viết từng câu SQL cho mọi thao tác thêm, sửa, xóa. Lập trình viên mô tả bảng bằng các lớp, mô tả quan hệ trong AppDbContext, rồi gọi SaveChanges để ghi xuống PostgreSQL. EF Core sinh câu SQL tương ứng.
+
+Migration là một tệp ghi lại sự thay đổi của lược đồ: thêm bảng, thêm cột, thêm chỉ mục. Khi ứng dụng khởi động với PostgreSQL, nó gọi Migrate để áp lần lượt các tệp này.
+
+Các mốc migration còn trong mã nguồn, theo thứ tự, là: bảng khối, bảng trang, cột CSS của khối, cột JavaScript của khối, bảng mẫu, cột DataJson, bảng tài khoản, rồi cột tiêu đề SEO và mô tả SEO, cuối cùng là bảng nhật ký chỉnh sửa.
+
+2.4. Cơ sở lý thuyết về xác thực và phân quyền
+
+2.4.1. Xác thực bằng cookie

@@ -1,0 +1,223 @@
+Phần 10/24
+
+5
+Hệ thống
+Khớp thì mở Tổng quan. Phiên giữ 7 ngày và được gia hạn khi người dùng còn thao tác.
+
+Luồng sự kiện thay thế
+STT
+Thực hiện bởi
+Hành động
+
+3a
+Hệ thống
+Thiếu tên hoặc thiếu mật khẩu: giữ form.
+
+4a
+Hệ thống
+Sai mật khẩu hoặc tài khoản đang khóa: giữ form, không mở Tổng quan.
+
+Hậu điều kiện
+Phiên còn hiệu lực. Lần sau mở /admin thì vào thẳng Tổng quan.
+
+Bảng 3.4. Đặc tả UC01 Đăng nhập
+
+Luồng đăng nhập đưa người đã có tài khoản từ /admin vào Tổng quan khi tên và mật khẩu đúng.
+
+- Biên tập hoặc Quản trị mở /admin. Chưa có phiên thì hệ thống mở form đăng nhập.
+
+- Người dùng nhập tên và mật khẩu rồi gửi. Thiếu một trong hai ô thì form giữ nguyên.
+
+- Tài khoản đang bật và mật khẩu đúng thì hệ thống mở Tổng quan. Sai mật khẩu hoặc tài khoản đang khóa thì form giữ nguyên.
+
+Các điểm rẽ nhánh của luồng đăng nhập được ghi ở bảng 3.5.
+
+Điểm quyết định
+Điều kiện kiểm tra
+Nếu thỏa
+Nếu không thỏa
+
+Đã có phiên?
+Cookie đăng nhập còn hạn
+Mở Tổng quan
+Mở form đăng nhập
+
+Đã nhập đủ tên và mật khẩu?
+Cả hai ô có nội dung
+Sang bước đối chiếu
+Giữ form
+
+Mật khẩu đúng và tài khoản đang bật?
+Tên khớp một tài khoản đang bật và mật khẩu khớp
+Mở Tổng quan, phiên 7 ngày
+Giữ form
+
+Bảng 3.5. Điểm rẽ nhánh UC01
+
+Mã use case
+UC04
+
+Tên use case
+Tạo trang
+
+Tác nhân
+Biên tập, Quản trị
+
+Tiền điều kiện
+Đã đăng nhập.
+
+Luồng sự kiện chính
+STT
+Thực hiện bởi
+Hành động
+
+1
+Biên tập hoặc Quản trị
+Mở form tạo trang.
+
+2
+Biên tập hoặc Quản trị
+Nhập tiêu đề, slug, tiêu đề SEO, mô tả SEO và chọn có xuất bản hay không.
+
+3
+Hệ thống
+Đưa slug về chữ thường, cắt khoảng trắng, đổi dấu cách thành gạch ngang.
+
+4
+Hệ thống
+Slug hợp lệ thì ghi trang mới. Nhật ký ghi Tạo.
+
+5
+Hệ thống
+Trang đang xuất bản thì sau khi tải lại, menu công khai có thêm mục này.
+
+Luồng sự kiện thay thế
+STT
+Thực hiện bởi
+Hành động
+
+4a
+Hệ thống
+Slug trống, trùng trang khác, hoặc là admin hay auth: giữ form, chưa ghi trang.
+
+Hậu điều kiện
+Có một trang mới. Trang đang xuất bản xuất hiện trên menu. Thanh menu có Trang chủ và tối đa năm trang đang xuất bản, trang tiếp theo nằm trong mục Thêm.
+
+Bảng 3.6. Đặc tả UC04 Tạo trang
+
+Luồng tạo trang ghi một slug mới khi địa chỉ hợp lệ và chưa bị dùng.
+
+- Biên tập hoặc Quản trị nhập tiêu đề, slug, phần SEO và cờ xuất bản.
+
+- Hệ thống chuẩn hóa slug rồi kiểm tra slug trống, slug admin, slug auth và slug trùng.
+
+- Slug hợp lệ thì trang được ghi và nhật ký ghi Tạo. Đang xuất bản thì menu có thêm mục sau khi tải lại.
+
+Các điểm rẽ nhánh của luồng tạo trang được ghi ở bảng 3.7.
+
+Điểm quyết định
+Điều kiện kiểm tra
+Nếu thỏa
+Nếu không thỏa
+
+Slug có nội dung hợp lệ?
+Sau khi chuẩn hóa, slug khác rỗng, khác admin, khác auth và chưa trùng
+Ghi trang, nhật ký ghi Tạo
+Giữ form, chưa ghi trang
+
+Đang bật xuất bản?
+Cờ xuất bản được chọn
+Menu công khai có thêm mục sau khi tải lại
+Trang được lưu và chưa lên menu
+
+Bảng 3.7. Điểm rẽ nhánh UC04
+
+Mã use case
+UC07
+
+Tên use case
+Thêm khối theo mẫu
+
+Tác nhân
+Biên tập, Quản trị
+
+Tiền điều kiện
+Đã đăng nhập. Đang ở danh sách khối của trang chủ hoặc của một trang.
+
+Luồng sự kiện chính
+STT
+Thực hiện bởi
+Hành động
+
+1
+Biên tập hoặc Quản trị
+Bấm thêm khối và chọn một trong 18 mẫu.
+
+2
+Hệ thống
+Mở bản xem trước của mẫu đó.
+
+3
+Biên tập hoặc Quản trị
+Gõ chữ và đường dẫn vào các chỗ đang hiện, rồi bấm lưu.
+
+4
+Hệ thống
+Làm sạch nội dung, ghi khối mới lên đầu trang và ghi nhật ký Tạo.
+
+Luồng sự kiện thay thế
+STT
+Thực hiện bởi
+Hành động
+
+1a
+Biên tập hoặc Quản trị
+Bấm quay lại danh sách mẫu: chưa ghi khối.
+
+3a
+Biên tập hoặc Quản trị
+Cần ảnh thì chuyển sang UC09, rồi quay lại bản xem trước.
+
+Hậu điều kiện
+Khối mới đứng đầu danh sách của trang đó. Chữ và ảnh vừa nhập nằm trong khối. Nội dung đưa ra trang đã được làm sạch.
+
+Bảng 3.8. Đặc tả UC07 Thêm khối theo mẫu
+
+Luồng thêm khối gắn một mẫu có sẵn vào trang đang mở và đưa khối mới lên đầu danh sách.
+
+- Biên tập hoặc Quản trị chọn một trong 18 mẫu. Hệ thống mở bản xem trước.
+
+- Người soạn gõ vào chỗ đang hiện. Muốn ảnh thì tải ảnh theo UC09 rồi quay lại.
+
+- Bấm lưu thì nội dung được làm sạch, khối mới lên đầu trang và nhật ký ghi Tạo. Quay lại danh sách mẫu thì chưa ghi khối.
+
+Các điểm rẽ nhánh của luồng thêm khối được ghi ở bảng 3.9.
+
+Điểm quyết định
+Điều kiện kiểm tra
+Nếu thỏa
+Nếu không thỏa
+
+Đã chọn mẫu?
+Một mẫu trong 18 mẫu được chọn
+Mở bản xem trước
+Ở lại danh sách mẫu
+
+Bấm lưu?
+Người soạn bấm lưu trên bản xem trước
+Làm sạch, ghi khối lên đầu, nhật ký ghi Tạo
+Quay lại danh sách mẫu thì chưa ghi khối
+
+Bảng 3.9. Điểm rẽ nhánh UC07
+
+Mã use case
+UC09
+
+Tên use case
+Tải ảnh
+
+Tác nhân
+Biên tập, Quản trị
+
+Tiền điều kiện
+Đã đăng nhập. Đang ở bản xem trước của một khối có ô ảnh.

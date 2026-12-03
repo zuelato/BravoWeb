@@ -1,0 +1,154 @@
+Phần 21/24
+
+Một địa chỉ có thể giống cả đường quản trị lẫn một slug. Program.cs khớp theo thứ tự cố định. Route MVC dạng controller/action được xét trước. Sau đó là đúng cụm admin, đưa vào AdminEntry. Cuối cùng là một slug. DynamicPageController từ chối slug admin và auth, rồi chỉ trả trang đã xuất bản. Không thấy trang thì trả lỗi, không bịa một trang trống có cùng khung.
+
+Thứ tự
+Mẫu địa chỉ
+Việc xảy ra
+
+1
+{controller}/{action}/{id}
+Các màn quản trị và trang chủ MVC.
+
+2
+admin
+Vào khu quản trị hoặc chuyển tới đăng nhập.
+
+3
+{slug}
+Tìm trang đã xuất bản. Slug admin và auth trả 404.
+
+Bảng 4.4. Thứ tự khớp địa chỉ
+
+4.5.2. Ghép mẫu với dữ liệu
+
+Với khối đang dùng mẫu, chương trình lấy HTML của mẫu và dữ liệu người soạn đã nhập cho khối. Chỗ {{KHOA}} nào đã có chữ hoặc ảnh thì được điền vào, chỗ {{KHOA}} để trống thì không hiển thị.
+
+Khối mẫu Trống lưu thẳng phần HTML người soạn đã viết, và trang khách hiện lại đúng phần đó, CSS của khối được giới hạn chỉ áp dụng trong vùng của chính khối ấy.
+
+4.6. Quy mô mã và thư viện
+
+Số dòng ở bảng 4.5 đếm trên mã nguồn của bản đang mô tả. Thư mục build và thư viện JavaScript có sẵn trong wwwroot, như Monaco và jQuery sẽ không được tính.
+
+Phần
+Số dòng
+
+Mã C#
+6441
+
+View Razor
+2629
+
+Dự án test xUnit
+1309
+
+Bảng 4.5. Quy mô mã nguồn đã đếm
+
+Thư viện
+Phiên bản
+Vai trò
+
+Target framework
+net9.0
+Nền ứng dụng.
+
+Entity Framework Core
+9.0.0
+Ánh xạ bảng và migration.
+
+Npgsql.EntityFrameworkCore.PostgreSQL
+9.0.0
+Nối PostgreSQL.
+
+HtmlSanitizer
+9.2.1039
+Làm sạch HTML công khai.
+
+xUnit
+2.9.3
+Các ca kiểm thử tự động.
+
+Microsoft.NET.Test.Sdk
+17.14.1
+Chạy dotnet test.
+
+Bảng 4.6. Các thư viện được sử dụng
+
+4.7. Phương pháp và môi trường kiểm thử
+
+4.7.1. Phương pháp kiểm thử
+
+Kiểm thử được tổ chức theo hai tầng, mỗi tầng phát hiện một loại lỗi khác nhau. Tầng đầu tiên kiểm thử quy tắc nghiệp vụ: bộ xUnit 2.9.3 gọi các quy tắc và đẩy nhiều dữ liệu vào. Tầng này kiểm tra quá trình mật khẩu được băm trước khi lưu, kiểm tra các thao tác của vai trò quản trị và biên tập, mã OTP, tính năng gửi email xác nhận, làm sạch nội dung HTML, slug và xem nhật ký chỉnh sửa.
+
+Tầng còn lại là kiểm thử giao diện thủ công: mở trình duyệt theo các bảng ca để kiểm tra bố cục, thông báo lỗi và trải nghiệm.
+
+4.7.2. Môi trường
+
+Lớp
+Công cụ
+Dữ liệu
+Mục đích
+
+Tự động
+dotnet test, xUnit 2.9.3
+Dữ liệu tạm, tách khỏi bản đang chạy
+Khóa các quy tắc dễ gãy khi sửa mã.
+
+Giao diện
+Trình duyệt, bản publish
+PostgreSQL, clone một CSDL mới
+Xem đúng màn hình người dùng gặp.
+
+Bảng 4.7. Hai môi trường kiểm thử
+
+Môi trường kiểm thử chia làm hai nơi, bộ tự động chạy bằng xUnit trên SDK .NET 9. Dữ liệu được sử dụng để kiểm thử là dữ liệu tạm, tạo trong lúc chạy và xóa khi ca kết thúc, tách khỏi cơ sở dữ liệu thực của máy chủ. Thư trong các ca mã OTP được ghi nhận ngay trong ca, mã được đọc từ thư đó, nên kết quả không phụ thuộc máy thư bên ngoài. Giao diện được kiểm tra trực tiếp trên bản chính của hệ thống, mở bằng trình duyệt.
+
+4.8. Kiểm thử tự động
+
+Bộ kiểm thử tự động gồm 218 ca được viết bằng xUnit 2.9.3 và đều đã chạy được hết, nội dung như sau: Các ca xác nhận mật khẩu được băm trước khi lưu, và mật khẩu sai thì không vào được. Tạo tài khoản chỉ nhận vai trò Quản trị hoặc Biên tập. Chức năng quên mật khẩu sẽ gửi mã OTP về địa chỉ email để đổi mật khẩu của tài khoản mà email đang gắn tới. Tài khoản không được gắn email thì không được gửi mã, mã quá 10 phút thì hết hạn. Quản trị cần mã xác thực để đặt lại mật khẩu các tài khoản có quyền thấp hơn. Mật khẩu các tài khoản này giữ nguyên cho đến khi mã đúng và Quản trị nhập mật khẩu mới. Hủy giữa chừng thì mã mất. Quản trị không có quyền đặt lại mật khẩu của Quản trị khác. Lưu máy thư: chưa lưu thì dùng cấu hình sẵn có. Lưu lại mà để trống mật khẩu thì mật khẩu đã lưu được giữ. Nội dung đưa ra trang được lọc. Nhật ký ghi từng lần sửa khi giá trị đổi.
+
+Nhóm
+Lớp kiểm thử
+Nội dung
+
+Tài khoản
+AuthenticationTests, AccountSecurityTests
+Băm mật khẩu, đăng nhập, vai trò Quản trị và Biên tập, mã OTP quên mật khẩu, đặt lại mật khẩu Biên tập
+
+Máy thư
+SmtpSettingsStoreTests
+Chưa lưu thì dùng cấu hình sẵn. Lưu với ô mật khẩu trống thì giữ mật khẩu đã có. Máy chủ mới được ghi đè
+
+Nội dung
+HtmlGuardTests, CssScoperTests, TemplateRendererTests
+Gỡ script và sự kiện trước khi khách xem, giới hạn CSS trong đúng khối, ghép mẫu với chữ và ảnh
+
+Nhật ký
+ContentRevisionTests
+Ghi tạo, sửa, xóa và đổi thứ tự, kèm giá trị trước và sau
+
+Cấu hình dữ liệu
+DatabaseConfigurationTests
+Bản chạy thiếu cấu hình thì không tự tạo chuỗi kết nối
+
+Ma trận dữ liệu vào
+ScenarioMatrixTests
+Lặp các quy tắc trên với nhiều dữ liệu: đường dẫn, HTML, CSS, mật khẩu, slug và giờ
+
+Bảng 4.8. Phân bố kiểm thử tự động theo nhóm
+
+4.9. Kiểm thử trên giao diện
+
+4.9.1. Trang công khai và địa chỉ
+
+Mã
+Các bước
+Dữ liệu/ điều kiện
+Kết quả mong đợi
+Kết quả
+
+GD01
+Mở địa chỉ gốc.
+Đường dẫn trang chủ
+HTTP 200. Website hiển thị đúng.
+Đạt

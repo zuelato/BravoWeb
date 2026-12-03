@@ -1,0 +1,90 @@
+Phần 09/24
+
+NC02 nằm ở cấu hình cookie trong Program.cs. ExpireTimeSpan là bảy ngày và SlidingExpiration đang bật, nên phiên được gia hạn khi người dùng còn thao tác. Lúc SignInAsync, hạn cookie cũng được đặt bảy ngày. Ô ghi nhớ trên form quyết định cookie có được giữ sau khi đóng trình duyệt hay không. Hết hạn thì lần mở /admin sau trở lại form.
+
+NC03 được thực hiện trong AuthenticationService, theo các tham số ở mục 2.4.2. Lúc đăng nhập, hàm tách salt từ PasswordHash, băm mật khẩu vừa gõ, rồi so từng byte. Sai thì cookie không được tạo. Đổi mật khẩu đi cùng hàm đó: mật khẩu hiện tại phải khớp thì chuỗi mới và với salt mới thì mới được ghi vào cột.
+
+NC04 là token chống giả mạo trên các form thêm, sửa, xóa, đăng nhập và đổi mật khẩu. Token được render cùng form và được kiểm tra khi form gửi lên. Một trang web khác không tạo được token của phiên hiện tại, nên không gửi thay người quản trị một yêu cầu xóa hoặc đổi mật khẩu.
+
+NC05 được kiểm trong SitePagesController trước khi lưu. Slug được cắt trắng, đưa về chữ thường và đổi dấu cách thành gạch ngang. Giá trị rỗng, giá trị admin, giá trị auth và giá trị đã có ở trang khác bị từ chối và trả về form.
+
+NC06 dùng cùng một cột trạng thái xuất bản là IsPublished ở hai chỗ đọc. SiteNav chỉ đưa vào menu những trang đang bật trạng thái này, cộng với mục Trang chủ. DynamicPageController chỉ trả nội dung khi trạng thái đang bật. Tắt thì mục cũng bị tắt hiển thị khỏi menu và đường dẫn trả về lỗi không tìm thấy. Đây còn được gọi là trạng thái ‘Đang soạn’.
+
+NC07 được kiểm ở UploadImage. Đuôi file phải là jpg, jpeg, png, webp hoặc gif. Kích thước tệp tải lên có giới hạn là 5MB. File hợp lệ được lưu vào bộ nhớ máy chủ với tên GUID, và ô ảnh trên bản xem trước nhận đường dẫn /uploads/.... File tải lên sẽ bị từ chối nếu sai định dạng hoặc vượt quá mức dung lượng cho phép.
+
+NC08 gồm nơi chứa dữ liệu và quy tắc xóa. Bản vận hành gọi Migrate trên PostgreSQL lúc khởi động, theo mục 2.3.3. Thiếu chuỗi kết nối khi môi trường là Production thì ứng dụng dừng, không tự tạo một kho tạm. Xóa trang thì cũng xóa toàn bộ khối của trang.
+
+NC09 là cách thêm một kiểu trình bày mà không thêm controller. Mẫu dựng sẵn là một tệp HTML trong bộ nhớ cùng một dòng trong danh mục nạp lúc khởi động. Mẫu do người quản trị lưu trên màn soạn thô là một dòng CustomTemplate mới, lấy ra qua /api/custom-templates.
+
+3.3. Phân tích use-case
+
+3.3.1. Sơ đồ use case tổng quát
+
+Hình 3.1 thể hiện các use case mức cao của hệ thống. Hai tác nhân quản trị và biên tập mới có thể đăng nhập và đăng xuất, cũng như thực hiện các thao tác biên soạn nội dung.
+
+Hình 3.1. Biểu đồ use case tổng quát
+
+Chức năng của tác nhân khách chỉ xem phần nội dung đã được biên soạn và hiển thị trên trang chủ, cùng với các thao tác điều hướng trên menu.
+
+Hình 3.2. Biểu đồ use case của khách
+
+Hình 3.3. Biểu đồ use case của biên tập
+
+Xác thực gồm đăng nhập và đăng xuất. Quên mật khẩu là nhánh mở rộng của đăng nhập. Đổi mật khẩu đứng riêng, sau khi đã vào hệ thống. Quản lý trang gồm tạo, sửa, xóa và đổi thứ tự trang. Quản lý khối gồm thêm khối theo mẫu, sửa, xóa và đổi thứ tự khối. Soạn mẫu mới mở rộng thêm khối theo mẫu. Tải ảnh mở rộng cả thêm khối theo mẫu và sửa khối.
+
+Hình 3.4. Biểu đồ use case của quản trị
+
+Quản trị có đủ các việc của biên tập, kèm xem nhật ký và quản lý tài khoản. Quản lý tài khoản gồm tạo tài khoản, đặt lại mật khẩu tài khoản khác và lưu máy chủ thư.
+
+Hình 3.5. Biểu đồ use case phân rã xác thực
+
+Xác thực gồm đăng nhập và đăng xuất. Quên mật khẩu mở rộng đúng use case đăng nhập. Cả biên tập và quản trị đều đi qua cụm này.
+
+Hình 3.6. Biểu đồ use case phân rã quản lý trang
+
+Quản lý trang gồm tạo trang, sửa trang, xóa trang và đổi thứ tự trang. Cả biên tập và quản trị thực hiện bốn việc này. Xóa một trang thì các khối của trang đó bị xóa theo.
+
+Hình 3.7. Biểu đồ use case phân rã quản lý khối
+
+Quản lý khối gồm thêm khối theo mẫu, sửa khối, xóa khối và đổi thứ tự khối. Soạn mẫu mới mở rộng thêm khối theo mẫu. Tải ảnh mở rộng cả thêm khối theo mẫu và sửa khối.
+
+Hình 3.8. Biểu đồ use case phân rã quản lý tài khoản
+
+Chỉ quản trị viên được thực hiện cụm này. Ba việc gồm tạo tài khoản, đặt lại mật khẩu tài khoản khác và lưu máy chủ thư.
+
+3.3.2. Đặc tả các use case nổi bật
+
+Mục này đặc tả các use case quan trọng nhất, bám theo luồng xử lý tính năng của hệ thống.
+
+Mã use case
+UC01
+
+Tên use case
+Đăng nhập
+
+Tác nhân
+Biên tập, Quản trị
+
+Tiền điều kiện
+Tài khoản đang bật. Người dùng chưa có phiên.
+
+Luồng sự kiện chính
+STT
+Thực hiện bởi
+Hành động
+
+1
+Biên tập hoặc Quản trị
+Mở địa chỉ /admin.
+
+2
+Hệ thống
+Chưa có phiên thì mở form đăng nhập.
+
+3
+Biên tập hoặc Quản trị
+Nhập tên và mật khẩu, rồi gửi form.
+
+4
+Hệ thống
+Tìm tài khoản đang bật và đối chiếu mật khẩu.
