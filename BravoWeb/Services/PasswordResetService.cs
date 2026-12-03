@@ -16,6 +16,8 @@ public class PasswordResetService
     public const string CodeExpired = "Code has expired";
     public const string AdminOnly = "Only an admin can reset another account";
     public const string AdminTargetBlocked = "An admin password can only be reset from that admin's own email";
+    public const string CodeAccepted = "Code accepted";
+    public const string VerifiedMarker = "otp-verified";
 
     private static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(10);
     private readonly AppDbContext _db;
@@ -70,29 +72,17 @@ public class PasswordResetService
         return (true, "Password updated successfully");
     }
 
-    public async Task<(bool Ok, bool MailFailed, string Message)> RequestAdminResetAsync(int actorId, int targetId, string newPassword)
+    public async Task<(bool Ok, bool MailFailed, string Message)> RequestAdminResetAsync(int actorId, int targetId)
     {
-        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 8)
-            return (false, false, "New password must be at least 8 characters");
+        var allowed = await AllowAdminReset(actorId, targetId);
+        if (!allowed.Ok || allowed.Target == null)
+            return (false, false, allowed.Message);
 
-        var actor = await _db.Users.FirstOrDefaultAsync(u => u.Id == actorId && u.IsActive);
-        if (actor == null || !UserAuthenticationService.IsAdminRole(actor.Role))
-            return (false, false, AdminOnly);
-
-        var target = await _db.Users.FirstOrDefaultAsync(u => u.Id == targetId);
-        if (target == null)
-            return (false, false, "User not found");
-        if (!target.IsActive)
-            return (false, false, "Account is inactive");
-        if (target.Id == actor.Id || UserAuthenticationService.IsAdminRole(target.Role))
-            return (false, false, AdminTargetBlocked);
-
-        var pending = _auth.HashPassword(newPassword);
-        var code = await StoreCode(target.Id, actor.Id, pending);
-        var sent = await TrySend(actor.Email, "Mã xác nhận đặt lại mật khẩu Atria", AdminBody(target.Username, code));
+        var code = await StoreCode(allowed.Target.Id, actorId, pendingPasswordHash: null);
+        var sent = await TrySend(allowed.ActorEmail, "Mã xác nhận đặt lại mật khẩu Atria", AdminBody(allowed.Target.Username, code));
         if (!sent.Ok)
         {
-            await DeleteOpenCodes(target.Id, actor.Id);
+            await DeleteOpenCodes(allowed.Target.Id, actorId);
             return (false, true, sent.Message);
         }
 
@@ -101,26 +91,80 @@ public class PasswordResetService
 
     public async Task<(bool Success, string Message)> ConfirmAdminResetAsync(int actorId, int targetId, string code)
     {
-        var actor = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == actorId && u.IsActive);
-        if (actor == null || !UserAuthenticationService.IsAdminRole(actor.Role))
-            return (false, AdminOnly);
+        var allowed = await AllowAdminReset(actorId, targetId);
+        if (!allowed.Ok || allowed.Target == null)
+            return (false, allowed.Message);
 
-        var target = await _db.Users.FirstOrDefaultAsync(u => u.Id == targetId);
-        if (target == null)
-            return (false, "User not found");
-        if (target.Id == actor.Id || UserAuthenticationService.IsAdminRole(target.Role))
-            return (false, AdminTargetBlocked);
-
-        var row = await LatestCode(target.Id, actor.Id);
+        var row = await LatestCode(allowed.Target.Id, actorId);
         var check = await CheckCode(row, code);
         if (!check.Success)
             return check;
-        if (string.IsNullOrEmpty(row!.PendingPasswordHash))
-            return (false, CodeInvalid);
 
-        target.PasswordHash = row.PendingPasswordHash;
-        await DeleteOpenCodes(target.Id, actor.Id);
+        row!.CodeSalt = "";
+        row.CodeHash = "";
+        row.PendingPasswordHash = VerifiedMarker;
+        await _db.SaveChangesAsync();
+        return (true, CodeAccepted);
+    }
+
+    public async Task<(bool Success, string Message)> ApplyAdminResetAsync(int actorId, int targetId, string newPassword)
+    {
+        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 8)
+            return (false, "New password must be at least 8 characters");
+
+        var allowed = await AllowAdminReset(actorId, targetId);
+        if (!allowed.Ok || allowed.Target == null)
+            return (false, allowed.Message);
+
+        var row = await LatestCode(allowed.Target.Id, actorId);
+        if (row == null || row.PendingPasswordHash != VerifiedMarker)
+            return (false, CodeInvalid);
+        if (row.ExpiresAt <= _clock.GetUtcNow().UtcDateTime)
+        {
+            await DeleteOpenCodes(allowed.Target.Id, actorId);
+            return (false, CodeExpired);
+        }
+
+        var updated = await _auth.ReplacePasswordAsync(allowed.Target.Id, newPassword);
+        if (!updated.Success)
+            return updated;
+
+        await DeleteOpenCodes(allowed.Target.Id, actorId);
         return (true, "Password updated successfully");
+    }
+
+    public async Task CancelAdminResetAsync(int actorId, int targetId)
+    {
+        var actor = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == actorId && u.IsActive);
+        if (actor == null || !UserAuthenticationService.IsAdminRole(actor.Role))
+            return;
+
+        await DeleteOpenCodes(targetId, actorId);
+    }
+
+    public async Task<bool> IsAdminResetVerified(int actorId, int targetId)
+    {
+        var row = await LatestCode(targetId, actorId);
+        return row != null
+            && row.PendingPasswordHash == VerifiedMarker
+            && row.ExpiresAt > _clock.GetUtcNow().UtcDateTime;
+    }
+
+    private async Task<(bool Ok, string Message, User? Target, string ActorEmail)> AllowAdminReset(int actorId, int targetId)
+    {
+        var actor = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == actorId && u.IsActive);
+        if (actor == null || !UserAuthenticationService.IsAdminRole(actor.Role))
+            return (false, AdminOnly, null, "");
+
+        var target = await _db.Users.FirstOrDefaultAsync(u => u.Id == targetId);
+        if (target == null)
+            return (false, "User not found", null, actor.Email);
+        if (!target.IsActive)
+            return (false, "Account is inactive", null, actor.Email);
+        if (target.Id == actor.Id || UserAuthenticationService.IsAdminRole(target.Role))
+            return (false, AdminTargetBlocked, null, actor.Email);
+
+        return (true, "", target, actor.Email);
     }
 
     private async Task<User?> FindActiveByEmail(string email)

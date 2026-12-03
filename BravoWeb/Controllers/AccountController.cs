@@ -19,9 +19,9 @@ namespace BravoWeb.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> ChangePassword(int? reset)
+        public async Task<IActionResult> ChangePassword(int? reset, string? step)
         {
-            return View(await Page(reset));
+            return View(await Page(reset, step));
         }
 
         [HttpPost]
@@ -68,24 +68,21 @@ namespace BravoWeb.Controllers
         [HttpPost]
         [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> RequestReset([Bind(Prefix = "Reset")] ResetAccountViewModel model)
+        public async Task<IActionResult> RequestReset([Bind(Prefix = "Reset")] SendResetViewModel model)
         {
-            if (!ModelState.IsValid)
-                return View(nameof(ChangePassword), await Page(reset: model.UserId));
-
             var actorId = User.GetUserId();
             if (actorId == null)
                 return RedirectToAction("Login", "Auth");
 
-            var result = await _resets.RequestAdminResetAsync(actorId.Value, model.UserId, model.NewPassword);
+            var result = await _resets.RequestAdminResetAsync(actorId.Value, model.UserId);
             if (!result.Ok)
             {
                 ModelState.AddModelError(string.Empty, Translate(result.Message));
-                return View(nameof(ChangePassword), await Page(reset: model.UserId));
+                return View(nameof(ChangePassword), await Page(reset: model.UserId, step: "otp"));
             }
 
             TempData["Notice"] = Translate(result.Message);
-            return RedirectToAction(nameof(ChangePassword), new { reset = model.UserId });
+            return RedirectToAction(nameof(ChangePassword), new { reset = model.UserId, step = "otp" });
         }
 
         [HttpPost]
@@ -94,7 +91,7 @@ namespace BravoWeb.Controllers
         public async Task<IActionResult> ConfirmReset([Bind(Prefix = "Confirm")] ConfirmResetViewModel model)
         {
             if (!ModelState.IsValid)
-                return View(nameof(ChangePassword), await Page(reset: model.UserId));
+                return View(nameof(ChangePassword), await Page(reset: model.UserId, step: "otp"));
 
             var actorId = User.GetUserId();
             if (actorId == null)
@@ -104,26 +101,70 @@ namespace BravoWeb.Controllers
             if (!result.Success)
             {
                 ModelState.AddModelError(string.Empty, Translate(result.Message));
-                return View(nameof(ChangePassword), await Page(reset: model.UserId));
+                return View(nameof(ChangePassword), await Page(reset: model.UserId, step: "otp"));
+            }
+
+            return RedirectToAction(nameof(ChangePassword), new { reset = model.UserId, step = "password" });
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ApplyReset([Bind(Prefix = "Apply")] ApplyResetViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(nameof(ChangePassword), await Page(reset: model.UserId, step: "password"));
+
+            var actorId = User.GetUserId();
+            if (actorId == null)
+                return RedirectToAction("Login", "Auth");
+
+            var result = await _resets.ApplyAdminResetAsync(actorId.Value, model.UserId, model.NewPassword);
+            if (!result.Success)
+            {
+                ModelState.AddModelError(string.Empty, Translate(result.Message));
+                return View(nameof(ChangePassword), await Page(reset: model.UserId, step: "password"));
             }
 
             TempData["Notice"] = "Đã đặt lại mật khẩu. Mật khẩu mới không được hiển thị lại.";
             return RedirectToAction(nameof(ChangePassword));
         }
 
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CancelReset([Bind(Prefix = "Cancel")] SendResetViewModel model)
+        {
+            var actorId = User.GetUserId();
+            if (actorId != null)
+                await _resets.CancelAdminResetAsync(actorId.Value, model.UserId);
+
+            return RedirectToAction(nameof(ChangePassword));
+        }
+
         private async Task<AccountPageViewModel> Page(
             int? reset = null,
+            string? step = null,
             ChangePasswordViewModel? password = null,
             CreateAccountViewModel? create = null)
         {
             var isAdmin = User.IsAdmin();
+            var actorId = User.GetUserId();
+            var resetStep = "";
+            if (isAdmin && reset != null && actorId != null)
+            {
+                var verified = await _resets.IsAdminResetVerified(actorId.Value, reset.Value);
+                resetStep = step == "password" && verified ? "password" : "otp";
+            }
+
             return new AccountPageViewModel
             {
                 IsAdmin = isAdmin,
                 Password = password ?? new ChangePasswordViewModel(),
                 Create = create ?? new CreateAccountViewModel(),
                 Accounts = isAdmin ? await _auth.ListAccountsAsync() : new List<AccountSummary>(),
-                ResetTargetId = isAdmin ? reset : null
+                ResetTargetId = isAdmin ? reset : null,
+                ResetStep = resetStep
             };
         }
 
@@ -145,6 +186,7 @@ namespace BravoWeb.Controllers
             PasswordResetService.SendFailed => "Không gửi được email. Kiểm tra máy chủ SMTP.",
             PasswordResetService.CodeInvalid => "Mã OTP không đúng.",
             PasswordResetService.CodeExpired => "Mã OTP đã hết hạn.",
+            PasswordResetService.CodeAccepted => "Mã OTP đúng. Nhập mật khẩu mới.",
             PasswordResetService.AdminOnly => "Chỉ quản trị viên mới đặt lại mật khẩu tài khoản khác.",
             PasswordResetService.AdminTargetBlocked => "Không đặt lại mật khẩu của quản trị viên khác. Người đó dùng quên mật khẩu với email của chính họ.",
             "Account is inactive" => "Tài khoản này đang bị khóa.",
@@ -159,6 +201,7 @@ namespace BravoWeb.Controllers
         public CreateAccountViewModel Create { get; set; } = new();
         public List<AccountSummary> Accounts { get; set; } = new();
         public int? ResetTargetId { get; set; }
+        public string ResetStep { get; set; } = "";
     }
 
     public class ChangePasswordViewModel
@@ -210,7 +253,12 @@ namespace BravoWeb.Controllers
         public string Role { get; set; } = "Editor";
     }
 
-    public class ResetAccountViewModel
+    public class SendResetViewModel
+    {
+        public int UserId { get; set; }
+    }
+
+    public class ApplyResetViewModel
     {
         public int UserId { get; set; }
 

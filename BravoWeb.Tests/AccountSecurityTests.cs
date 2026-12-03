@@ -117,7 +117,7 @@ public class AccountSecurityTests
         var admin = (await auth.CreateUserAsync("admin", "admin@bravoweb.test", "Admin@12345", "Admin")).User!;
         var editor = (await auth.CreateUserAsync("editor", "editor@bravoweb.test", "Editor@12345", "Editor")).User!;
 
-        var requested = await resets.RequestAdminResetAsync(admin.Id, editor.Id, "Fresh@12345");
+        var requested = await resets.RequestAdminResetAsync(admin.Id, editor.Id);
         var code = Code(mail);
         var pending = await db.Context.PasswordResetCodes.SingleAsync();
 
@@ -125,15 +125,42 @@ public class AccountSecurityTests
         Assert.Equal("admin@bravoweb.test", mail.Sent[0].To);
         Assert.DoesNotContain("editor@bravoweb.test", mail.Sent[0].To);
         Assert.DoesNotContain("Fresh@12345", mail.Sent[0].Text);
-        Assert.NotEqual("Fresh@12345", pending.PendingPasswordHash);
-        Assert.True(auth.VerifyPassword("Fresh@12345", pending.PendingPasswordHash!));
+        Assert.Null(pending.PendingPasswordHash);
         Assert.Null(await auth.AuthenticateAsync("editor", "Fresh@12345"));
 
         var confirmed = await resets.ConfirmAdminResetAsync(admin.Id, editor.Id, code);
 
         Assert.True(confirmed.Success);
+        Assert.Null(await auth.AuthenticateAsync("editor", "Fresh@12345"));
+        Assert.True(await resets.IsAdminResetVerified(admin.Id, editor.Id));
+
+        var applied = await resets.ApplyAdminResetAsync(admin.Id, editor.Id, "Fresh@12345");
+
+        Assert.True(applied.Success);
         Assert.NotNull(await auth.AuthenticateAsync("editor", "Fresh@12345"));
         Assert.Empty(await db.Context.PasswordResetCodes.ToListAsync());
+    }
+
+    [Fact]
+    public async Task AdminReset_DoesNotChangeThePasswordBeforeTheCodeIsConfirmed()
+    {
+        using var db = new SqliteDb();
+        var auth = new UserAuthenticationService(db.Context);
+        var mail = new CapturingMail();
+        var resets = new PasswordResetService(db.Context, auth, mail, TimeProvider.System);
+        var admin = (await auth.CreateUserAsync("admin", "admin@bravoweb.test", "Admin@12345", "Admin")).User!;
+        var editor = (await auth.CreateUserAsync("editor", "editor@bravoweb.test", "Editor@12345", "Editor")).User!;
+
+        var applied = await resets.ApplyAdminResetAsync(admin.Id, editor.Id, "Fresh@12345");
+
+        Assert.False(applied.Success);
+        Assert.NotNull(await auth.AuthenticateAsync("editor", "Editor@12345"));
+
+        await resets.RequestAdminResetAsync(admin.Id, editor.Id);
+        await resets.CancelAdminResetAsync(admin.Id, editor.Id);
+
+        Assert.Empty(await db.Context.PasswordResetCodes.ToListAsync());
+        Assert.False((await resets.ConfirmAdminResetAsync(admin.Id, editor.Id, Code(mail))).Success);
     }
 
     [Fact]
@@ -146,7 +173,7 @@ public class AccountSecurityTests
         var actor = (await auth.CreateUserAsync("ada", "ada@bravoweb.test", "Admin@12345", "Admin")).User!;
         var other = (await auth.CreateUserAsync("bao", "bao@bravoweb.test", "Admin@12345", "admin")).User!;
 
-        var requested = await resets.RequestAdminResetAsync(actor.Id, other.Id, "Fresh@12345");
+        var requested = await resets.RequestAdminResetAsync(actor.Id, other.Id);
 
         Assert.False(requested.Ok);
         Assert.Equal(PasswordResetService.AdminTargetBlocked, requested.Message);
