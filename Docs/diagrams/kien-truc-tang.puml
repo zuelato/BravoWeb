@@ -8,26 +8,20 @@ skinparam defaultFontSize 14
 skinparam defaultTextAlignment center
 skinparam roundCorner 16
 skinparam ArrowThickness 1.2
-skinparam linetype ortho
-skinparam ranksep 36
-skinparam nodesep 30
-skinparam rectangle {
-  BorderThickness 1.5
-}
+skinparam ranksep 28
+skinparam nodesep 40
 
-rectangle "<b>Tầng điều khiển</b>\n<size:12>Controller và Razor Pages</size>\n<size:12>Nhận form, kiểm tra slug và tệp</size>\n<size:11>                </size>" as DK
+rectangle "<b>Tầng điều khiển</b>\n<size:12>Controller và Razor Pages\nNhận form, kiểm tra slug và tệp</size>" as DK
+rectangle "<b>Tầng giao diện</b>\n<size:12>Views, Pages/Admin, css và js\nBản xem trước và màn soạn mẫu mới</size>" as GD
+rectangle "<b>Tầng dịch vụ</b>\n<size:12>TemplateRenderer, CssScoper\nTrộn mẫu, giới hạn CSS, băm mật khẩu</size>" as DV
+rectangle "<b>Tầng tệp tĩnh</b>\n<size:12>wwwroot/templates, wwwroot/uploads\nHTML của 18 mẫu và ảnh đã tải</size>" as TF
+rectangle "<b>Tầng dữ liệu</b>\n<size:12>AppDbContext, Entity Framework Core\nPostgreSQL, tự áp migration khi khởi động</size>" as DL
 
-rectangle "<b>Tầng giao diện</b>\n<size:12>Views, Pages/Admin, css và js</size>\n<size:12>Bản xem trước và màn soạn mẫu mới</size>\n<size:11>                </size>" as GD
-rectangle "<b>Tầng dịch vụ</b>\n<size:12>TemplateRenderer, CssScoper</size>\n<size:12>Trộn mẫu, giới hạn CSS, băm mật khẩu</size>\n<size:11>                </size>" as DV
-
-rectangle "<b>Tầng tệp tĩnh</b>\n<size:12>wwwroot/templates, wwwroot/uploads</size>\n<size:12>HTML của 18 mẫu và ảnh đã tải</size>\n<size:11>                </size>" as TF
-rectangle "<b>Tầng dữ liệu</b>\n<size:12>AppDbContext, Entity Framework Core</size>\n<size:12>PostgreSQL, tự áp migration khi khởi động</size>\n<size:11>                </size>" as DL
-
-DK -down-> GD : Chọn view
-DK -down-> DV : Gọi dịch vụ
-GD -right-> DV : Ghép khối
-GD -down-> TF : Đọc tệp
-DV -down-> DL : Đọc tài khoản
-DK -down-> TF : Ghi ảnh
-DK -down-> DL : Đọc, ghi
+DK --> GD : Chọn view
+DK --> DV : Gọi dịch vụ
+GD --> DV : Ghép khối
+GD --> TF : Đọc tệp
+DV --> DL : Đọc tài khoản
+DK --> TF : Ghi ảnh
+DK --> DL : Đọc, ghi
 @enduml
