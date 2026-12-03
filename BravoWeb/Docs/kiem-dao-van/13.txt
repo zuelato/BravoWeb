@@ -1,0 +1,125 @@
+Phần 13/24
+
+Điểm quyết định
+Điều kiện kiểm tra
+Nếu thỏa
+Nếu không thỏa
+
+Người thao tác là Quản trị đang bật?
+Phiên còn, vai trò Quản trị, tài khoản chưa khóa
+Sang bước chọn Biên tập
+Mở trang từ chối quyền
+
+Đích là Biên tập đang bật?
+Tài khoản tồn tại, đang bật, vai trò Biên tập, không phải chính Quản trị
+Gửi mã về email của Quản trị
+Giữ form, báo không đặt lại được
+
+Mã còn hạn và khớp?
+Mã 6 số còn trong 10 phút và khớp
+Mở ô mật khẩu mới
+Giữ form. Sai năm lần thì xóa mã
+
+Mật khẩu mới đủ 8 ký tự?
+Ô mật khẩu mới có ít nhất 8 ký tự
+Ghi mật khẩu, báo đã đặt lại, không hiện lại mật khẩu
+Giữ form, mật khẩu chưa đổi
+
+Bảng 3.19. Điểm rẽ nhánh UC15
+
+Mã use case
+UC17
+
+Tên use case
+Lưu máy chủ thư
+
+Tác nhân
+Quản trị
+
+Tiền điều kiện
+Quản trị đã đăng nhập. Màn Tài khoản đang mở.
+
+Luồng sự kiện chính
+STT
+Thực hiện bởi
+Hành động
+
+1
+Quản trị
+Nhập máy chủ thư, người gửi và mật khẩu máy thư, rồi bấm lưu.
+
+2
+Hệ thống
+Kiểm tra có máy chủ và có email người gửi.
+
+3
+Hệ thống
+Ghi cấu hình trên máy đang chạy. Ô mật khẩu để trống thì giữ mật khẩu đã lưu.
+
+4
+Hệ thống
+Báo đã lưu. Các lần gửi mã OTP sau dùng cấu hình này.
+
+Luồng sự kiện thay thế
+STT
+Thực hiện bởi
+Hành động
+
+2a
+Hệ thống
+Người thao tác không phải Quản trị: mở trang từ chối quyền.
+
+2b
+Hệ thống
+Thiếu email người gửi: giữ form.
+
+Hậu điều kiện
+Máy thư dùng để gửi mã quên mật khẩu và mã đặt lại mật khẩu Biên tập. Cấu hình nằm trên máy đang chạy hệ thống và không đưa vào kho mã.
+
+Bảng 3.20. Đặc tả UC17 Lưu máy chủ thư
+
+Luồng lưu máy chủ thư để Quản trị chỉ nơi gửi mã OTP trước khi các luồng UC14 và UC15 gửi thư.
+
+– Quản trị điền máy chủ thư và email người gửi trên màn Tài khoản.
+
+– Ô mật khẩu để trống thì mật khẩu đã lưu được giữ. Có mật khẩu mới thì mật khẩu mới được ghi.
+
+– Lưu xong, mã quên mật khẩu và mã đặt lại mật khẩu Biên tập đi qua máy thư vừa lưu.
+
+Các điểm rẽ nhánh của luồng lưu máy chủ thư được ghi ở bảng 3.21.
+
+Điểm quyết định
+Điều kiện kiểm tra
+Nếu thỏa
+Nếu không thỏa
+
+Người thao tác là Quản trị đang bật?
+Phiên còn, vai trò Quản trị
+Mở form máy thư
+Mở trang từ chối quyền
+
+Đã có máy chủ và email người gửi?
+Ô máy chủ và ô người gửi có nội dung
+Ghi cấu hình
+Giữ form
+
+Ô mật khẩu máy thư có nội dung?
+Quản trị nhập mật khẩu mới
+Ghi mật khẩu mới
+Giữ mật khẩu đã lưu
+
+Bảng 3.21. Điểm rẽ nhánh UC17
+
+3.3.3. Các luồng ngắn
+
+Đăng xuất, UC02, xóa phiên của lần đăng nhập hiện tại và đưa trình duyệt về trang chủ công khai. Biên tập hoặc Quản trị bấm Đăng xuất trên thanh quản trị. Hệ thống xóa phiên đó. Các địa chỉ quản trị sau đó yêu cầu đăng nhập lại. Trang chủ công khai vẫn mở.
+
+Đổi mật khẩu, UC03, ghi mật khẩu mới khi mật khẩu hiện tại đúng và hai lần nhập mật khẩu mới khớp. Người đang đăng nhập nhập mật khẩu hiện tại, mật khẩu mới và nhập lại trên màn Tài khoản. Mật khẩu mới phải từ 8 ký tự, hai lần phải giống nhau, và mật khẩu hiện tại phải đúng. Khi đủ điều kiện, mật khẩu mới được băm, màn hình báo đã đổi, và phiên hiện tại vẫn còn.
+
+Sửa trang, UC05, ghi lại tiêu đề, slug, phần SEO và cờ xuất bản của một trang đã có. Trang Giới thiệu giữ slug gioi-thieu. Biên tập hoặc Quản trị mở Sửa trên một dòng slug và đổi các ô cần đổi. Hệ thống từ chối khi không thấy trang, khi slug trống, khi slug là admin hoặc auth, hoặc khi slug trùng một trang khác. Các ô hợp lệ được ghi, thứ tự trang xuất bản được xếp lại. Có ô đổi thì nhật ký ghi Sửa. Tắt xuất bản thì trang mất khỏi menu và khỏi địa chỉ công khai.
+
+Xóa trang, UC06, chạy sau hộp xác nhận. Dòng Giới thiệu không có nút Xóa. Gọi thẳng đường xóa của trang này thì hệ thống báo không xóa được và giữ nguyên trang. Với trang khác, Biên tập hoặc Quản trị xem lại tiêu đề và slug, rồi bấm Xóa hoặc Hủy. Thiếu trang thì hệ thống báo không tìm thấy. Bấm Xóa thì trang và các khối của trang bị xóa, nhật ký ghi Xóa, rồi danh sách hiện lại. Bấm Hủy thì trang còn nguyên.
+
+Sửa khối, UC08a, ghi đè nội dung và giữ nguyên thứ tự cùng trang đang gắn. Biên tập hoặc Quản trị mở Sửa khối. Khối đang gắn mẫu thì màn này hiện bản xem trước. Khối chưa gắn mẫu thì màn này hiện ô soạn HTML. Hệ thống từ chối khi không thấy khối hoặc thiếu tên. Nội dung hợp lệ được làm sạch. Thứ tự và trang đang gắn được giữ. Có nội dung đổi thì nhật ký ghi Sửa.
+
+Xóa khối, UC08b, bỏ một khối và đánh lại thứ tự các khối còn lại của cùng trang. Biên tập hoặc Quản trị bấm Xóa, xem hộp xác nhận, rồi bấm Xóa hoặc Hủy. Khối không còn thì hệ thống báo không tìm thấy. Bấm Xóa thì khối mất, các khối cùng trang được đánh lại từ đầu danh sách, và nhật ký ghi Xóa. Bấm Hủy thì khối còn nguyên.

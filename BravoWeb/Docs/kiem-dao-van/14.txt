@@ -1,0 +1,157 @@
+Phần 14/24
+
+Đổi thứ tự khối, UC08c, ghi vị trí mới sau khi kéo trong danh sách của một trang. Danh sách gửi lên trống thì hệ thống không ghi thứ tự. Có danh sách thì vị trí mới được ghi. Thứ tự tên các khối đổi thì nhật ký ghi Đổi thứ tự.
+
+Soạn mẫu mới, UC10, dùng khi người soạn tạo một mẫu của riêng mình. Biên tập hoặc Quản trị chọn Tạo mẫu riêng, soạn nội dung trên màn soạn và nhập tên mẫu. Có tên thì HTML và CSS được làm sạch, mẫu được lưu tách khỏi 18 mẫu dựng sẵn. Bước lưu mẫu chưa tạo khối và chưa ghi nhật ký. Khi mẫu đó được chọn lại, mẫu có chỗ {{KHOA}} thì hệ thống mở bản xem trước để điền chữ và ảnh. Bấm Thêm block thì khối mới lên đầu trang đang mở và nhật ký ghi Tạo.
+
+Xem nhật ký, UC12, liệt kê các lần tạo, sửa, xóa và đổi thứ tự. Quản trị mở mục Nhật ký sửa. Mỗi lần là một dòng, lần mới ở trên. Người xem có vai trò Biên tập thì hệ thống mở trang từ chối quyền. Có bản ghi thì danh sách nhóm theo trang và khối, lấy trong 400 dòng mới nhất, và hiện giá trị trước cùng giá trị sau.
+
+Đổi thứ tự trang, UC16, xếp các trang đang xuất bản. Menu lấy thứ tự này. Biên tập hoặc Quản trị kéo trang trên danh sách. Danh sách gửi lên trống thì hệ thống không ghi thứ tự. Trang đang xuất bản nhận thứ tự mới, trang tắt xuất bản xếp phía sau. Thứ tự tiêu đề các trang xuất bản đổi thì nhật ký ghi Đổi thứ tự. Thanh menu hiện Trang chủ và năm trang xuất bản đầu. Trang xuất bản còn lại nằm trong mục Thêm.
+
+3.4. Thiết kế kiến trúc hệ thống
+
+3.4.1. Các tầng
+
+Atria là một ứng dụng ASP.NET Core. Không tách máy chủ giao diện và máy chủ dữ liệu thành hai sản phẩm. Hình 3.9 xếp năm tầng theo chiều một yêu cầu đi từ trình duyệt xuống cơ sở dữ liệu.
+
+Hình 3.9. Kiến trúc các tầng của Atria
+
+Tầng giao diện không tự viết câu SQL. Tầng điều khiển không tự nối chuỗi thay chỗ trống {{KHOA}}. Việc đó thuộc TemplateRenderer. Nhờ vậy sửa cách trộn mẫu không phải sửa từng màn hình.
+
+Tầng
+Thành phần chính
+Việc làm
+
+Giao diện
+Views, Pages/Admin, wwwroot/css, wwwroot/js
+Vẽ HTML, nhận chữ gõ trên bản xem trước, gọi Monaco.
+
+Điều khiển
+Các controller và Razor Pages
+Nhận form, kiểm tra slug và file, chọn view, yêu cầu đăng nhập.
+
+Dịch vụ
+TemplateRenderer, CssScoper, UserAuthenticationService
+Trộn mẫu, giới hạn CSS, băm và kiểm tra mật khẩu.
+
+Dữ liệu
+AppDbContext, Migrations, PostgreSQL
+Đọc và ghi năm bảng, gồm nhật ký sửa, áp migration lúc khởi động.
+
+Tệp tĩnh
+wwwroot/templates, wwwroot/uploads
+HTML của 18 mẫu, và ảnh người quản trị đã tải.
+
+Bảng 3.22. Việc của từng tầng
+
+3.4.2. Cấu trúc thư mục
+
+Đường dẫn
+Nội dung
+
+Controllers
+Home, DynamicPage, SitePages, ContentFragments, Auth, Account, AdminDashboard, AdminEntry.
+
+Models
+SitePage, ContentFragment, CustomTemplate, User, ContentRevisions.
+
+Data
+AppDbContext và quan hệ giữa các bảng.
+
+Services
+TemplateRenderer, CssScoper, UserAuthenticationService.
+
+Views
+Màn MVC: trang công khai, danh sách trang, tạo và sửa khối, đăng nhập.
+
+Pages/Admin
+Razor Pages cho khu soạn HTML thô, cả thư mục yêu cầu đăng nhập.
+
+wwwroot/templates
+18 tệp HTML mẫu. Chương trình nạp lại danh mục này lúc khởi động.
+
+wwwroot/uploads
+Ảnh đã tải. Khi chạy Docker, thư mục này gắn vào một volume.
+
+Migrations
+Các lần đổi cấu trúc bảng, từ bảng khối cho tới cột SEO.
+
+Bảng 3.23. Thư mục chính
+
+3.4.3. Controller và dịch vụ kết xuất
+
+Thành phần
+Đường vào
+Việc chính
+
+HomeController
+/
+Lấy khối PageId trống, sắp theo DisplayOrder, giao cho view trang chủ.
+
+DynamicPageController
+/{slug}
+Tìm trang đã xuất bản. Slug admin trả không tìm thấy.
+
+SitePagesController
+/SitePages
+Danh sách, tạo, sửa, xóa trang. Yêu cầu đăng nhập.
+
+ContentFragments-Controller
+/ContentFragments
+Khối, tải ảnh, đổi thứ tự. Yêu cầu đăng nhập.
+
+AuthController
+/Auth/Login, /Auth/Logout
+Kiểm tra mật khẩu, tạo hoặc xóa cookie.
+
+AccountController
+/Account/ChangePassword
+Đổi mật khẩu của người đang đăng nhập.
+
+AdminEntryController
+/admin
+Nếu đã đăng nhập thì chuyển vào tổng quan.
+
+AdminDashboard-Controller
+/AdminDashboard
+Đếm số trang, số khối, số mẫu.
+
+TemplateRenderer
+Được controller gọi
+Thay {{KHOA}} bằng DataJson, xóa chỗ trống còn sót.
+
+CssScoper
+Được view gọi
+Thêm bộ chọn của từng khối vào CSS soạn thô.
+
+Làm sạch HTML
+HtmlSanitizer 9.2.1039
+Gỡ script và thuộc tính sự kiện trước khi khách xem.
+
+Kiểm thử
+xUnit 2.9.3
+218 ca tự động, chạy bằng dotnet test.
+
+ContentLogController
+/ContentLog
+Liệt kê nhật ký sửa, mới nhất ở trên.
+
+ContentRevisionWriter
+Được controller gọi
+Ghi một dòng nhật ký khi có trường thực sự đổi.
+
+HtmlGuard
+Được TemplateRenderer gọi
+Mã hóa chữ, lọc URL, làm sạch HTML và CSS.
+
+Bảng 3.24. Controller và dịch vụ chính
+
+Bảng 3.24 liệt kê controller nhận địa chỉ và dịch vụ được gọi khi kết xuất một trang. Trang công khai đi qua HomeController tại ‘/’ và DynamicPageController tại /{đường dẫn}. Khu quản trị đi qua SitePages, ContentFragments, Auth, Account, AdminEntry, AdminDashboard và ContentLog. TemplateRenderer, CssScoper, HtmlGuard và ContentRevisionWriter không có địa chỉ riêng: controller hoặc view gọi chúng để trộn chỗ {{KHOA}}, giới hạn CSS, làm sạch nội dung và ghi nhật ký khi có trường đổi.
+
+3.5. Thiết kế cơ sở dữ liệu
+
+3.5.1. Sơ đồ lớp dữ liệu
+
+Sơ đồ lớp, Hình 3.10, vẽ bốn bảng có quan hệ: User, SitePage, ContentFragment và CustomTemplate. Không có bảng menu. Menu được tính lúc chạy từ các trang đang bật xuất bản.
+
+Hình 3.10. Sơ đồ lớp dữ liệu

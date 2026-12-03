@@ -1,0 +1,191 @@
+Phần 16/24
+
+Sửa trang đi gần cùng các bước, thêm một kiểm tra: slug mới được phép trùng với slug hiện tại của chính trang đang sửa, và không được trùng trang khác. Xóa trang sau bước xác nhận sẽ xóa SitePage. Khối con bị xóa theo quy tắc khóa ngoại, không cần một vòng lặp xóa riêng trong controller.
+
+Khi tạo trang, người soạn nhập tiêu đề, slug, tiêu đề SEO, mô tả SEO và cờ xuất bản. Slug được cắt khoảng trắng, đưa về chữ thường, dấu cách đổi thành gạch ngang. Slug trống bị từ chối. Slug admin và slug auth bị từ chối vì hai tên này thuộc cửa quản trị. Slug đã có ở trang khác bị từ chối. Dữ liệu hợp lệ thì hệ thống ghi SitePage và người tạo.
+
+3.6.4. Luồng thêm khối
+
+Hình 3.14. Biểu đồ tuần tự thêm khối
+
+Lưu khối chưa gọi TemplateRenderer. Lớp kết xuất chỉ chạy khi khách mở trang, như hình tuần tự xem theo slug.
+
+Khối mới luôn được đưa lên đầu. Người quản trị muốn thứ tự khác thì kéo lại trên danh sách. Sửa khối không đổi DisplayOrder và không đổi PageId. Chỉ tên, HTML, CSS, JavaScript, TemplateId và DataJson bị ghi đè, kèm người sửa và thời điểm sửa.
+
+3.6.5. Luồng khách xem trang
+
+Hình 3.15. Biểu đồ tuần tự khách xem theo slug
+
+Trang chủ làm các bước 3 đến 7 với một khác biệt: HomeController lấy khối có PageId trống, không tìm theo slug. Tiêu đề trang chủ được đặt sẵn trong view. Tiêu đề và mô tả SEO của trang slug lấy từ MetaTitle và MetaDescription nếu người quản trị có nhập.
+
+Với một slug như gioi-thieu, DynamicPageController đưa slug về chữ thường và từ chối slug admin. Trang được lấy khi slug khớp và đang xuất bản. Không thấy trang thì khách nhận trang không tìm thấy. Thấy trang thì các khối được lấy kèm mẫu, xếp theo DisplayOrder. Khối có mẫu thì TemplateRenderer điền DataJson vào HTML của mẫu. Khối soạn thô thì dùng HtmlContent đã lưu, CSS đi qua CssScoper, JavaScript được thoát chuỗi đóng thẻ script. Các khối được đặt vào vùng giữa của khung công khai. Tiêu đề tab lấy MetaTitle nếu có, không có thì lấy Title, rồi ghép với tên Atria bằng dấu gạch ngang.
+
+3.6.6. Luồng tải ảnh
+
+Ảnh không vào cơ sở dữ liệu. Quản trị bấm Tải ảnh, trình duyệt gửi file tới POST /ContentFragments/UploadImage. Hệ thống chỉ nhận JPG, PNG, WEBP và GIF, mỗi file tối đa 5MB, rồi ghi file tên ngẫu nhiên vào wwwroot/uploads. Phản hồi là đường dẫn /uploads/.... Đường dẫn đó được lưu trong DataJson của khối khi người quản trị bấm lưu. Xóa thư mục uploads hoặc ghi đè cả thư mục ứng dụng thì ảnh mất.
+
+Hình 3.16. Biểu đồ tuần tự tải ảnh
+
+Tải ảnh kiểm tra đuôi tệp và dung lượng, rồi lưu vào thư mục uploads.
+
+3.6.7. Luồng sắp xếp khối
+
+Trên danh sách khối của một trang, người soạn kéo để đổi thứ tự. Content-FragmentsController nhận danh sách id của các khối cùng trang và ghi lại DisplayOrder. Khối vừa thêm được gán DisplayOrder bằng 0, các khối cũ của trang đó bị đẩy xuống một bậc.
+
+Hình 3.17. Biểu đồ tuần tự sắp xếp khối
+
+3.6.8. Biểu đồ hoạt động các luồng chính
+
+Các biểu đồ hoạt động sau đi cùng các biểu đồ tuần tự ở trên.
+
+Hình 3.18. Biểu đồ hoạt động đăng nhập
+
+Nhánh sai mật khẩu quay lại ô nhập, không kết thúc ở thông báo lỗi.
+
+Hình 3.19. Biểu đồ hoạt động tạo trang
+
+Slug trống, slug admin, slug auth hoặc slug trùng thì ở lại form tạo trang.
+
+Hình 3.20. Biểu đồ hoạt động thêm khối
+
+Thêm khối có nhánh mẫu có sẵn và nhánh mẫu trống. Lưu xong thì khối nằm ở đầu danh sách của trang đó.
+
+Hình 3.21. Biểu đồ hoạt động đổi mật khẩu
+
+Đổi mật khẩu chỉ ghi khi mật khẩu hiện tại đúng và hai lần nhập mật khẩu mới khớp.
+
+3.7. Thiết kế giao diện
+
+3.7.1. Danh sách màn hình
+
+Giao diện chia hai khung. Khung công khai cho khách. Khung quản trị cho người đã đăng nhập. Bảng 3.30 liệt kê màn hình. Ảnh từng màn lúc chạy nằm ở chương 4.
+
+Mã
+Màn hình
+Địa chỉ
+Khung
+Use case
+
+MH01
+Trang chủ công khai
+/
+Công khai
+UC11
+
+MH02
+Trang theo slug
+/{slug}
+Công khai
+UC11
+
+MH03
+Đăng nhập
+/Auth/Login
+Riêng
+UC01
+
+MH04
+Tổng quan
+/AdminDashboard
+Quản trị
+UC01
+
+MH05
+Danh sách trang
+/SitePages
+Quản trị
+YC04
+
+MH06
+Tạo trang
+/SitePages/Create
+Quản trị
+UC04
+
+MH07
+Sửa trang
+/SitePages/Edit/{id}
+Quản trị
+UC05
+
+MH08
+Xác nhận xóa trang
+/SitePages/Delete/{id}
+Quản trị
+UC06
+
+MH09
+Danh sách khối
+/ContentFragments
+Quản trị
+UC08
+
+MH10
+Tạo khối và bản xem trước
+/ContentFragments/Create
+Quản trị
+UC07, UC10
+
+MH11
+Sửa khối
+/ContentFragments/Edit/{id}
+Quản trị
+UC08
+
+MH12
+Đổi mật khẩu
+/Account/ChangePassword
+Quản trị
+UC03
+
+MH13
+Mọi khối theo trang
+/ContentFragments/All
+Quản trị
+UC08
+
+MH14
+Nhật ký sửa
+/ContentLog
+Quản trị
+UC12
+
+MH15
+Quên mật khẩu
+/Auth/ForgotPassword
+Riêng
+UC14
+
+MH16
+Đặt lại mật khẩu
+/Auth/ResetPassword
+Riêng
+UC14
+
+MH17
+Xác nhận xóa khối
+/ContentFragments/Delete/{id}
+Quản trị
+UC08
+
+MH18
+Không có quyền
+/Auth/AccessDenied
+Công khai
+UC12
+
+Bảng 3.30. Danh sách màn hình
+
+3.7.2. Bố cục màn hình trọng tâm
+
+Màn hình
+Vùng người dùng nhìn thấy
+Việc chính trên vùng đó
+
+MH05 Danh sách trang
+Dòng Trang chủ gắn nhãn Mặc định, không kéo. Các slug đã xuất bản kéo để đổi thứ tự menu. Năm dòng đầu ghi Trên thanh, dòng sau ghi Trong Thêm.
+Trang chủ chỉ có Block và Xem. Slug có Block, Sửa, Xóa, Xem.
+
+MH06 và MH07 Trang
+Ô tiêu đề, ô slug, ô tiêu đề SEO, ô mô tả SEO, ô chọn xuất bản.
+Để trống phần SEO thì trang công khai dùng tiêu đề thường.

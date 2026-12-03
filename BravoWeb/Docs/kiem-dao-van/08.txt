@@ -1,0 +1,165 @@
+Phần 08/24
+
+Trên thanh quản trị có hiện vai trò Admin hoặc Editor. Hai vai trò này được phân quyền rõ ràng, cả hai đều được CRUD các khối nội dung, nhưng quản trị viên có nhiều quyền hạn liên quan tới quản lý hơn như được xem lại nhật ký chỉnh sửa, và các thao tác quản lý tài khoản. Tài khoản biên tập sẽ chỉ được cấp quyền tới việc biên soạn nội dung.
+
+3.2. Phân tích yêu cầu hệ thống
+
+3.2.1. Yêu cầu chức năng
+
+Yêu cầu chức năng là việc người dùng bấm được và kiểm tra được. Mỗi mã ở bảng 3.2 sẽ có ca sử dụng hoặc luồng xử lý ở các mục sau.
+
+Mã
+Yêu cầu
+Mô tả ngắn
+Tác nhân
+
+YC01
+Tạo trang
+Nhập tiêu đề, slug, tiêu đề SEO, mô tả SEO và cờ xuất bản.
+Quản trị, biên tập
+
+YC02
+Sửa trang
+Đổi các thông tin của YC01. Slug sau khi sửa vẫn phải duy nhất.
+Quản trị, biên tập
+
+YC03
+Xóa trang
+Xóa trang và xóa luôn các khối thuộc trang đó.
+Quản trị, biên tập
+
+YC04
+Xem danh sách trang
+Thấy trang chủ ở dòng đầu, kèm các slug. Trang chủ không có nút Sửa slug và không có nút Xóa.
+Quản trị, biên tập
+
+YC05
+Thêm khối theo mẫu
+Chọn một trong 18 mẫu, gõ trên bản xem trước, lưu TemplateId và DataJson.
+Quản trị, biên tập
+
+YC06
+Sửa khối
+Mở lại bản xem trước hoặc Monaco, ghi đè dữ liệu, giữ nguyên thứ tự và trang đang gắn.
+Quản trị, biên tập
+
+YC07
+Xóa khối
+Xóa một khối rồi đánh lại thứ tự 0, 1, 2 cho các khối còn lại.
+Quản trị, biên tập
+
+YC08
+Đổi thứ tự khối
+Kéo thả trên danh sách. Hệ thống lưu DisplayOrder theo vị trí mới.
+Quản trị, biên tập
+
+YC09
+Tải ảnh
+Chọn file ảnh ngay trên bản xem trước. Ảnh hợp lệ được gắn vào ô ảnh.
+Quản trị, biên tập
+
+YC10
+Soạn HTML thô
+Chọn mẫu Trống, soạn HTML, CSS và JavaScript bằng Monaco Editor.
+Quản trị, biên tập
+
+YC11
+Xem trang chủ
+Khách mở địa chỉ /. Hệ thống ghép các khối có PageId để trống.
+Khách
+
+YC12
+Xem trang theo slug
+Khách mở /slug. Chỉ trang đang xuất bản mới trả nội dung.
+Khách
+
+YC13
+Menu tự sinh
+Đầu trang và chân trang có Trang chủ và các trang đang xuất bản, theo thứ tự kéo trên danh sách trang.
+Khách
+
+YC14
+Đăng nhập
+Gõ /admin. Nếu chưa có phiên thì vào form đăng nhập, đúng mật khẩu thì vào tổng quan.
+Quản trị, biên tập
+
+YC15
+Đăng xuất
+Xóa cookie và về trang chủ công khai.
+Quản trị, biên tập
+
+YC16
+Đổi mật khẩu
+Nhập mật khẩu hiện tại, mật khẩu mới ít nhất 8 ký tự, và nhập lại cho khớp.
+Quản trị, biên tập
+
+YC17
+Xem nhật ký sửa
+Xem ai đã tạo, sửa, xóa hoặc đổi thứ tự, kèm trường trước và sau.
+Quản trị
+
+YC18
+Sắp xếp mọi khối
+Tab Block nhóm khối theo trang. Kéo thả chỉ trong cùng một trang.
+Quản trị, biên tập
+
+YC19
+Làm sạch HTML khi xem
+Gỡ script và đường dẫn lạ trước khi trả trang cho khách.
+Hệ thống
+
+Bảng 3.2. Yêu cầu chức năng
+
+Bảng 3.2 liệt kê những việc người dùng làm được trên Atria. YC01 đến YC04 là tạo, sửa, xóa và xem danh sách trang. YC05 đến YC10 cùng YC18 là thêm khối theo mẫu, sửa khối, xóa khối, kéo thứ tự, tải ảnh, soạn mẫu mới và sắp xếp khối theo từng trang. Hai nhóm này do Biên tập và Quản trị cùng làm. YC11 đến YC13 là việc của khách: xem trang chủ, xem trang đang xuất bản và dùng menu. YC14 đến YC16 là đăng nhập, đăng xuất và đổi mật khẩu của chính mình. YC17 chỉ dành cho Quản trị, để xem nhật ký sửa. YC19 là việc của hệ thống, làm sạch nội dung trước khi khách xem.
+
+3.2.2. Yêu cầu phi chức năng
+
+Yêu cầu phi chức năng là điều kiện để các việc ở bảng 3.2 chạy an toàn và đúng dữ liệu.
+
+Mã
+Nhóm
+Nội dung
+
+NC01
+Truy cập
+Mọi địa chỉ quản trị yêu cầu đã đăng nhập. Trang công khai mở không cần tài khoản.
+
+NC02
+Phiên
+Cookie đăng nhập kéo dài 7 ngày và được gia hạn khi người dùng còn thao tác.
+
+NC03
+Mật khẩu
+Mật khẩu lưu dưới dạng đã băm bằng PBKDF2 kèm muối ngẫu nhiên. Không lưu mật khẩu đọc được.
+
+NC04
+Form
+Các form thêm, sửa, xóa và đăng xuất có token CSRF.
+
+NC05
+Slug
+Slug là duy nhất, viết thường. Hai giá trị admin và auth không được dùng làm trang công khai.
+
+NC06
+Xuất bản
+Trang tắt xuất bản biến mất khỏi menu và mở đúng địa chỉ cũng không xem được.
+
+NC07
+Ảnh
+Chỉ nhận JPG, JPEG, PNG, WEBP, GIF. Mỗi file tối đa 5MB. Tên file lưu trên đĩa là tên ngẫu nhiên.
+
+NC08
+Dữ liệu
+Dữ liệu vận hành nằm trên PostgreSQL. Xóa trang thì xóa khối của trang. Xóa mẫu thì không xóa khối.
+
+NC09
+Mở rộng
+Thêm một kiểu trình bày trong danh mục 18 mẫu là thêm tệp HTML, không thêm controller mới.
+
+NC10
+Màn hình nhỏ
+Trang công khai và khu quản trị có nút Menu để mở thanh liên kết trên điện thoại.
+
+Bảng 3.3. Yêu cầu phi chức năng
+
+Khách mở được địa chỉ gốc và mọi slug đang xuất bản. Gõ một địa chỉ quản trị khi chưa có cookie thì middleware chuyển tới /Auth/Login. Nếu địa chỉ ban đầu là địa chỉ nội bộ, đăng nhập xong thì trình duyệt quay lại đúng địa chỉ đó.

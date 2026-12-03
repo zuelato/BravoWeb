@@ -1,0 +1,92 @@
+Phần 02/24
+
+P1. Sửa giờ, giá, ảnh
+Sửa tệp, đưa lại máy chủ
+Sửa trong khu quản trị, khung theo theme
+Sửa trên cây tài liệu
+
+P2. Một khung, nhiều nội dung
+Chép đoạn HTML
+Tùy cách theme dựng khối
+Một kiểu tài liệu dùng lại
+
+P3. Thêm trang con
+Thêm tệp và sửa menu bằng tay
+Thêm một trang trong khu quản trị
+Thêm một mục trên cây
+
+P4. Hiển thị
+Gỡ tệp hoặc gỡ liên kết
+Có trạng thái nháp trong khu soạn
+Xuất bản từng mục
+
+Bảng 1.1. Cách mỗi nhóm công cụ xử lý công việc
+
+Bảng 1.1 mô tả cách giải quyết các tình huống đã được đặt ra của các hệ thống CMS sẵn có, về cơ bản, luồng làm việc của các hệ thống này đều mang nhiều nét tương đồng do bản chất của một hệ thống quản lý nội dung.
+
+1.3. Bài toán cần giải quyết
+
+Luận điểm trung tâm của đề tài, đồng thời cũng là nguyên lý thiết kế xuyên suốt toàn hệ thống được xác định như sau: toàn bộ thao tác cho nội dung đều sẽ được quan sát trực quan, người dùng tương tác trực tiếp với nội dung trên màn hình hiển thị. Đây chính là điểm quan trọng để hướng tới sự tiện lợi cho người dùng.
+
+Nghiên cứu nhắm tới cụ thể hoá nguyên lý này thành ba lớp, lớp thứ nhất giải quyết các nội dung đang chạy: thêm, sửa, xoá khối nội dung, kéo thả để thay đổi thứ tự và cho người xem trực tiếp thấy được kết quả của các thao tác mình đang làm. Lớp thứ hai là các khung nội dung mẫu phục vụ tái sử dụng, mỗi khung mẫu sẽ có một dạng cấu trúc riêng và chứa các vùng nội dung tương ứng. Người soạn nội dung cũng có thể xem mã nguồn của những khung có sẵn để tự tạo mẫu khung mới theo ý muốn bằng trình soạn thảo được tích hợp, và hệ thống cũng hỗ trợ lưu những mẫu khung tuỳ chỉnh đó cho các lần dùng sau. Lớp cuối cùng là địa chỉ và hiển thị, các trang được tạo đều sẽ yêu cầu viết mô tả ngắn, tên trang và đường link chỉ dẫn, ngoài ra người soạn phải tuỳ chỉnh được trạng thái hiển thị của trang, tránh hiển thị các trang chưa hoàn thiện.
+
+1.4. Mục tiêu
+
+Từ các yêu cầu nghiệp vụ đã phân tích, đề tài xác định ra được năm mục tiêu chính đi kèm với năm tiêu chí kết quả có thể kiểm chứng. Các mục tiêu này được chắt lọc trong quá trình xây dựng và khảo sát yêu cầu nghiệp vụ của ứng dụng. Bảng 1.2 sẽ trình bày chi tiết các mục tiêu cùng tiêu chí đánh giá kết quả đạt được.
+
+Mục tiêu
+Tiêu chí kết quả
+
+Về nội dung
+Người soạn có thể tạo, xem, sửa, xoá và sắp xếp các trang, các khối trực tiếp trên giao diện hiển thị của ứng dụng.
+
+Về mẫu
+Các mẫu nội dung có sẵn phải sử dụng được, phải điền được nội dung vào mẫu, phải lưu và hiển thị được sau khi đã lưu. Mẫu tự tạo cũng phải được lưu vào hệ thống để người dùng tiếp tục sử dụng.
+
+Về logic
+Các trang được tạo được mở theo đúng đường link đã được điền, các tính năng phải hoạt động đúng theo mô tả luồng làm việc. Cần có các tính năng quản lý tài khoản cơ bản.
+
+Về bảo mật
+Trang quản trị được bảo vệ bằng xác thực tài khoản, giữ tính bảo mật cho thông tin tài khoản truy cập. Thực hiện phòng chống những phương pháp chống phá bằng mã độc để đảm bảo nội dung sạch.
+
+Về vận hành và kiểm thử
+Hệ thống chạy trên tên miền, quy trình triển khai không được gián đoạn.
+
+Bảng 1.2. Mục tiêu đề ra cho hệ thống
+
+1.5. Đối tượng và phạm vi đề tài
+
+1.5.1. Đối tượng
+
+Về đối tượng người dùng, hệ thống nhắm tới các doanh nghiệp với quy mô trung bình – nhỏ, người soạn là chủ cơ sở hoặc nhân viên phụ trách nội dung. Họ cần biết tiêu đề trang, câu mô tả, ảnh và các nội dung liên quan. Màn hình họ dùng là màn hình quản trị, form tạo và form sửa trang, danh sách khối và bản xem trước nội dung.
+
+Khách là người mở website để xem các thông tin về doanh nghiệp hay tổ chức. Họ dùng menu và xem thông tin của các trang đã được xuất bản.
+
+1.5.2. Phạm vi đề tài
+
+Phạm vi chức năng của hệ thống là website giới thiệu thông tin: kênh xem, người soạn đã có tài khoản, dữ liệu trên PostgreSQL, bản chạy trên một máy host ảo và mở qua một tên miền. Ảnh tải lên hiện tại sẽ được đưa vào bộ nhớ của hệ thống.
+
+Khối chức năng
+Nội dung chính
+
+Nội dung
+Trang, khối, các mẫu nội dung, mẫu tự tạo
+
+Xuất bản
+Quyết định trang được hiển thị hay ở trong trạng thái đang chỉnh sửa
+
+Menu
+Trang chủ cố định, các trang đang bật, sắp xếp theo thứ tự bởi người soạn nội dung
+
+Tài khoản
+Đăng nhập, đăng xuất, đổi mật khẩu tài khoản đang dùng. Đặt lại mật khẩu đã quên. Quản trị viên có thể đặt lại mật khẩu cho các tài khoản khác (trừ một quản trị viên khác).
+
+Ảnh
+Tải ảnh đúng định dạng JPG, PNG, WEBP, GIF, tối đa 5MB, lưu trực tiếp vào bộ nhớ của hệ thống.
+
+Trang khách nhận HTML
+Hàm lấy các thông tin được điền vào ô nội dung và ghép nó với mẫu, tiến hành vẽ trang và hiển thị kết quả sau khi ghép.
+
+Bảng 1.3. Phạm vi đề tài
+
+1.6. Phương pháp

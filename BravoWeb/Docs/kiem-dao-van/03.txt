@@ -1,0 +1,60 @@
+Phần 03/24
+
+Đề tài đi bốn bước: nêu việc của cơ sở, chốt mô hình dữ liệu, lập trình theo từng lát đã chạy được, rồi tiến hành triển khai và kiểm thử để đối chiếu với các mục tiêu đề ra. Quy trình gồm sáu giai đoạn nối tiếp: (1) tham khảo xu hướng xử lý web của cơ sở nhỏ và các cách đang dùng; (2) phân tích nghiệp vụ và đặc tả yêu cầu; (3) thiết kế cơ sở dữ liệu PostgreSQL cho trang, khối, mẫu và tài khoản, cùng các luồng đăng nhập, tạo trang, thêm khối, khách xem theo đường dẫn, tải ảnh và sắp xếp khối, trong một ứng dụng web mà trang khách và khu soạn nằm cùng một tiến trình; (4) cài đặt trên .NET 9 và ASP.NET Core, truy cập dữ liệu bằng Entity Framework Core, giao diện Razor, soạn mẫu thô bằng Monaco Editor, phiên đăng nhập bằng cookie và mật khẩu lưu ở dạng đã băm bằng PBKDF2; (5) kiểm thử trên bản chạy; (6) tổng hợp các thư viện cần thiết và triển khai ứng dụng.
+
+1.7. Tham khảo các giải pháp liên quan
+
+Bảng 1.1 cho thấy các CMS có sẵn đã xử lý được phần lớn yêu cầu của nghiệp vụ nên nghiên cứu không cố gắng khai thác những chức năng mà họ chưa có. Chỗ Atria muốn học hỏi và làm tốt hơn nằm ở sự tiện lợi mang tới cho người soạn làm việc hằng ngày. Ở Umbraco hay Orchard Core, người soạn thường điền nội dung trong khu quản trị rồi mở trang thật để xem kết quả. Atria cho phép họ chọn mẫu rồi gõ thẳng lên bản xem trước, nên chữ và ảnh hiện ngay trong bố cục thật của mẫu.
+
+Ở phía người xem, bố cục nằm trong mẫu, còn chữ và ảnh của từng khối được điền vào chỗ trống lúc có người truy cập trang web. Một mẫu vì vậy dùng lại được cho nhiều khối, và sửa các dòng nội dung không làm xê dịch khung của trang. Trong trường hợp người soạn muốn tự biên một khung nội dung theo ý thích, hệ thống cũng có thể cung cấp công cụ viết HTML rồi lưu thành mẫu mới, không phải viết theme hay cài thêm plugin. Menu đọc danh sách trang đang xuất bản theo thứ tự đã sắp, và trang nháp nằm ngoài menu cho tới khi được bật. Người soạn chỉ cần làm quen với ba khái niệm là trang, khối và mẫu.
+
+Bên phía người triển khai, một tiến trình .NET 9 và một cơ sở dữ liệu PostgreSQL đã đủ để chạy cả trang khách lẫn khu quản trị. Hướng tới giải pháp giảm thiểu chi phí cho bên duy trì.
+
+1.8. Cấu trúc đồ án
+
+Báo cáo đồ án được bố cục thành bốn chương. Chương 1 giới thiệu bối cảnh, bài toán, mục tiêu, phạm vi của đề tài và phương pháp nghiên cứu đề tài. Chương 2 trình bày cơ sở lý thuyết về hệ thống quản trị nội dung, quản lý phần mềm, cơ sở dữ liệu và các công nghệ liên quan. Chương 3 ghi lại kết quả phân tích và thiết kế hệ thống, bao gồm kiến trúc tổng thể và thiết kế cơ sở dữ liệu. Chương 4 mô tả quá trình cài đặt các thành phần chính của hệ thống, kết quả triển khai và kiểm thử sau khi deploy tiến trình sau đó đánh giá tổng quan hệ thống; và cuối cùng là phần kết luận để tổng kết các kết quả đã đạt được cũng như đề xuất các hướng khả thi để tiếp tục phát triển hệ thống.
+
+CHƯƠNG 2. CƠ SỞ LÝ THUYẾT VÀ CÔNG NGHỆ
+
+2.1. Cơ sở lý thuyết về hệ thống quản lý nội dung
+
+2.1.1. Định nghĩa CMS
+
+Hệ quản trị nội dung, viết tắt là CMS, là phần mềm dùng để tạo, sửa, sắp xếp và công bố nội dung của một website. Các phần mềm CMS thường sẽ cung cấp sẵn cơ sở để hỗ trợ người sử dụng trong quá trình viết trang web
+
+Một CMS thường có ba phần việc. Phần soạn là nơi người quản trị tạo trang và nhập nội dung. Phần lưu là nơi nội dung nằm trong cơ sở dữ liệu và ảnh nằm trên đĩa. Phần xuất bản là lúc khách vào một địa chỉ, hệ thống đọc dữ liệu đã lưu và ghép thành HTML.
+
+2.1.2. Các tính năng cơ bản của CMS
+
+Nhóm việc
+Atria đang làm
+
+Trang và đường dẫn
+Tạo, sửa, xóa trang theo slug. Bật hoặc tắt xuất bản.
+
+Khối nội dung
+Thêm, sửa, xóa khối. Kéo thả để đổi thứ tự. Lưu nhật ký chi tiết các thay đổi.
+
+Mẫu trình bày
+18 mẫu dùng lại. Chỗ trống {{KHOA}} được điền bằng DataJson.
+
+Soạn thảo
+Gõ trên bản xem trước. Mẫu Trống mở Monaco Editor.
+
+Tệp đính kèm
+Tải JPG, PNG, WEBP, GIF, tối đa 5MB, lưu vào uploads.
+
+Điều hướng
+Menu lấy Trang chủ và các trang đã xuất bản, theo thứ tự kéo.
+
+Tài khoản
+Đăng nhập, đăng xuất, đổi mật khẩu tài khoản đang dùng. Tạo tài khoản.
+
+SEO
+Tiêu đề và mô tả ngắn trên từng trang slug.
+
+Bảng 2.1. Các nhóm việc thường có của CMS và tình trạng trong Atria
+
+2.1.3. Mô hình kiến trúc CMS của Atria
+
+Atria là một tiến trình ASP.NET Core. Tiến trình này phục vụ cả trang khách và khu quản trị, và nối tới một PostgreSQL. Với một website chỉ có một kênh xem, doanh nghiệp chỉ cần chạy một ứng dụng và một cơ sở dữ liệu.

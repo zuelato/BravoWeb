@@ -1,0 +1,68 @@
+Phần 23/24
+
+Sau quá trình nghiên cứu và thực hành, Atria đã chạy được như một CMS nhỏ cho website giới thiệu của doanh nghiệp. Người soạn đăng nhập, tạo trang, gắn khối, sửa chữ và ảnh, sau đó hoàn tất xuất bản. Bảng K.1 sẽ đối chiếu mục tiêu đề ra với kết quả đạt được. Màn hình trang khách và các lần mở thử nằm ở chương 4. Bản chạy đặt trên máy Ubuntu ảo và mở qua tên miền.
+
+Mục tiêu
+Tiêu chí đề ra
+Kết quả thực tế
+
+Về nội dung
+Người soạn có thể tạo, xem, sửa, xoá và sắp xếp các trang, các khối trực tiếp trên giao diện hiển thị của ứng dụng.
+Đã có đủ các tính năng mà mục tiêu đề ra.
+
+Về mẫu
+Các mẫu nội dung có sẵn phải sử dụng được, phải điền được nội dung vào mẫu, phải lưu và hiển thị được sau khi đã lưu. Mẫu tự tạo cũng phải được lưu vào hệ thống để người dùng tiếp tục sử dụng.
+Các mẫu có thể sử dụng và tái sử dụng trên mọi trang được tạo. Mẫu tự tạo cũng được lưu lại để tái sử dụng.
+
+Về logic
+Các trang được tạo được mở theo đúng đường link đã được điền, các tính năng phải hoạt động đúng theo mô tả luồng làm việc. Cần có các tính năng quản lý tài khoản cơ bản.
+Logic luồng làm việc đúng. Quản trị viên có thể thêm tài khoản mới, đặt lại mật khẩu cho các tài khoản quyền thấp hơn. Người soạn nội dung quên mật khẩu thì có thể đặt lại mật khẩu bằng xác thực email. Đã có phân quyền cơ bản cho 2 vai trò.
+
+Về bảo mật
+Trang quản trị được bảo vệ bằng xác thực tài khoản, giữ tính bảo mật cho thông tin tài khoản truy cập. Thực hiện phòng chống những phương pháp chống phá bằng mã độc để đảm bảo nội dung sạch.
+Chỉ tài khoản quản trị viên hoặc người soạn nội dung mới được phép vào trang quản trị. Thông tin mật khẩu tài khoản không được phép truy cập dù là tài khoản quản trị. Đã có phương pháp an toàn chống injection.
+
+Về vận hành và kiểm thử
+Hệ thống chạy trên tên miền, quy trình triển khai không được gián đoạn.
+Deploy thành công hệ thống, truy cập bằng đường dẫn: https://atria.lumichilia.io.vn/
+
+Bảng K.1. Đối chiếu mục tiêu với kết quả
+
+2. Hạn chế
+
+Dù các tính năng cốt lõi đã được hoàn thành, hệ thống vẫn không tránh khỏi được những thiếu sót và hạn chế. Bảng K.2 sẽ gói gọn lại những hạn chế còn tồn tại trong hệ thống
+
+Hạn chế
+Tính năng hiện tại
+
+Chưa hoàn tác
+Nhật ký chỉ để xem trường đã đổi.
+
+Chưa có thư viện ảnh
+Mỗi khối giữ đường dẫn ảnh của chính nó, ảnh được lưu trực tiếp vào bộ nhớ của hệ thống
+
+Chưa có menu nhiều cấp
+Menu là danh sách phẳng các trang đang xuất bản.
+
+Chưa duyệt bài, chưa hẹn giờ
+Hoàn tất xuất bản sẽ cập nhật lên bản cuối của web ngay lập tức.
+
+Bảng K.2. Các hạn chế trong hệ thống
+
+Atria hiện chưa có nút hoàn tác. Người soạn muốn trả một câu về bản cũ vẫn phải tự chỉnh thông tin trên mẫu. Phía xuất bản cũng chưa có luồng duyệt thông tin, bất cứ quản trị viên hay người soạn nội dung nào, dù được truy vết rõ ràng, cũng vẫn có thể ngay lập tức đẩy bản xuất bản lên bản chính của trang web khi xác nhận.
+
+Ảnh tải lên được nằm trong wwwroot/uploads, tức được lưu trực tiếp trên máy chủ đang host ứng dụng, điều này mang tới vài vấn đề lớn:
+
+Thứ nhất, khi mở rộng ứng dụng và muốn cho phép tăng dung lượng ảnh tải lên để cải thiện chất lượng hình ảnh trên trang web, bộ nhớ của máy host sẽ dần dần bị đầy, dẫn tới việc càng mở rộng ra với số lượng trang, khối nội dung và hình ảnh tăng lên theo cấp số nhân và chiếm nhiều bộ nhớ.
+
+Thứ hai, luồng tải ảnh lên hiện tại chỉ đơn giản là tải ảnh lên, và hệ thống ghép ảnh vào ô mục tiêu, thiếu đi tính tái sử dụng. Việc tích hợp một hệ thống thư viện ảnh nhỏ không những sẽ giúp cải thiện vấn đề này, mà còn tiện lợi hơn nhiều khi người soạn muốn dùng các hình ảnh đã có cho các hạng mục tương tự nội dung.
+
+3. Hướng phát triển
+
+Việc gần nên làm trên chính mô hình hiện có: Thêm nút hoàn tác cho những lần sửa mà ChangesJson còn đủ giá trị cũ. Thêm một thư viện ảnh đọc thư mục uploads, để khối mới chọn ảnh đã có. Mặc dù việc đầy bộ nhớ do lưu ảnh sẽ không xảy ra trong một thời gian rất dài, thậm chí có thể sẽ không xảy ra tuỳ thuộc vào hạ tầng máy chủ của doanh nghiệp, nhưng việc tham khảo một dịch vụ lưu trữ tự host như minIO sẽ là một hướng phát triển tốt.
+
+Việc trung hạn là menu cha con và một mục riêng cho việc chỉ hiển thị trên menu, tách khỏi bản xem ở trang thông thường. Thêm bước duyệt đơn giản: trang nháp, trang chờ, trang đã xuất bản. Các bước này vẫn dùng SitePage và ContentFragment, chỉ thêm trạng thái và màn hình.
+
+Việc xa hơn, nếu Atria phục vụ thêm một kênh đọc khác, là một API chỉ đọc các trang đã xuất bản, và hệ thống đa ngôn ngữ cho trang.
+
+4. Lời kết

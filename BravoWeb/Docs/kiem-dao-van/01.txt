@@ -1,0 +1,34 @@
+Phần 01/24
+
+CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI
+
+1.1. Lý do chọn đề tài
+
+Các doanh nghiệp nhỏ như phòng khám tư, studio chụp ảnh, cửa hàng vài nhân viên hay công ty dịch vụ chừng vài chục người thường có một website để khách đọc. Khách mở trang xem dịch vụ nào đang có, giá nào đang áp, giờ mở cửa và số điện thoại. Những dòng này được thay đổi thường xuyên theo nội dung công việc của chính cơ sở đó. Thứ Năm phòng khám thêm một buổi khám tối. Studio sửa ba mức giá trước đợt chụp cuối tháng. Cửa hàng thay ảnh banner khi có mẫu hàng mới.
+
+Người giữ các thông tin ấy là chủ cơ sở hoặc một nhân viên kiêm nhiệm, viết mã và lập trình nằm ngoài việc hằng ngày của họ. Khi website là một bộ tệp HTML dựng sẵn, sửa giờ khám có nghĩa là mở đúng tệp, sửa dòng chữ, kiểm tra lại trang, rồi đưa bản mới lên máy chủ. Quá trình này mất quá nhiều thời gian mà lại còn đòi hỏi kiến thức về mã nguồn của những người quản lý, hơn nữa trong khoảng thời gian chờ đưa những thông tin đã được cập nhật lên, rất có khả năng phía khách hàng nhận được thông tin sai lệch, khiến cả đôi bên đều không đạt được mong muốn về dịch vụ.
+
+Quá trình phân tích nghiệp vụ của đề tài gọi tình huống này là P1, sửa nội dung trong ngày. P1 xảy ra với bất kỳ dòng chữ hoặc ảnh nào khách đang đọc: banner, câu giới thiệu, bảng giá, địa chỉ, số điện thoại. Mỗi lần P1 được xử lý muộn, website và thông tin thực tế lại đưa ra các giá trị khác nhau.
+
+P2 là việc một kiểu trình bày phải xuất hiện ở nhiều chỗ, với chữ và ảnh khác nhau. Studio có khối ba gói giá trên trang chủ và một khối ba gói trên trang dịch vụ. Cấu trúc của chúng đều giống nhau, tên thông tin và báo giá, nhưng nội dung thì khác. Với mỗi trang con mà phía cung cấp dịch vụ muốn thêm mà muốn tái sử dụng những yếu tố cũ, người lập trình sẽ lại phải nhân bản mã nguồn đó và thay đổi nội dung trong code.
+
+Cửa hàng gặp P2 khi cùng một dải mở đầu, gồm ảnh nền, tiêu đề và một nút, được dùng cho trang chủ và trang khuyến mãi. Ảnh và câu chữ đổi theo đợt. Khung thì giữ. Chép nguyên đoạn HTML làm hai việc này dính vào nhau: sửa câu chữ vô tình sửa cả khung, sửa khung thì phải nhớ mọi trang đã chép.
+
+P3 là thêm một trang với địa chỉ riêng. Cửa hàng muốn trang khuyến mãi cuối tuần mở bằng đường dẫn ngắn, ví dụ /khuyen-mai, và muốn mục đó xuất hiện trên menu. Với bộ tệp HTML, thêm trang là thêm một tệp và sửa tay liên kết ở đầu trang và chân trang, cũng phải cấu hình controller để tới đúng đích. Quên một liên kết thì khách không thấy trang mới. Sửa nhầm liên kết thì menu trỏ vào trang khác.
+
+P4 đi kèm P3. Bảng giá đang sửa dở vẫn có thể bị khách mở, nếu địa chỉ cũ còn sống hoặc menu vẫn còn mục đó. Phòng khám soạn giờ khám tối từ trưa, trong khi buổi sáng khách vẫn vào web. Trang đang soạn cần biến khỏi menu và khỏi địa chỉ công khai cho tới khi người soạn bật cho xem. Gỡ tệp bằng tay dễ sót một đường link ở chân trang.
+
+1.2. Hiện trạng của các vấn đề trên
+
+Cách thứ nhất là giữ website thành các tệp HTML, CSS, JavaScript và ảnh. Máy chủ gửi gần như nguyên tệp cho trình duyệt. Trang nào đã dựng xong thì mở nhanh, vì máy chủ không ghép nội dung lúc có khách. P1, P2, P3 và P4 đều rơi vào người giữ máy chủ: sửa từng tệp, chép đoạn HTML, thêm liên kết, gỡ liên kết. Người phụ trách nội dung mô tả việc cần đổi, rồi chờ bản mới.
+
+Cách thứ hai là thuê người làm web theo lần. Một dòng thông tin cũng là một lần nhắn, một lần chờ, một lần trả công. Cơ sở nhỏ đi theo cách này khi website ít đổi. Khi bảng giá và ảnh đổi theo tuần, số lần chờ tăng theo số lần sửa. Mỗi nơi trả một mức khác nhau, lịch của trang web vì vậy đi sau lịch thực tế.
+
+Cách thứ ba là dùng một CMS có sẵn [2]. WordPress là phần mềm mã nguồn mở để tạo website, blog hoặc ứng dụng [3]. Giao diện đổi theo theme, chức năng thêm theo plugin. Joomla [4] và Drupal [5] cùng nhóm này: người nhập liệu làm việc trong khu quản trị, phần mở rộng nằm ngoài lõi. Với P1, người soạn có thể sửa bài trong khu quản trị mà không mở tệp theme mỗi lần đổi một câu. Phần đề tài cần nhìn khi học cách ghép trang thì lại nằm trong quy ước riêng của theme và của bảng do sản phẩm đó tạo ra.
+
+Trên .NET cũng có CMS dựng sẵn. Umbraco xếp nội dung theo cây tài liệu và kiểu tài liệu [6]. Orchard Core là CMS trên .NET, chức năng chia theo module [7]. Cơ sở nào có nhiều kiểu bài khác nhau thì dùng được cây đó. Phòng khám trong đề tài có vài trang và vài khối. Mang theo cả cây kiểu tài liệu thì phần phải học rộng hơn phần cơ sở này dùng hằng ngày.
+
+Hành động
+Tệp HTML
+CMS phổ biến
+CMS .NET nhiều kiểu nội dung

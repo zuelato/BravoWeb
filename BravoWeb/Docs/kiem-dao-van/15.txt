@@ -1,0 +1,314 @@
+Phần 15/24
+
+PageId rỗng có nghĩa là khối thuộc trang chủ. TemplateId rỗng có nghĩa là khối soạn thô, HTML nằm trên chính khối. Hai cột này cố ý cho phép rỗng, để một khối vẫn hợp lệ khi chưa gắn trang hoặc chưa gắn mẫu.
+
+3.5.2. Từ điển dữ liệu
+
+Kiểu cột dưới đây viết theo PostgreSQL, đúng nhà cung cấp mà migration đang dùng. Khóa chính các bảng là Id, số nguyên tự tăng.
+
+Cột
+Kiểu
+Ràng buộc
+Ý nghĩa
+
+Id
+integer
+Khóa chính
+Mã tài khoản.
+
+Username
+varchar(100)
+Bắt buộc, duy nhất
+Tên đăng nhập.
+
+PasswordHash
+text
+Bắt buộc
+Mật khẩu đã băm kèm muối.
+
+Email
+varchar(255)
+Bắt buộc, duy nhất
+Email của tài khoản.
+
+Role
+varchar(50)
+Bắt buộc
+Admin hoặc Editor.
+
+IsActive
+boolean
+Bắt buộc
+Tài khoản còn được phép đăng nhập hay không.
+
+CreatedAt
+timestamp
+Bắt buộc
+Lúc tạo tài khoản.
+
+LastLoginAt
+timestamp
+Được trống
+Lần đăng nhập gần nhất.
+
+Bảng 3.25. Từ điển dữ liệu User
+
+Cột
+Kiểu
+Ràng buộc
+Ý nghĩa
+
+Id
+integer
+Khóa chính
+Mã trang.
+
+Slug
+varchar(100)
+Bắt buộc, duy nhất
+Đoạn đường dẫn, ví dụ gioi-thieu.
+
+Title
+varchar(200)
+Bắt buộc
+Tiêu đề hiện trên menu.
+
+MetaTitle
+varchar(200)
+Được trống
+Tiêu đề thẻ title. Trống thì dùng tiêu đề trang.
+
+MetaDescription
+varchar(300)
+Được trống
+Mô tả ngắn trong thẻ meta.
+
+IsPublished
+boolean
+Bắt buộc
+Đang xuất bản hay không.
+
+CreatedById
+integer
+Khóa ngoại User, được trống
+Người tạo. Xóa user này bị chặn nếu còn trang trỏ tới.
+
+UpdatedById
+integer
+Khóa ngoại User, được trống
+Người sửa cuối. Xóa user thì cột này về rỗng.
+
+CreatedAt
+timestamp
+Bắt buộc
+Lúc tạo trang.
+
+UpdatedAt
+timestamp
+Được trống
+Lúc sửa gần nhất.
+
+Bảng 3.26. Từ điển dữ liệu SitePage
+
+Cột
+Kiểu
+Ràng buộc
+Ý nghĩa
+
+Id
+integer
+Khóa chính
+Mã khối.
+
+Name
+varchar(100)
+Bắt buộc
+Tên khối trong khu quản trị.
+
+HtmlContent
+text
+Bắt buộc
+HTML thô, hoặc chú thích khi khối dùng mẫu.
+
+CssContent
+text
+Được trống
+CSS của khối soạn thô.
+
+JsContent
+text
+Được trống
+JavaScript của khối soạn thô.
+
+DisplayOrder
+integer
+Bắt buộc
+Thứ tự trên trang. Số nhỏ hiện trước.
+
+PageId
+integer
+Khóa ngoại SitePage, được trống
+Trang chứa khối. Trống nghĩa là trang chủ. Xóa trang thì xóa khối.
+
+TemplateId
+integer
+Khóa ngoại CustomTemplate, được trống
+Mẫu đang dùng. Trống nghĩa là soạn thô. Xóa mẫu thì cột này về rỗng.
+
+DataJson
+text
+Được trống
+Chuỗi JSON các cặp khóa và giá trị để điền vào mẫu.
+
+CreatedById
+integer
+Khóa ngoại User, được trống
+Người tạo khối.
+
+UpdatedById
+integer
+Khóa ngoại User, được trống
+Người sửa khối lần cuối.
+
+CreatedAt
+timestamp
+Bắt buộc
+Lúc tạo khối.
+
+UpdatedAt
+timestamp
+Được trống
+Lúc sửa gần nhất.
+
+Bảng 3.27. Từ điển dữ liệu ContentFragment
+
+Cột
+Kiểu
+Ràng buộc
+Ý nghĩa
+
+Id
+integer
+Khóa chính
+Mã mẫu.
+
+Name
+varchar(100)
+Bắt buộc
+Tên mẫu, ví dụ Mở đầu, Dịch vụ.
+
+Icon
+varchar(10)
+Được trống
+Ký hiệu hiện trên thẻ chọn mẫu.
+
+Description
+varchar(200)
+Được trống
+Một câu mô tả mẫu.
+
+HtmlContent
+text
+Được trống
+HTML có các chỗ {{KHOA}}.
+
+CssContent
+text
+Được trống
+CSS riêng của mẫu. 18 mẫu hiện để trống, dùng blocks.css chung.
+
+JsContent
+text
+Được trống
+JavaScript của mẫu, nếu có.
+
+CreatedAt
+timestamp
+Bắt buộc
+Lúc dòng mẫu được tạo.
+
+Bảng 3.28. Từ điển dữ liệu CustomTemplate
+
+Cột
+Kiểu
+Ràng buộc
+Ý nghĩa
+
+Id
+integer
+Khóa chính
+Mã dòng nhật ký.
+
+CreatedAt
+timestamptz
+Bắt buộc
+Lúc ghi. Màn nhật ký lấy 400 dòng mới nhất theo cột này.
+
+UserId
+integer
+Được trống, không khóa ngoại
+Mã tài khoản tại lúc ghi.
+
+ActorName
+varchar(100)
+Bắt buộc
+Tên đăng nhập lưu kèm, còn đọc được khi tài khoản không còn.
+
+Action
+varchar(40)
+Bắt buộc
+Tạo, Sửa, Xóa hoặc Đổi thứ tự.
+
+PageTitle
+varchar(200)
+Bắt buộc
+Tiêu đề trang lúc ghi. Trang chủ ghi «Trang chủ».
+
+Slug
+varchar(120)
+Bắt buộc
+Đường dẫn lúc ghi. Trang chủ là /.
+
+PageId
+integer
+Được trống, không khóa ngoại
+Trang liên quan. Trống khi thao tác trên trang chủ.
+
+FragmentId
+integer
+Được trống, không khóa ngoại
+Khối liên quan. Trống khi thao tác trên trang.
+
+BlockName
+varchar(120)
+Bắt buộc
+Tên khối đi kèm dòng nhật ký.
+
+ChangesJson
+text
+Bắt buộc
+Mảng JSON. Mỗi phần tử có trường, giá trị trước và giá trị sau.
+
+Bảng 3.29. Từ điển dữ liệu ContentRevisions
+
+3.6. Thiết kế luồng xử lý
+
+3.6.1. Thứ tự khớp đường dẫn
+
+Một địa chỉ có thể giống cả đường quản trị lẫn slug. Ví dụ chữ admin vừa là cổng quản trị vừa có thể bị ai đó đặt làm slug. Chương trình khớp theo thứ tự cố định trong Program.cs. Biểu đồ hoạt động ngay sau đây vẽ thứ tự đó.
+
+Hình 3.11. Biểu đồ hoạt động khớp đường dẫn
+
+Route MVC được khai báo trước route {slug}. Vì vậy /SitePages, /Content-Fragments và /Auth/Login không bị hiểu thành một trang nội dung. Route /admin đứng trước route slug. DynamicPageController vẫn kiểm tra thêm một lần: nếu slug bằng admin thì trả không tìm thấy, dù yêu cầu có lọt tới controller.
+
+3.6.2. Luồng đăng nhập
+
+Hình 3.12. Biểu đồ tuần tự đăng nhập
+
+Người dùng chỉ cần nhớ /admin. Hệ thống tự đưa sang form khi chưa có phiên. Đăng nhập đúng thì cookie mang theo mã người dùng, tên đăng nhập, email và vai trò.
+
+Form nhận tên, mật khẩu và token chống giả mạo. Máy chủ tìm tài khoản theo tên. Mật khẩu vừa gõ được băm lại với muối nằm trong PasswordHash, rồi so từng byte. Sai tên hoặc sai mật khẩu thì form ở lại và cookie không được ghi. Đúng thì LastLoginAt được cập nhật và cookie được phát hành. Cookie mang mã người dùng, tên đăng nhập, email và vai trò, hạn bảy ngày, gia hạn khi còn thao tác. Trình duyệt được chuyển tới trang tổng quan. Đăng xuất xóa cookie, lần mở /admin sau đó trở lại form.
+
+3.6.3. Luồng tạo trang
+
+Hình 3.13. Biểu đồ tuần tự tạo trang
