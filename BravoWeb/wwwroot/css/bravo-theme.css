@@ -947,6 +947,20 @@ a:hover {
     margin-bottom: var(--spacing-md);
 }
 
+.cms-form .form-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0;
+}
+
+.cms-form .form-check input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    margin: 0;
+}
+
 .cms-form input:not([type=hidden]):not([type=checkbox]),
 .cms-form textarea,
 .cms-form select {

@@ -5,33 +5,23 @@ namespace BravoWeb.Services;
 
 public class SmtpMailSender : IMailSender
 {
-    private readonly IConfiguration _configuration;
+    private readonly SmtpSettingsStore _settings;
 
-    public SmtpMailSender(IConfiguration configuration)
+    public SmtpMailSender(SmtpSettingsStore settings)
     {
-        _configuration = configuration;
+        _settings = settings;
     }
 
     public async Task SendAsync(string to, string subject, string text)
     {
-        var host = _configuration["Smtp:Host"];
-        if (string.IsNullOrWhiteSpace(host))
+        var smtp = _settings.Current();
+        if (!smtp.IsReady)
             throw new InvalidOperationException("SMTP is not configured");
 
-        var port = _configuration.GetValue("Smtp:Port", 587);
-        var user = _configuration["Smtp:User"];
-        var password = _configuration["Smtp:Password"];
-        var from = _configuration["Smtp:From"];
-        if (string.IsNullOrWhiteSpace(from))
-            from = user;
-        if (string.IsNullOrWhiteSpace(from))
-            throw new InvalidOperationException("SMTP is not configured");
-
-        var enableSsl = _configuration.GetValue("Smtp:EnableSsl", true);
-        using var message = new MailMessage(from, to, subject, text);
-        using var client = new SmtpClient(host, port) { EnableSsl = enableSsl };
-        if (!string.IsNullOrWhiteSpace(user))
-            client.Credentials = new NetworkCredential(user, password ?? "");
+        using var message = new MailMessage(smtp.FromAddress, to, subject, text);
+        using var client = new SmtpClient(smtp.Host, smtp.Port) { EnableSsl = smtp.EnableSsl };
+        if (!string.IsNullOrWhiteSpace(smtp.User))
+            client.Credentials = new NetworkCredential(smtp.User, smtp.Password ?? "");
 
         await client.SendMailAsync(message);
     }

@@ -23,6 +23,9 @@ builder.Services.AddRazorPages(options =>
 });
 builder.Services.AddSingleton<TemplateRenderer>();
 builder.Services.AddScoped<UserAuthenticationService>();
+builder.Services.AddSingleton(sp => new SmtpSettingsStore(
+    sp.GetRequiredService<IConfiguration>(),
+    sp.GetRequiredService<IHostEnvironment>().ContentRootPath));
 builder.Services.AddScoped<IMailSender, SmtpMailSender>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<PasswordResetService>();

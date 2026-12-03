@@ -11,11 +11,13 @@ namespace BravoWeb.Controllers
     {
         private readonly UserAuthenticationService _auth;
         private readonly PasswordResetService _resets;
+        private readonly SmtpSettingsStore _smtp;
 
-        public AccountController(UserAuthenticationService auth, PasswordResetService resets)
+        public AccountController(UserAuthenticationService auth, PasswordResetService resets, SmtpSettingsStore smtp)
         {
             _auth = auth;
             _resets = resets;
+            _smtp = smtp;
         }
 
         [HttpGet]
@@ -62,6 +64,30 @@ namespace BravoWeb.Controllers
             }
 
             TempData["Notice"] = "Đã tạo tài khoản " + result.User!.Username + ".";
+            return RedirectToAction(nameof(ChangePassword));
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveSmtp([Bind(Prefix = "Smtp")] SmtpSettingsViewModel model)
+        {
+            if (string.IsNullOrWhiteSpace(model.From) && string.IsNullOrWhiteSpace(model.User))
+                ModelState.AddModelError("Smtp.From", "Nhập email người gửi.");
+
+            if (!ModelState.IsValid)
+                return View(nameof(ChangePassword), await Page(smtp: model));
+
+            _smtp.Save(new SmtpSettings
+            {
+                Host = model.Host,
+                Port = model.Port,
+                User = model.User ?? "",
+                Password = model.Password ?? "",
+                From = model.From ?? "",
+                EnableSsl = model.EnableSsl
+            });
+            TempData["Notice"] = "Đã lưu máy chủ gửi thư. Bấm Gửi OTP để nhận mã.";
             return RedirectToAction(nameof(ChangePassword));
         }
 
@@ -146,7 +172,8 @@ namespace BravoWeb.Controllers
             int? reset = null,
             string? step = null,
             ChangePasswordViewModel? password = null,
-            CreateAccountViewModel? create = null)
+            CreateAccountViewModel? create = null,
+            SmtpSettingsViewModel? smtp = null)
         {
             var isAdmin = User.IsAdmin();
             var actorId = User.GetUserId();
@@ -157,11 +184,25 @@ namespace BravoWeb.Controllers
                 resetStep = step == "password" && verified ? "password" : "otp";
             }
 
+            var mail = _smtp.Current();
+            var smtpForm = smtp ?? new SmtpSettingsViewModel
+            {
+                Host = string.IsNullOrWhiteSpace(mail.Host) ? "smtp.gmail.com" : mail.Host,
+                Port = mail.Port is > 0 and <= 65535 ? mail.Port : 587,
+                User = mail.User,
+                From = string.IsNullOrWhiteSpace(mail.From) ? mail.User : mail.From,
+                EnableSsl = mail.EnableSsl
+            };
+            smtpForm.Password = "";
+            smtpForm.HasPassword = !string.IsNullOrEmpty(mail.Password);
+
             return new AccountPageViewModel
             {
                 IsAdmin = isAdmin,
                 Password = password ?? new ChangePasswordViewModel(),
                 Create = create ?? new CreateAccountViewModel(),
+                Smtp = smtpForm,
+                MailReady = mail.IsReady,
                 Accounts = isAdmin ? await _auth.ListAccountsAsync() : new List<AccountSummary>(),
                 ResetTargetId = isAdmin ? reset : null,
                 ResetStep = resetStep
@@ -182,7 +223,7 @@ namespace BravoWeb.Controllers
             "Role is invalid" => "Chỉ được chọn Quản trị viên hoặc Biên tập viên.",
             "User created successfully" => "Đã tạo tài khoản.",
             PasswordResetService.SentToActor => "Mã OTP 6 số đã được gửi tới email của bạn.",
-            PasswordResetService.SmtpMissing => "Chưa cấu hình SMTP. Điền Smtp trong appsettings.json.",
+            PasswordResetService.SmtpMissing => "Chưa cấu hình SMTP. Điền máy chủ gửi thư trong mục Gửi email OTP.",
             PasswordResetService.SendFailed => "Không gửi được email. Kiểm tra máy chủ SMTP.",
             PasswordResetService.CodeInvalid => "Mã OTP không đúng.",
             PasswordResetService.CodeExpired => "Mã OTP đã hết hạn.",
@@ -199,6 +240,8 @@ namespace BravoWeb.Controllers
         public bool IsAdmin { get; set; }
         public ChangePasswordViewModel Password { get; set; } = new();
         public CreateAccountViewModel Create { get; set; } = new();
+        public SmtpSettingsViewModel Smtp { get; set; } = new();
+        public bool MailReady { get; set; }
         public List<AccountSummary> Accounts { get; set; } = new();
         public int? ResetTargetId { get; set; }
         public string ResetStep { get; set; } = "";
@@ -251,6 +294,33 @@ namespace BravoWeb.Controllers
         [Required]
         [Display(Name = "Quyền")]
         public string Role { get; set; } = "Editor";
+    }
+
+    public class SmtpSettingsViewModel
+    {
+        [Required(ErrorMessage = "Nhập máy chủ SMTP.")]
+        [Display(Name = "Máy chủ")]
+        public string Host { get; set; } = "";
+
+        [Range(1, 65535, ErrorMessage = "Cổng SMTP không hợp lệ.")]
+        [Display(Name = "Cổng")]
+        public int Port { get; set; } = 587;
+
+        [Display(Name = "Tài khoản")]
+        public string? User { get; set; }
+
+        [DataType(DataType.Password)]
+        [Display(Name = "Mật khẩu ứng dụng")]
+        public string? Password { get; set; }
+
+        [EmailAddress(ErrorMessage = "Email người gửi không hợp lệ.")]
+        [Display(Name = "Email người gửi")]
+        public string? From { get; set; }
+
+        [Display(Name = "Bật SSL")]
+        public bool EnableSsl { get; set; } = true;
+
+        public bool HasPassword { get; set; }
     }
 
     public class SendResetViewModel

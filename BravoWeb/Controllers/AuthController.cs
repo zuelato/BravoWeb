@@ -169,7 +169,7 @@ public class AuthController : Controller
     private static string TranslateReset(string message) => message switch
     {
         PasswordResetService.GenericSent => "Nếu email có trong hệ thống, mã OTP 6 số đã được gửi.",
-        PasswordResetService.SmtpMissing => "Chưa cấu hình SMTP. Điền Smtp trong appsettings.json.",
+        PasswordResetService.SmtpMissing => "Chưa cấu hình SMTP. Quản trị viên điền máy chủ gửi thư trong trang Tài khoản.",
         PasswordResetService.SendFailed => "Không gửi được email. Kiểm tra máy chủ SMTP.",
         PasswordResetService.CodeInvalid => "Mã OTP không đúng.",
         PasswordResetService.CodeExpired => "Mã OTP đã hết hạn.",
