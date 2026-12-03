@@ -1,0 +1,49 @@
+@startuml
+' Nguồn: ContentFragmentsController.Create, wwwroot/templates/templates.json, bảng ContentFragments
+title Thêm khối — đưa khối mới lên đầu trang
+autonumber "<b>0"
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontStyle bold
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 360
+skinparam titleFontStyle bold
+skinparam titleFontSize 18
+skinparam sequence {
+  ArrowColor #000000
+  ArrowThickness 2
+  ArrowFontColor #000000
+  ArrowFontStyle bold
+  ArrowFontSize 15
+  LifeLineBorderColor #000000
+  ParticipantBorderColor #000000
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #000000
+  ParticipantFontStyle bold
+  ParticipantFontSize 15
+  ActorBorderColor #000000
+  ActorBackgroundColor #FFFFFF
+  ActorFontColor #000000
+  ActorFontStyle bold
+  ActorFontSize 15
+}
+
+actor "Người soạn" as NguoiSoan
+participant "Giao diện\n(Trình duyệt)" as GiaoDien
+participant "Kho mẫu\n(templates.json)" as KhoMau
+participant "Máy chủ\n(ContentFragmentsController)" as MayChu
+participant "Cơ sở dữ liệu\n(PostgreSQL)" as DB
+
+NguoiSoan -> GiaoDien : Mở form thêm khối
+GiaoDien -> KhoMau : Đọc danh sách mẫu có sẵn
+KhoMau --> GiaoDien : Trả các mẫu dựng sẵn
+GiaoDien --> NguoiSoan : Hiện mẫu và bản xem trước
+NguoiSoan -> GiaoDien : Chọn mẫu và nhập chữ
+GiaoDien -> MayChu : Gửi khối mới của trang
+MayChu -> DB : Đọc khối cùng trang
+DB --> MayChu : Trả các khối hiện có
+MayChu -> DB : Lưu khối mới lên đầu
+MayChu --> GiaoDien : Chuyển về danh sách khối
+GiaoDien --> NguoiSoan : Hiện khối mới ở đầu
+@enduml

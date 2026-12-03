@@ -1,0 +1,128 @@
+@startuml
+title Hệ thống Atria — Phân rã use case của Biên tập
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam packageStyle rectangle
+skinparam rectangle {
+  BorderColor #333333
+  BackgroundColor #FFFFFF
+  FontStyle bold
+}
+skinparam usecase {
+  BackgroundColor<<Khach>> #DAE8FC
+  BorderColor<<Khach>> #6C8EBF
+  BackgroundColor<<NguoiSoan>> #FFE6CC
+  BorderColor<<NguoiSoan>> #D79B00
+  BackgroundColor<<Chung>> #D5E8D4
+  BorderColor<<Chung>> #82B366
+  BackgroundColor<<Cha>> #DAE8FC
+  BorderColor<<Cha>> #6C8EBF
+  BackgroundColor<<Con>> #D5E8D4
+  BorderColor<<Con>> #82B366
+}
+skinparam actor {
+  BackgroundColor<<Khach>> #DAE8FC
+  BorderColor<<Khach>> #6C8EBF
+  BackgroundColor<<NguoiSoan>> #FFE6CC
+  BorderColor<<NguoiSoan>> #D79B00
+}
+hide stereotype
+
+actor "Biên tập" as BienTap <<NguoiSoan>>
+
+rectangle "Hệ thống Atria" {
+  together {
+    ' AuthController, vai trò Editor
+    usecase "Xác thực" as XacThuc <<Cha>>
+    ' YC14, AuthController.Login
+    usecase "Đăng nhập" as DangNhap <<Con>>
+    ' YC15, AuthController.Logout
+    usecase "Đăng xuất" as DangXuat <<Con>>
+    DangNhap -[hidden]left- DangXuat
+  }
+
+  together {
+    ' ContentFragmentsController, vai trò Editor
+    usecase "Quản lý khối\nnội dung" as QuanLyKhoi <<Cha>>
+    ' YC05, ContentFragmentsController.Create
+    usecase "Thêm khối\ntheo mẫu" as ThemKhoi <<Con>>
+    ' YC06, ContentFragmentsController.Edit
+    usecase "Sửa khối" as SuaKhoi <<Con>>
+    ' YC07, ContentFragmentsController.Delete
+    usecase "Xóa khối" as XoaKhoi <<Con>>
+    ' YC08, ContentFragmentsController.Reorder
+    usecase "Đổi thứ tự\nkhối" as DoiThuTu <<Con>>
+    ThemKhoi -[hidden]left- SuaKhoi
+    SuaKhoi -[hidden]left- XoaKhoi
+    XoaKhoi -[hidden]left- DoiThuTu
+  }
+
+  together {
+    ' BlockEditor và Pages/Admin/Fragments
+    usecase "Soạn trên\nbản xem trước" as SoanXemTruoc <<Cha>>
+    ' YC05 YC06, BlockEditor
+    usecase "Gõ trên\nbản xem trước" as GoXemTruoc <<Con>>
+    ' YC10, Monaco Editor
+    usecase "Soạn HTML thô" as SoanHtml <<Con>>
+    GoXemTruoc -[hidden]left- SoanHtml
+  }
+
+  together {
+    ' templates.json và CustomTemplatesApiController
+    usecase "Quản lý mẫu" as QuanLyMau <<Cha>>
+    ' wwwroot/templates/templates.json
+    usecase "Chọn mẫu\ncó sẵn" as ChonMau <<Con>>
+    ' CustomTemplatesApiController.Create
+    usecase "Lưu mẫu riêng" as LuuMau <<Con>>
+    ' CustomTemplatesApiController.Delete
+    usecase "Xóa mẫu riêng" as XoaMau <<Con>>
+    ChonMau -[hidden]left- LuuMau
+    LuuMau -[hidden]left- XoaMau
+  }
+
+  together {
+    ' YC09, ContentFragmentsController.UploadImage
+    usecase "Tải ảnh lên" as TaiAnh <<Cha>>
+    ' YC09, đuôi jpg jpeg png webp gif, tối đa 5MB
+    usecase "Tải ảnh\nđúng định dạng" as TaiDung <<Con>>
+    ' YC09, đường dẫn trả về gắn vào ô ảnh
+    usecase "Gắn ảnh\nvào ô" as GanAnh <<Con>>
+    TaiDung -[hidden]left- GanAnh
+  }
+
+  together {
+    ' YC16, AccountController.ChangePassword
+    usecase "Đổi mật khẩu" as DoiMatKhau <<Cha>>
+    ' YC16, mật khẩu hiện tại
+    usecase "Nhập mật khẩu\nhiện tại" as NhapCu <<Con>>
+    ' YC16, mật khẩu mới ít nhất 8 ký tự, nhập lại cho khớp
+    usecase "Lưu mật khẩu\nmới" as LuuMoi <<Con>>
+    NhapCu -[hidden]left- LuuMoi
+  }
+
+  XacThuc ..> DangNhap : <<include>>
+  XacThuc ..> DangXuat : <<include>>
+  QuanLyKhoi ..> ThemKhoi : <<include>>
+  QuanLyKhoi ..> SuaKhoi : <<include>>
+  QuanLyKhoi ..> XoaKhoi : <<include>>
+  QuanLyKhoi ..> DoiThuTu : <<include>>
+  SoanXemTruoc ..> GoXemTruoc : <<include>>
+  SoanXemTruoc ..> SoanHtml : <<include>>
+  QuanLyMau ..> ChonMau : <<include>>
+  QuanLyMau ..> LuuMau : <<include>>
+  QuanLyMau ..> XoaMau : <<include>>
+  TaiAnh ..> TaiDung : <<include>>
+  TaiAnh ..> GanAnh : <<include>>
+  DoiMatKhau ..> NhapCu : <<include>>
+  DoiMatKhau ..> LuuMoi : <<include>>
+}
+
+BienTap -[#D79B00]-> XacThuc
+BienTap -[#D79B00]-> QuanLyKhoi
+BienTap -[#D79B00]-> SoanXemTruoc
+BienTap -[#D79B00]-> QuanLyMau
+BienTap -[#D79B00]-> TaiAnh
+BienTap -[#D79B00]-> DoiMatKhau
+@enduml

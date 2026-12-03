@@ -1,0 +1,96 @@
+@startuml
+title Hệ thống Atria — Sơ đồ use case tổng quát
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam packageStyle rectangle
+skinparam rectangle {
+  BorderColor #333333
+  BackgroundColor #FFFFFF
+  FontStyle bold
+}
+skinparam usecase {
+  BackgroundColor<<Khach>> #DAE8FC
+  BorderColor<<Khach>> #6C8EBF
+  BackgroundColor<<NguoiSoan>> #FFE6CC
+  BorderColor<<NguoiSoan>> #D79B00
+  BackgroundColor<<Chung>> #D5E8D4
+  BorderColor<<Chung>> #82B366
+  BackgroundColor<<Cha>> #DAE8FC
+  BorderColor<<Cha>> #6C8EBF
+  BackgroundColor<<Con>> #D5E8D4
+  BorderColor<<Con>> #82B366
+}
+skinparam actor {
+  BackgroundColor<<Khach>> #DAE8FC
+  BorderColor<<Khach>> #6C8EBF
+  BackgroundColor<<NguoiSoan>> #FFE6CC
+  BorderColor<<NguoiSoan>> #D79B00
+}
+hide stereotype
+
+actor "Khách" as Khach <<Khach>>
+
+rectangle "Hệ thống Atria" {
+  ' YC14, AuthController.Login, Admin và Editor
+  usecase "Đăng nhập" as DangNhap <<Chung>>
+  ' YC01 YC02 YC03 YC04, SitePagesController, vai trò Admin
+  usecase "Quản lý trang" as QuanLyTrang <<NguoiSoan>>
+  ' YC05 YC06 YC07 YC08, ContentFragmentsController
+  usecase "Quản lý khối\nnội dung" as QuanLyKhoi <<NguoiSoan>>
+  ' YC05 YC10, BlockEditor và Monaco
+  usecase "Soạn trên\nbản xem trước" as SoanXemTruoc <<NguoiSoan>>
+  ' templates.json, CustomTemplatesApiController
+  usecase "Quản lý mẫu" as QuanLyMau <<NguoiSoan>>
+  ' YC09, ContentFragmentsController.UploadImage
+  usecase "Tải ảnh lên" as TaiAnh <<NguoiSoan>>
+  ' YC16, AccountController.ChangePassword, Admin và Editor
+  usecase "Đổi mật khẩu" as DoiMatKhau <<Chung>>
+  ' YC15, AuthController.Logout
+  usecase "Đăng xuất" as DangXuat <<Chung>>
+  ' YC11, HomeController.Index
+  usecase "Xem trang chủ" as XemTrangChu <<Khach>>
+  ' YC12, DynamicPageController.Show
+  usecase "Xem trang\ntheo slug" as XemSlug <<Khach>>
+  ' YC13, SiteNavViewComponent
+  usecase "Xem menu\nxuất bản" as XemMenu <<Khach>>
+
+  DangNhap -[hidden]left- QuanLyTrang
+  QuanLyTrang -[hidden]left- QuanLyKhoi
+  QuanLyKhoi -[hidden]left- SoanXemTruoc
+  SoanXemTruoc -[hidden]left- QuanLyMau
+  QuanLyMau -[hidden]left- TaiAnh
+  TaiAnh -[hidden]left- DoiMatKhau
+  DoiMatKhau -[hidden]left- DangXuat
+  XemTrangChu -[hidden]left- XemSlug
+  XemSlug -[hidden]left- XemMenu
+  XemTrangChu -[hidden]down- QuanLyTrang
+  XemSlug -[hidden]down- QuanLyKhoi
+  XemMenu -[hidden]down- SoanXemTruoc
+}
+
+actor "Biên tập" as BienTap <<NguoiSoan>>
+actor "Quản trị" as QuanTri <<NguoiSoan>>
+
+Khach -[#6C8EBF]-> XemSlug
+Khach -[#6C8EBF,norank]-> XemTrangChu
+Khach -[#6C8EBF,norank]-> XemMenu
+
+SoanXemTruoc <-[#D79B00]- BienTap
+DangNhap <-[#D79B00,norank]- BienTap
+QuanLyKhoi <-[#D79B00,norank]- BienTap
+QuanLyMau <-[#D79B00,norank]- BienTap
+TaiAnh <-[#D79B00,norank]- BienTap
+DoiMatKhau <-[#D79B00,norank]- BienTap
+DangXuat <-[#D79B00,norank]- BienTap
+
+QuanLyKhoi <-[#D79B00]- QuanTri
+DangNhap <-[#D79B00,norank]- QuanTri
+QuanLyTrang <-[#D79B00,norank]- QuanTri
+SoanXemTruoc <-[#D79B00,norank]- QuanTri
+QuanLyMau <-[#D79B00,norank]- QuanTri
+TaiAnh <-[#D79B00,norank]- QuanTri
+DoiMatKhau <-[#D79B00,norank]- QuanTri
+DangXuat <-[#D79B00,norank]- QuanTri
+@enduml
