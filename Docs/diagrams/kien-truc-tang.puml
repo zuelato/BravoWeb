@@ -1,0 +1,26 @@
+@startuml
+title Kiến trúc các tầng của Atria
+top to bottom direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultTextAlignment center
+skinparam roundCorner 18
+skinparam ArrowThickness 1.3
+skinparam ranksep 28
+skinparam rectangle {
+  BorderThickness 1.6
+}
+
+rectangle "<b>Tầng giao diện</b>\n<size:13>Views, Pages/Admin, css và js</size>\n<size:13>Bản xem trước và màn soạn mẫu mới</size>\n<size:13>                        </size>" as GiaoDien
+rectangle "<b>Tầng điều khiển</b>\n<size:13>Controller và Razor Pages</size>\n<size:13>Nhận form, kiểm tra slug và tệp</size>\n<size:13>                        </size>" as DieuKhien
+rectangle "<b>Tầng dịch vụ</b>\n<size:13>TemplateRenderer, CssScoper</size>\n<size:13>Trộn mẫu, giới hạn CSS, băm mật khẩu</size>\n<size:13>                        </size>" as DichVu
+rectangle "<b>Tầng dữ liệu</b>\n<size:13>AppDbContext, Entity Framework Core</size>\n<size:13>PostgreSQL, tự áp migration khi khởi động</size>\n<size:13>                        </size>" as DuLieu
+rectangle "<b>Tầng tệp tĩnh</b>\n<size:13>wwwroot/templates, wwwroot/uploads</size>\n<size:13>HTML của 18 mẫu và ảnh đã tải</size>\n<size:13>                        </size>" as Tep
+
+GiaoDien <--> DieuKhien
+DieuKhien <--> DichVu
+DichVu <--> DuLieu
+DuLieu <--> Tep
+@enduml
