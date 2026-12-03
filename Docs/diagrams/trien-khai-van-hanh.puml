@@ -13,13 +13,18 @@ skinparam rectangle {
 
 rectangle "<b>Máy người dùng</b>\n<size:11>Trình duyệt</size>\n<size:11>https://atria.lumichilia.io.vn/</size>" as May
 
-rectangle "Máy của khách" as MayChu #White;line:Black;line.dashed {
-  rectangle "<b>Atria</b>\n<size:11>ASP.NET Core, .NET 9</size>\n<size:11>Trang khách và quản trị</size>\n<size:11>Tự áp migration khi khởi động</size>" as App
-  rectangle "<b>PostgreSQL</b>\n<size:11>Cùng máy với ứng dụng</size>\n<size:11>Trang, khối, tài khoản</size>" as Db
-  rectangle "<b>wwwroot/uploads</b>\n<size:11>Ảnh tải lên</size>\n<size:11>Tên tệp dạng GUID</size>" as Tep
+rectangle "<b>Cloudflare</b>\n<size:11>Proxy HTTPS</size>\n<size:11>HTTP/2</size>" as Cloudflare
+
+rectangle "Máy của khách (Linux)" as MayChu #White;line:Black;line.dashed {
+  rectangle "Docker Compose" as Compose #White;line:Black;line.dashed {
+    rectangle "<b>Atria</b>\n<size:11>ASP.NET Core, .NET 9</size>\n<size:11>Cổng 8088 → 8080</size>\n<size:11>Tự áp migration khi khởi động</size>" as App
+    rectangle "<b>PostgreSQL 16</b>\n<size:11>Cổng 5432</size>\n<size:11>Trong mạng Compose</size>\n<size:11>Trang, khối, tài khoản</size>" as Db
+    rectangle "<b>wwwroot/uploads</b>\n<size:11>Volume uploads</size>\n<size:11>Ảnh tải lên</size>\n<size:11>Tên tệp dạng GUID</size>" as Tep
+  }
 }
 
-May --> App : HTTPS
-App --> Db : Npgsql
+May --> Cloudflare : HTTPS
+Cloudflare --> App : HTTP
+App --> Db : Npgsql (TCP 5432)
 App --> Tep : Ghi, đọc tệp
 @enduml
